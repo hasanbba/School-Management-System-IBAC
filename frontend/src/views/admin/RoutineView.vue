@@ -264,7 +264,7 @@ async function loadOptions() {
     mode.value = 'teacher'
     filterTeacher.value = options.my_teacher_id || ''
   }
-  if (!filterYear.value && years.value.length) filterYear.value = years.value[0].id
+  if (!filterYear.value && years.value.length) filterYear.value = (years.value.find(year => year.is_current) || years.value[0]).id
   schoolName.value = websiteResponse.data.setting?.school_name || ''
 }
 async function loadRoutines() {
