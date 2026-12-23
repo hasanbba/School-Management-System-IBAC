@@ -10,6 +10,7 @@ use App\Models\SchoolSetting;
 use App\Models\Section;
 use App\Models\Student;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class AdmitCardController extends Controller
 {
@@ -48,8 +49,8 @@ class AdmitCardController extends Controller
             ->where('status', 'active')
             ->when($class && ($filters['section_id'] ?? null), fn ($query) => $query->where('section_id', $filters['section_id']))
             ->orderBy('class_id')
-            ->orderByRaw('CASE WHEN roll_no REGEXP "^[0-9]+$" THEN 0 ELSE 1 END')
-            ->orderByRaw('CAST(roll_no AS UNSIGNED)')
+            ->orderByRaw($this->numericRollFirstExpression())
+            ->orderByRaw($this->rollNumberExpression())
             ->orderBy('name')
             ->get(['id', 'student_id', 'name', 'name_bangla', 'class_id', 'section_id', 'roll_no', 'gender']);
         $schedules = ExamSchedule::with('subject:id,name')
@@ -64,5 +65,19 @@ class AdmitCardController extends Controller
             'students' => $students,
             'schedules' => $schedules,
         ]);
+    }
+
+    private function numericRollFirstExpression(): string
+    {
+        return DB::connection()->getDriverName() === 'sqlite'
+            ? "CASE WHEN roll_no <> '' AND roll_no NOT GLOB '*[^0-9]*' THEN 0 ELSE 1 END"
+            : 'CASE WHEN roll_no REGEXP "^[0-9]+$" THEN 0 ELSE 1 END';
+    }
+
+    private function rollNumberExpression(): string
+    {
+        return DB::connection()->getDriverName() === 'sqlite'
+            ? 'CAST(roll_no AS INTEGER)'
+            : 'CAST(roll_no AS UNSIGNED)';
     }
 }
