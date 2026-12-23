@@ -50,6 +50,109 @@ class SchoolSetupWorkflowTest extends TestCase
         $this->deleteJson("/api/academic-years/$id")->assertNotFound();
     }
 
+    public function test_academic_year_input_is_validated(): void
+    {
+        $this->authenticateWithAcademicPermission();
+        AcademicYear::query()->create(['name' => '2026', 'start_date' => '2026-01-01', 'end_date' => '2026-12-31']);
+
+        $this->postJson('/api/academic-years', [])->assertUnprocessable()->assertJsonValidationErrors('name');
+        $this->postJson('/api/academic-years', ['name' => '2026'])->assertUnprocessable()->assertJsonValidationErrors('name');
+        $this->postJson('/api/academic-years', ['name' => str_repeat('a', 256)])->assertUnprocessable()->assertJsonValidationErrors('name');
+        $this->postJson('/api/academic-years', ['name' => '2027', 'start_date' => 'someday'])->assertUnprocessable()->assertJsonValidationErrors('start_date');
+        $this->postJson('/api/academic-years', ['name' => '2027', 'start_date' => '2027-06-01', 'end_date' => '2027-01-01'])
+            ->assertUnprocessable()->assertJsonValidationErrors('end_date');
+        $this->postJson('/api/academic-years', ['name' => '2027', 'is_current' => 'maybe'])->assertUnprocessable()->assertJsonValidationErrors('is_current');
+        $this->assertDatabaseCount('academic_years', 1);
+
+        $this->postJson('/api/academic-years', ['name' => '2027', 'start_date' => '2027-01-01', 'end_date' => '2027-12-31'])->assertCreated();
+    }
+
+    public function test_academic_year_update_is_validated_but_allows_partial_changes(): void
+    {
+        $this->authenticateWithAcademicPermission();
+        AcademicYear::query()->create(['name' => '2025']);
+        $year = AcademicYear::query()->create(['name' => '2026', 'start_date' => '2026-06-01']);
+
+        $this->putJson("/api/academic-years/$year->id", ['is_current' => true])->assertOk();
+        $this->putJson("/api/academic-years/$year->id", ['name' => '2026', 'start_date' => '2026-06-01'])->assertOk();
+        $this->putJson("/api/academic-years/$year->id", ['name' => ''])->assertUnprocessable()->assertJsonValidationErrors('name');
+        $this->putJson("/api/academic-years/$year->id", ['name' => '2025'])->assertUnprocessable()->assertJsonValidationErrors('name');
+        $this->putJson("/api/academic-years/$year->id", ['end_date' => '2026-01-01'])->assertUnprocessable()->assertJsonValidationErrors('end_date');
+
+        $this->assertDatabaseHas('academic_years', ['id' => $year->id, 'name' => '2026', 'is_current' => true]);
+    }
+
+    public function test_class_input_is_validated_and_names_are_unique_within_an_academic_year(): void
+    {
+        $this->authenticateWithAcademicPermission();
+        $year = AcademicYear::query()->create(['name' => '2026']);
+        $otherYear = AcademicYear::query()->create(['name' => '2027']);
+        SchoolClass::query()->create(['name' => 'Class 1', 'academic_year_id' => $year->id]);
+        SchoolClass::query()->create(['name' => 'Unassigned']);
+
+        $this->postJson('/api/classes', [])->assertUnprocessable()->assertJsonValidationErrors('name');
+        $this->postJson('/api/classes', ['name' => 'Class 2', 'academic_year_id' => 9999])->assertUnprocessable()->assertJsonValidationErrors('academic_year_id');
+        $this->postJson('/api/classes', ['name' => 'Class 2', 'sort_order' => -1])->assertUnprocessable()->assertJsonValidationErrors('sort_order');
+        $this->postJson('/api/classes', ['name' => 'Class 2', 'sort_order' => 'first'])->assertUnprocessable()->assertJsonValidationErrors('sort_order');
+        $this->postJson('/api/classes', ['name' => 'Class 1', 'academic_year_id' => $year->id])->assertUnprocessable()->assertJsonValidationErrors('name');
+        $this->postJson('/api/classes', ['name' => 'Unassigned'])->assertUnprocessable()->assertJsonValidationErrors('name');
+        $this->assertDatabaseCount('school_classes', 2);
+
+        $this->postJson('/api/classes', ['name' => 'Class 1', 'academic_year_id' => $otherYear->id, 'sort_order' => 1])->assertCreated();
+    }
+
+    public function test_class_update_is_validated_but_allows_partial_changes(): void
+    {
+        $this->authenticateWithAcademicPermission();
+        $year = AcademicYear::query()->create(['name' => '2026']);
+        SchoolClass::query()->create(['name' => 'Class 2', 'academic_year_id' => $year->id]);
+        $class = SchoolClass::query()->create(['name' => 'Class 1', 'academic_year_id' => $year->id]);
+
+        $this->putJson("/api/classes/$class->id", ['sort_order' => 3])->assertOk();
+        $this->putJson("/api/classes/$class->id", ['name' => 'Class 1', 'sort_order' => 4])->assertOk();
+        $this->putJson("/api/classes/$class->id", ['name' => ''])->assertUnprocessable()->assertJsonValidationErrors('name');
+        $this->putJson("/api/classes/$class->id", ['name' => 'Class 2'])->assertUnprocessable()->assertJsonValidationErrors('name');
+        $otherYear = AcademicYear::query()->create(['name' => '2027']);
+        SchoolClass::query()->create(['name' => 'Class 1', 'academic_year_id' => $otherYear->id]);
+        $this->putJson("/api/classes/$class->id", ['academic_year_id' => $otherYear->id])->assertUnprocessable()->assertJsonValidationErrors('name');
+
+        $this->assertDatabaseHas('school_classes', ['id' => $class->id, 'name' => 'Class 1', 'sort_order' => 4, 'academic_year_id' => $year->id]);
+    }
+
+    public function test_section_input_is_validated_and_names_are_unique_within_a_class(): void
+    {
+        $this->authenticateWithAcademicPermission();
+        $class = SchoolClass::query()->create(['name' => 'Class 1']);
+        $otherClass = SchoolClass::query()->create(['name' => 'Class 2']);
+        Section::query()->create(['class_id' => $class->id, 'name' => 'A']);
+
+        $this->postJson('/api/sections', [])->assertUnprocessable()->assertJsonValidationErrors(['class_id', 'name']);
+        $this->postJson('/api/sections', ['class_id' => 9999, 'name' => 'B'])->assertUnprocessable()->assertJsonValidationErrors('class_id');
+        $this->postJson('/api/sections', ['class_id' => $class->id, 'name' => 'A'])->assertUnprocessable()->assertJsonValidationErrors('name');
+        $this->postJson('/api/sections', ['class_id' => $class->id, 'name' => str_repeat('a', 256)])->assertUnprocessable()->assertJsonValidationErrors('name');
+        $this->assertDatabaseCount('sections', 1);
+
+        $this->postJson('/api/sections', ['class_id' => $otherClass->id, 'name' => 'A'])->assertCreated();
+    }
+
+    public function test_section_update_is_validated_but_allows_partial_changes(): void
+    {
+        $this->authenticateWithAcademicPermission();
+        $class = SchoolClass::query()->create(['name' => 'Class 1']);
+        $otherClass = SchoolClass::query()->create(['name' => 'Class 2']);
+        Section::query()->create(['class_id' => $class->id, 'name' => 'B']);
+        Section::query()->create(['class_id' => $otherClass->id, 'name' => 'A']);
+        $section = Section::query()->create(['class_id' => $class->id, 'name' => 'A']);
+
+        $this->putJson("/api/sections/$section->id", ['name' => 'A'])->assertOk();
+        $this->putJson("/api/sections/$section->id", ['name' => 'B'])->assertUnprocessable()->assertJsonValidationErrors('name');
+        $this->putJson("/api/sections/$section->id", ['name' => ''])->assertUnprocessable()->assertJsonValidationErrors('name');
+        $this->putJson("/api/sections/$section->id", ['class_id' => 9999])->assertUnprocessable()->assertJsonValidationErrors('class_id');
+        $this->putJson("/api/sections/$section->id", ['class_id' => $otherClass->id])->assertUnprocessable()->assertJsonValidationErrors('name');
+
+        $this->assertDatabaseHas('sections', ['id' => $section->id, 'class_id' => $class->id, 'name' => 'A']);
+    }
+
     public function test_deleting_an_academic_year_keeps_its_classes_unlinked(): void
     {
         $this->authenticateWithAcademicPermission();

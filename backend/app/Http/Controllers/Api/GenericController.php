@@ -445,6 +445,15 @@ class GenericController extends Controller
         if ($resource === 'notices') {
             $this->validateNoticePayload($request);
         }
+        if ($resource === 'academic-years') {
+            $this->validateAcademicYearPayload($request);
+        }
+        if ($resource === 'classes') {
+            $this->validateClassPayload($request);
+        }
+        if ($resource === 'sections') {
+            $this->validateSectionPayload($request);
+        }
         $data = $request->all();
         $guardian = $data['guardian'] ?? null;
         unset($data['guardian']);
@@ -613,6 +622,15 @@ class GenericController extends Controller
         }
         if ($resource === 'notices') {
             $this->validateNoticePayload($request, $obj);
+        }
+        if ($resource === 'academic-years') {
+            $this->validateAcademicYearPayload($request, $obj);
+        }
+        if ($resource === 'classes') {
+            $this->validateClassPayload($request, $obj);
+        }
+        if ($resource === 'sections') {
+            $this->validateSectionPayload($request, $obj);
         }
         $data = $request->all();
         $guardian = $data['guardian'] ?? null;
@@ -818,5 +836,53 @@ class GenericController extends Controller
             'is_published' => ['sometimes', 'boolean'],
             'target' => ['nullable', 'string', Rule::in(['all', 'students', 'teachers'])],
         ]);
+    }
+
+    private function validateAcademicYearPayload(Request $request, ?AcademicYear $existing = null): void
+    {
+        $startAfter = $request->has('start_date') || ! $existing?->start_date
+            ? 'after_or_equal:start_date'
+            : 'after_or_equal:'.Carbon::parse($existing->start_date)->toDateString();
+        $request->validate([
+            'name' => [$existing ? 'sometimes' : 'required', 'string', 'max:255', Rule::unique('academic_years', 'name')->ignore($existing?->id)],
+            'start_date' => ['nullable', 'date'],
+            'end_date' => ['nullable', 'date', $startAfter],
+            'is_current' => ['sometimes', 'boolean'],
+        ]);
+    }
+
+    private function validateClassPayload(Request $request, ?SchoolClass $existing = null): void
+    {
+        $yearId = $request->has('academic_year_id') ? $request->input('academic_year_id') : $existing?->academic_year_id;
+        if ($existing) {
+            $request->mergeIfMissing(['name' => $existing->name]);
+        }
+        $request->validate([
+            'name' => [
+                $existing ? 'sometimes' : 'required',
+                'string',
+                'max:255',
+                Rule::unique('school_classes', 'name')->where(fn ($query) => $query->where('academic_year_id', $yearId))->ignore($existing?->id),
+            ],
+            'sort_order' => ['nullable', 'integer', 'between:0,65535'],
+            'academic_year_id' => ['nullable', 'integer', 'exists:academic_years,id'],
+        ], ['name.unique' => 'A class with this name already exists in this academic year.']);
+    }
+
+    private function validateSectionPayload(Request $request, ?Section $existing = null): void
+    {
+        $classId = $request->input('class_id', $existing?->class_id);
+        if ($existing) {
+            $request->mergeIfMissing(['name' => $existing->name]);
+        }
+        $request->validate([
+            'class_id' => [$existing ? 'sometimes' : 'required', 'integer', 'exists:school_classes,id'],
+            'name' => [
+                $existing ? 'sometimes' : 'required',
+                'string',
+                'max:255',
+                Rule::unique('sections', 'name')->where(fn ($query) => $query->where('class_id', $classId))->ignore($existing?->id),
+            ],
+        ], ['name.unique' => 'This class already has a section with that name.']);
     }
 }
