@@ -20,6 +20,7 @@ import NoticesView from '../views/admin/NoticesView.vue'
 import UserRoleView from '../views/admin/UserRoleView.vue'
 import ResultView from '../views/admin/ResultView.vue'
 import AdmitCardView from '../views/admin/AdmitCardView.vue'
+import SettingsView from '../views/admin/SettingsView.vue'
 import WebsiteView from '../views/admin/WebsiteView.vue'
 import FeeDueView from '../views/admin/FeeDueView.vue'
 import TeacherAttendanceView from '../views/admin/TeacherAttendanceView.vue'
@@ -68,6 +69,7 @@ const routes=[
    {path:'activity-log',component:ActivityLogView,meta:{roles:['Admin']}},
    {path:'results',component:ResultView,meta:{permissions:['manage-exams']}},
    {path:'admit-cards',component:AdmitCardView,meta:{permissions:['manage-exams']}},
+   {path:'settings',component:SettingsView,meta:{permissions:['manage-settings']}},
    {path:'website',component:WebsiteView,meta:{permissions:['manage-notices']}},
    {path:'fee-due',component:FeeDueView,meta:{permissions:['manage-fees']}},
    {path:'teacher-attendance',component:TeacherAttendanceView,meta:{permissions:['manage-attendance']}},

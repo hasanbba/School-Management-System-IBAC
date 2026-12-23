@@ -1,12 +1,22 @@
 import { ref } from 'vue'
 import api from './api'
+import { applyTheme, DEFAULT_THEME } from './theme'
 
 const sectionEnabled = ref(false)
 const settingsLoaded = ref(false)
+const school = ref({ school_name: '', tagline: '', logo: '' })
+const theme = ref({ ...DEFAULT_THEME })
 let settingsRequest = null
 
 export function useSchoolSettings() {
-  return { sectionEnabled, settingsLoaded, loadSchoolSettings, setSectionEnabled }
+  return { sectionEnabled, settingsLoaded, school, theme, loadSchoolSettings, setSectionEnabled, setBranding }
+}
+
+/** Updates the shared branding state and applies the theme to the page. */
+export function setBranding(setting) {
+  if (!setting) return
+  school.value = setting
+  theme.value = applyTheme(setting.theme)
 }
 
 export function loadSchoolSettings(force = false) {
@@ -16,6 +26,7 @@ export function loadSchoolSettings(force = false) {
       .then(response => {
         sectionEnabled.value = response.data.setting?.section_enabled ?? true
         settingsLoaded.value = true
+        setBranding(response.data.setting)
         return sectionEnabled.value
       })
       .catch(error => {

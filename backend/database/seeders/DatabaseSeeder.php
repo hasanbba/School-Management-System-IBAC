@@ -23,7 +23,7 @@ class DatabaseSeeder extends Seeder
         foreach ($roles as $r) {
             Role::firstOrCreate(['name' => $r]);
         }
-        $perms = ['manage-users', 'manage-roles', 'manage-academic', 'manage-students', 'manage-teachers', 'manage-routine', 'view-routine', 'manage-attendance', 'manage-exams', 'manage-fees', 'manage-accounts', 'manage-notices', 'view-dashboard'];
+        $perms = ['manage-users', 'manage-roles', 'manage-academic', 'manage-students', 'manage-teachers', 'manage-routine', 'view-routine', 'manage-attendance', 'manage-exams', 'manage-fees', 'manage-accounts', 'manage-notices', 'manage-settings', 'view-dashboard'];
         foreach ($perms as $p) {
             Permission::firstOrCreate(['name' => $p]);
         }

@@ -63,7 +63,7 @@ trash and restore, promotion to the next year (the guardian's portal login moves
 
 Permissions: `manage-users`, `manage-roles`, `manage-academic`, `manage-students`, `manage-teachers`,
 `manage-routine`, `view-routine`, `manage-attendance`, `manage-exams`, `manage-fees`, `manage-accounts`,
-`manage-notices`, `view-dashboard`. Roles and their permissions are edited under *Users and roles*.
+`manage-notices`, `manage-settings` (Settings & branding: logo, school info, theme colors, sidebar style), `view-dashboard`. Roles and their permissions are edited under *Users and roles*.
 After pulling a version that adds permissions, run `php artisan db:seed --class=DatabaseSeeder`.
 
 **Teacher logins**: enter a *Login password* (12+ characters, needs an email) when registering or editing a

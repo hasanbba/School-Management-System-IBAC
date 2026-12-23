@@ -1,0 +1,249 @@
+<template>
+  <section class="st-page">
+    <header class="st-head">
+      <div><span class="st-eyebrow">SETTINGS</span><h1>Settings & branding</h1><p>School identity, logo, colors and layout, changed here and applied across the whole system.</p></div>
+      <div class="st-actions">
+        <button type="button" class="st-ghost" :disabled="saving" @click="resetTheme"><RotateCcw :size="15" />Reset look</button>
+        <button type="button" class="st-primary" :disabled="saving || !dirty" @click="save"><Save :size="15" />{{ saving ? 'Saving…' : 'Save changes' }}</button>
+      </div>
+    </header>
+
+    <p v-if="message" :class="['st-note', { err: isError }]" role="status">{{ message }}</p>
+
+    <nav class="st-tabs" aria-label="Settings sections">
+      <button v-for="t in tabs" :key="t.key" type="button" :class="{ on: tab === t.key }" @click="tab = t.key"><component :is="t.icon" :size="15" />{{ t.label }}</button>
+    </nav>
+
+    <div v-if="loading" class="st-card">Loading…</div>
+
+    <template v-else>
+      <div v-show="tab === 'school'" class="st-card">
+        <h2>School information</h2>
+        <div class="st-grid">
+          <label>School name<input v-model="form.school_name" maxlength="150"></label>
+          <label>Tagline<input v-model="form.tagline" maxlength="200"></label>
+          <label>Established year<input v-model="form.established_year" maxlength="4" inputmode="numeric" placeholder="1998"></label>
+          <label>School / EIIN code<input v-model="form.school_code" maxlength="60"></label>
+          <label class="wide">Address<input v-model="form.address" maxlength="300"></label>
+          <label class="wide">About the school<textarea v-model="form.about" rows="4" maxlength="5000"></textarea></label>
+          <label>Principal name<input v-model="form.principal_name" maxlength="150"></label>
+          <label>Principal designation<input v-model="form.principal_designation" maxlength="150"></label>
+          <label class="wide">Principal's message<textarea v-model="form.principal_message" rows="4" maxlength="5000"></textarea></label>
+        </div>
+      </div>
+
+      <div v-show="tab === 'contact'" class="st-card">
+        <h2>Contact & footer</h2>
+        <div class="st-grid">
+          <label>Phone<input v-model="form.phone" maxlength="60"></label>
+          <label>Email<input v-model="form.email" type="email" maxlength="150"></label>
+          <label>Website URL<input v-model="form.website_url" placeholder="https://"></label>
+          <label>Facebook page URL<input v-model="form.facebook_url" placeholder="https://facebook.com/…"></label>
+          <label class="wide">Office hours<input v-model="form.office_hours" maxlength="255" placeholder="Sun–Thu, 8:00 am – 4:00 pm"></label>
+          <label class="wide">Footer text<input v-model="form.footer_text" maxlength="255" placeholder="© 2026 Your School. All rights reserved."></label>
+        </div>
+      </div>
+
+      <div v-show="tab === 'logo'" class="st-card">
+        <h2>Logo</h2>
+        <div class="st-logo">
+          <div class="st-logo-box"><img v-if="logoPreview" :src="logoPreview" alt="Logo preview"><SchoolLogo v-else :size="96" /></div>
+          <div class="st-logo-copy">
+            <p>Shown in the sidebar, login page, portals and public website. PNG, JPG or WebP up to 5 MB; a square or transparent PNG looks best. Without a logo, a default emblem in your theme colors is used.</p>
+            <div class="st-row">
+              <label class="st-ghost st-file"><Upload :size="15" />{{ logoFile ? 'Choose another' : 'Upload logo' }}<input type="file" accept="image/png,image/jpeg,image/webp" @change="pickLogo"></label>
+              <button v-if="logoFile" type="button" class="st-ghost" @click="clearPicked">Cancel selection</button>
+              <button v-else-if="form.logo" type="button" class="st-ghost danger" :disabled="saving" @click="removeLogo"><Trash2 :size="15" />Remove logo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div v-show="tab === 'look'" class="st-look">
+        <div class="st-card">
+          <h2>Color theme</h2>
+          <div class="st-presets">
+            <button v-for="p in PRESETS" :key="p.key" type="button" :class="{ on: form.theme.preset === p.key }" @click="usePreset(p)">
+              <span class="sw"><i :style="{ background: p.primary }"></i><i :style="{ background: p.accent }"></i></span>{{ p.name }}
+            </button>
+          </div>
+          <div class="st-grid">
+            <label>Primary color<span class="st-color"><input type="color" v-model="form.theme.primary" @input="custom"><input v-model="form.theme.primary" maxlength="7" @input="custom"></span></label>
+            <label>Accent color<span class="st-color"><input type="color" v-model="form.theme.accent" @input="custom"><input v-model="form.theme.accent" maxlength="7" @input="custom"></span></label>
+          </div>
+          <h2 class="gap">Sidebar style</h2>
+          <div class="st-choice">
+            <button v-for="s in sidebars" :key="s.key" type="button" :class="{ on: form.theme.sidebar === s.key }" @click="form.theme.sidebar = s.key"><b>{{ s.label }}</b><small>{{ s.hint }}</small></button>
+          </div>
+          <h2 class="gap">Corners</h2>
+          <div class="st-choice">
+            <button v-for="r in radii" :key="r.key" type="button" :class="{ on: form.theme.radius === r.key }" @click="form.theme.radius = r.key"><b>{{ r.label }}</b><small>{{ r.hint }}</small></button>
+          </div>
+          <p class="st-hint">Changes preview instantly on this page. Press “Save changes” to apply for everyone.</p>
+        </div>
+      </div>
+    </template>
+  </section>
+</template>
+
+<script setup>
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { onBeforeRouteLeave } from 'vue-router'
+import { Building2, Phone, ImageIcon, Palette, RotateCcw, Save, Upload, Trash2 } from '@lucide/vue'
+import api from '../../services/api'
+import SchoolLogo from '../../components/SchoolLogo.vue'
+import { PRESETS, DEFAULT_THEME, applyTheme } from '../../services/theme'
+import { useSchoolSettings } from '../../services/schoolSettings'
+
+const { school, theme: liveTheme, setBranding } = useSchoolSettings()
+const tabs = [
+  { key: 'school', label: 'School info', icon: Building2 },
+  { key: 'logo', label: 'Logo', icon: ImageIcon },
+  { key: 'look', label: 'Appearance', icon: Palette },
+  { key: 'contact', label: 'Contact & footer', icon: Phone },
+]
+const sidebars = [
+  { key: 'dark', label: 'Dark', hint: 'Deep tint of your color' },
+  { key: 'brand', label: 'Brand', hint: 'Your primary color' },
+  { key: 'light', label: 'Light', hint: 'Clean white' },
+]
+const radii = [
+  { key: 'sharp', label: 'Sharp', hint: 'Crisp, formal' },
+  { key: 'rounded', label: 'Rounded', hint: 'Balanced' },
+  { key: 'pill', label: 'Soft', hint: 'Very round' },
+]
+const fields = ['school_name', 'tagline', 'address', 'phone', 'email', 'about', 'principal_name', 'principal_designation', 'principal_message', 'established_year', 'school_code', 'website_url', 'facebook_url', 'office_hours', 'footer_text']
+
+const tab = ref('school')
+const loading = ref(true), saving = ref(false), message = ref(''), isError = ref(false)
+const form = ref({ theme: { ...DEFAULT_THEME } })
+const logoFile = ref(null), logoPreview = ref('')
+const saved = ref('')
+let savedTheme = { ...DEFAULT_THEME }
+let committed = false
+
+const snapshot = () => JSON.stringify([fields.map(k => form.value[k] ?? ''), form.value.theme, !!logoFile.value])
+const dirty = computed(() => !loading.value && snapshot() !== saved.value)
+
+function hydrate(data) {
+  const next = { logo: data.logo || '', theme: { ...DEFAULT_THEME, ...(data.theme || {}) } }
+  for (const k of fields) next[k] = data[k] ?? ''
+  form.value = next
+  savedTheme = { ...next.theme }
+  saved.value = snapshot()
+}
+
+function notify(text, error = false) { message.value = text; isError.value = error }
+
+async function load() {
+  try {
+    const { data } = await api.get('/settings')
+    hydrate(data)
+  } catch (e) {
+    notify(e.response?.data?.message || 'Could not load settings.', true)
+  } finally { loading.value = false }
+}
+
+function usePreset(p) { Object.assign(form.value.theme, { preset: p.key, primary: p.primary, accent: p.accent }) }
+function custom() { form.value.theme.preset = 'custom' }
+function resetTheme() { form.value.theme = { ...DEFAULT_THEME } }
+
+function pickLogo(e) {
+  const file = e.target.files?.[0]
+  if (!file) return
+  if (file.size > 5 * 1024 * 1024) { notify('Logo must be 5 MB or smaller.', true); return }
+  clearPicked()
+  logoFile.value = file
+  logoPreview.value = URL.createObjectURL(file)
+}
+function clearPicked() {
+  if (logoPreview.value) URL.revokeObjectURL(logoPreview.value)
+  logoFile.value = null; logoPreview.value = ''
+}
+
+async function save() {
+  saving.value = true; notify('')
+  try {
+    const body = new FormData()
+    for (const k of fields) body.append(k, form.value[k] ?? '')
+    for (const [k, v] of Object.entries(form.value.theme)) body.append(`theme[${k}]`, v)
+    if (logoFile.value) body.append('logo', logoFile.value)
+    const { data } = await api.post('/settings', body)
+    committed = true
+    clearPicked()
+    setBranding(data)
+    hydrate(data)
+    notify('Settings saved and applied.')
+  } catch (e) {
+    const errors = e.response?.data?.errors
+    notify(errors ? Object.values(errors).flat()[0] : (e.response?.data?.message || 'Could not save settings.'), true)
+  } finally { saving.value = false }
+}
+
+async function removeLogo() {
+  saving.value = true; notify('')
+  try {
+    const { data } = await api.delete('/settings/logo')
+    school.value = { ...school.value, logo: '' }
+    form.value.logo = ''
+    setBranding({ ...data, theme: form.value.theme })
+    notify('Logo removed.')
+  } catch (e) { notify(e.response?.data?.message || 'Could not remove the logo.', true) } finally { saving.value = false }
+}
+
+watch(() => form.value.theme, t => { if (!loading.value) applyTheme(t) }, { deep: true })
+
+onBeforeRouteLeave(() => { if (!committed) applyTheme(liveTheme.value) })
+onBeforeUnmount(() => { clearPicked(); if (dirty.value) applyTheme(savedTheme) })
+onMounted(load)
+</script>
+
+<style scoped>
+.st-page { display: grid; gap: 16px; max-width: 980px; padding-bottom: 30px; }
+.st-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.st-head h1 { margin: 6px 0 4px; font-size: clamp(1.5rem, 3vw, 2rem); }
+.st-head p { margin: 0; color: var(--muted); font-size: .85rem; }
+.st-eyebrow { color: var(--green); font-size: .65rem; font-weight: 800; letter-spacing: .14em; }
+.st-actions, .st-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.st-primary, .st-ghost { display: inline-flex; min-height: 38px; align-items: center; justify-content: center; gap: 7px; padding: 0 14px; border-radius: var(--radius-sm); font-size: .8rem; font-weight: 700; cursor: pointer; }
+.st-page .st-primary { background: var(--green) !important; color: #fff !important; border: 0 !important; box-shadow: none !important; transform: none; }
+.st-page .st-primary:hover:not(:disabled) { background: var(--green-deep) !important; }
+.st-primary:disabled { opacity: .45; cursor: default; }
+.st-page .st-ghost { border: 1px solid var(--line) !important; background: #fff !important; color: var(--green-deep) !important; box-shadow: none !important; transform: none; }
+.st-page .st-ghost:hover { background: var(--green-pale) !important; }
+.st-page .st-ghost.danger { color: var(--danger) !important; }
+.st-file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.st-file { position: relative; }
+.st-note { margin: 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--green-pale); color: var(--green-deep); font-size: .82rem; font-weight: 650; }
+.st-note.err { border-color: #f0d0d0; background: #fff5f5; color: var(--danger); }
+.st-tabs { display: flex; gap: 4px; overflow-x: auto; padding: 4px; border: 1px solid var(--line); border-radius: var(--radius-md); background: #fff; }
+.st-page .st-tabs button { box-shadow: none !important; transform: none; border: 0 !important; background: transparent !important; color: var(--muted) !important; display: inline-flex; min-height: 38px; align-items: center; gap: 8px; padding: 0 14px; border-radius: var(--radius-sm); background: transparent; color: var(--muted); font-size: .8rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.st-page .st-tabs button.on { background: var(--green) !important; color: #fff !important; }
+.st-card { padding: 22px; border: 1px solid var(--line); border-radius: var(--radius-md); background: #fff; box-shadow: var(--shadow-sm); }
+.st-card h2 { margin: 0 0 16px; font-size: 1.05rem; }
+.st-card h2.gap { margin-top: 26px; }
+.st-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.st-grid label { display: grid; gap: 6px; color: var(--ink); font-size: .76rem; font-weight: 700; }
+.st-grid .wide { grid-column: 1 / -1; }
+.st-grid input:not([type=color]), .st-grid textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: #fff; color: var(--ink); font-size: .85rem; }
+.st-grid input:focus, .st-grid textarea:focus { border-color: var(--green); outline: 0; box-shadow: 0 0 0 3px var(--green-pale); }
+.st-logo { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
+.st-logo-box { display: grid; width: 150px; height: 150px; place-items: center; overflow: hidden; border: 2px dashed var(--line); border-radius: var(--radius-md); background: var(--canvas); }
+.st-logo-box img { width: 100%; height: 100%; object-fit: contain; padding: 10px; }
+.st-logo-copy { flex: 1; min-width: 240px; }
+.st-logo-copy p { margin: 0 0 14px; color: var(--muted); font-size: .85rem; }
+.st-presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-bottom: 20px; }
+.st-page .st-presets button { box-shadow: none !important; transform: none; background: #fff !important; color: var(--ink) !important; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 2px solid var(--line); border-radius: var(--radius-sm); background: #fff; color: var(--ink); font-size: .8rem; font-weight: 700; cursor: pointer; }
+.st-page .st-presets button.on, .st-page .st-choice button.on { border-color: var(--green) !important; background: var(--green-pale) !important; }
+.sw { display: inline-flex; }
+.sw i { width: 20px; height: 20px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px var(--line); }
+.sw i + i { margin-left: -7px; }
+.st-color { display: flex; align-items: center; gap: 8px; }
+.st-color input[type=color] { width: 44px; height: 38px; padding: 2px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: #fff; cursor: pointer; }
+.st-choice { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.st-page .st-choice button { box-shadow: none !important; transform: none; background: #fff !important; color: var(--ink) !important; border: 2px solid var(--line) !important; display: grid; gap: 3px; padding: 12px; border: 2px solid var(--line); border-radius: var(--radius-sm); background: #fff; text-align: left; cursor: pointer; }
+.st-choice b { color: var(--ink-strong); font-size: .82rem; }
+.st-choice small { color: var(--muted); font-size: .7rem; }
+.st-hint { margin: 18px 0 0; color: var(--muted); font-size: .78rem; }
+@media (max-width: 640px) { .st-grid, .st-choice { grid-template-columns: 1fr; } }
+</style>

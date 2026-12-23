@@ -85,8 +85,8 @@
       <div class="auth-form-panel">
         <div class="auth-form-content">
           <RouterLink to="/" class="auth-wordmark">
-            <span class="auth-logo"><GraduationCap :size="21" :stroke-width="2.2" /></span>
-            <span>SchoolERP<small>SCHOOL COMMUNITY</small></span>
+            <span class="auth-logo"><SchoolLogo :size="30" /></span>
+            <span>{{ school.school_name || 'SchoolERP' }}<small>SCHOOL COMMUNITY</small></span>
           </RouterLink>
 
           <div class="auth-heading">
@@ -133,7 +133,10 @@
 import {ref} from 'vue'
 import {useRouter,RouterLink} from 'vue-router'
 import {useAuthStore} from '../../stores/auth'
+import SchoolLogo from '../../components/SchoolLogo.vue'
+import {useSchoolSettings} from '../../services/schoolSettings'
 import {GraduationCap,ArrowRight,ArrowLeft,Mail,LockKeyhole,Eye,EyeOff,BookOpen,ShieldCheck,CircleAlert} from '@lucide/vue'
+const {school}=useSchoolSettings()
 
 const email=ref(''),password=ref(''),err=ref(''),submitting=ref(false),showPassword=ref(false)
 const router=useRouter()

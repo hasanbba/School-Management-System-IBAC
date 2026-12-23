@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\MarkManagementController;
 use App\Http\Controllers\Api\PromotionController;
 use App\Http\Controllers\Api\ResultController;
 use App\Http\Controllers\Api\RoutineController;
+use App\Http\Controllers\Api\SettingsController;
 use App\Http\Controllers\Api\StudentManagementController;
 use App\Http\Controllers\Api\StudentPortalController;
 use App\Http\Controllers\Api\TeacherManagementController;
@@ -78,6 +79,11 @@ Route::middleware(['auth:sanctum', EnsureLoginIsActive::class])->group(function 
         Route::get('/exam-subject-settings/exams', [ExamSubjectSettingController::class, 'examOptions']);
         Route::get('/exam-subject-settings', [ExamSubjectSettingController::class, 'index']);
         Route::post('/exam-subject-settings', [ExamSubjectSettingController::class, 'save']);
+    });
+    Route::middleware('can:manage-settings')->group(function () {
+        Route::get('/settings', [SettingsController::class, 'show']);
+        Route::post('/settings', [SettingsController::class, 'update']);
+        Route::delete('/settings/logo', [SettingsController::class, 'removeLogo']);
     });
     Route::middleware('can:manage-notices')->group(function () {
         Route::get('/cms/setting', [WebsiteController::class, 'settings']);

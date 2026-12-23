@@ -2,8 +2,8 @@
   <div class="admin-shell">
     <aside :class="['admin-sidebar', { open: sidebarOpen }]" aria-label="Main navigation">
       <RouterLink class="admin-brand" to="/admin" @click="closeSidebar">
-        <span class="admin-brand-mark"><GraduationCap :size="23" /></span>
-        <span class="admin-brand-copy"><b>SchoolERP</b><span>School workspace</span></span>
+        <span class="admin-brand-mark"><SchoolLogo :size="40" /></span>
+        <span class="admin-brand-copy"><b>{{ school.school_name || 'SchoolERP' }}</b><span>{{ school.tagline || 'School workspace' }}</span></span>
       </RouterLink>
 
       <nav class="admin-nav">
@@ -54,6 +54,7 @@
         <RouterLink v-if="can('manage-users') && can('manage-roles')" to="/admin/users" :class="nav('/admin/users')" @click="closeSidebar"><Shield :size="17" />Users & roles</RouterLink>
         <RouterLink v-if="roles.includes('Teacher')" to="/teacher" :class="nav('/teacher')" @click="closeSidebar"><GraduationCap :size="17" />My teacher portal</RouterLink>
         <RouterLink v-if="roles.includes('Admin')" to="/admin/activity-log" :class="nav('/admin/activity-log')" @click="closeSidebar"><ClipboardCheck :size="17" />Activity log</RouterLink>
+        <RouterLink v-if="can('manage-settings')" to="/admin/settings" :class="nav('/admin/settings')" @click="closeSidebar"><SlidersHorizontal :size="17" />Settings & branding</RouterLink>
         <RouterLink v-if="can('manage-notices')" to="/admin/website" :class="nav('/admin/website')" @click="closeSidebar"><Globe :size="17" />Website content</RouterLink>
       </nav>
 
@@ -86,10 +87,13 @@
 import {computed, onMounted, ref, watch} from 'vue'
 import {useRouter, useRoute} from 'vue-router'
 import {useAuthStore} from '../../stores/auth'
-import {KeyRound,GraduationCap,LayoutDashboard,Users,UserCheck,Clock,CheckCircle2,ClipboardCheck,FileText,Award,ArrowUpCircle,Wallet,CircleDollarSign,Receipt,Settings,Megaphone,Shield,Globe,ExternalLink,LogOut,Menu,ChevronDown,ChevronRight} from '@lucide/vue'
+import SchoolLogo from '../../components/SchoolLogo.vue'
+import {useSchoolSettings} from '../../services/schoolSettings'
+import {SlidersHorizontal,KeyRound,GraduationCap,LayoutDashboard,Users,UserCheck,Clock,CheckCircle2,ClipboardCheck,FileText,Award,ArrowUpCircle,Wallet,CircleDollarSign,Receipt,Settings,Megaphone,Shield,Globe,ExternalLink,LogOut,Menu,ChevronDown,ChevronRight} from '@lucide/vue'
 
 const router=useRouter(),route=useRoute(),auth=useAuthStore()
 const sidebarOpen=ref(false),openStudents=ref(route.path.startsWith('/admin/students')),openTeachers=ref(route.path.startsWith('/admin/teachers'))
+const {school}=useSchoolSettings()
 const user=computed(()=>auth.user),roles=computed(()=>auth.roles),permissions=computed(()=>auth.permissions)
 const studentsActive=computed(()=>route.path.startsWith('/admin/students')),teachersActive=computed(()=>route.path.startsWith('/admin/teachers'))
 const pageTitle=computed(()=>route.path==='/admin'?'School overview':route.path.replace('/admin/','').replaceAll('-',' '))

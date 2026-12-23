@@ -4,6 +4,8 @@ import router from './router'
 import App from './App.vue'
 import SmartSelect from './components/SmartSelect.vue'
 import './style.css'
+import { loadSchoolSettings } from './services/schoolSettings'
+loadSchoolSettings().catch(() => false)
 const app = createApp(App)
 app.component('SmartSelect', SmartSelect)
 app.use(createPinia()).use(router).mount('#app')
