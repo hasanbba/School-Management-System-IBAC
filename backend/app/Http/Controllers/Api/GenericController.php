@@ -120,7 +120,7 @@ class GenericController extends Controller
         ]);
     }
 
-    private function validateRoutinePayload(Request $request): array
+    private function validateRoutinePayload(Request $request, ?ClassRoutine $existing = null): array
     {
         $data = $request->validate([
             'academic_year_id' => 'nullable|integer|exists:academic_years,id',
@@ -138,7 +138,74 @@ class GenericController extends Controller
             $this->ensureSubjectAssignedToClass((int) $data['subject_id'], (int) $data['class_id']);
         }
 
+        $data['start_time'] = Carbon::parse($data['start_time'])->format('H:i:s');
+        $data['end_time'] = Carbon::parse($data['end_time'])->format('H:i:s');
+        if (! $existing || $this->routineScheduleChanged($existing, $data)) {
+            $this->ensureRoutineHasNoOverlap($data, $existing);
+        }
+
         return $data;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function routineScheduleChanged(ClassRoutine $existing, array $data): bool
+    {
+        foreach (['class_id', 'section_id', 'teacher_id', 'day_of_week', 'start_time', 'end_time', 'room_no'] as $field) {
+            $old = $field === 'start_time' || $field === 'end_time'
+                ? Carbon::parse((string) $existing->{$field})->format('H:i:s')
+                : $existing->{$field};
+            if ((string) ($data[$field] ?? '') !== (string) ($old ?? '')) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Reject a routine that overlaps another one for the same teacher, class (or section) or room on the same day.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function ensureRoutineHasNoOverlap(array $data, ?ClassRoutine $existing): void
+    {
+        $overlapping = fn () => ClassRoutine::query()
+            ->with(['schoolClass:id,name', 'teacher:id,name'])
+            ->where('day_of_week', $data['day_of_week'])
+            ->where('start_time', '<', $data['end_time'])
+            ->where('end_time', '>', $data['start_time'])
+            ->when($existing, fn ($query) => $query->whereKeyNot($existing->id));
+        $describe = fn (ClassRoutine $routine): string => $routine->day_of_week.' '
+            .Carbon::parse($routine->start_time)->format('H:i').'–'.Carbon::parse($routine->end_time)->format('H:i');
+        $errors = [];
+
+        if (! empty($data['teacher_id'])) {
+            $clash = $overlapping()->where('teacher_id', $data['teacher_id'])->first();
+            if ($clash) {
+                $errors['teacher_id'] = ($clash->teacher?->name ?? 'This teacher').' is already teaching '.($clash->schoolClass?->name ?? 'another class').' on '.$describe($clash).'.';
+            }
+        }
+
+        $clash = $overlapping()
+            ->where('class_id', $data['class_id'])
+            ->when(! empty($data['section_id']), fn ($query) => $query->where(fn ($sections) => $sections->whereNull('section_id')->orWhere('section_id', $data['section_id'])))
+            ->first();
+        if ($clash) {
+            $errors['start_time'] = ($clash->schoolClass?->name ?? 'This class').' already has a period on '.$describe($clash).'.';
+        }
+
+        if (! empty($data['room_no'])) {
+            $clash = $overlapping()->where('room_no', $data['room_no'])->first();
+            if ($clash) {
+                $errors['room_no'] = 'Room '.$data['room_no'].' is already used by '.($clash->schoolClass?->name ?? 'another class').' on '.$describe($clash).'.';
+            }
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
     }
 
     public function index(Request $request, $resource)
@@ -540,7 +607,7 @@ class GenericController extends Controller
             return response()->json($obj->load('classes:id,name'));
         }
         if ($resource === 'routines') {
-            $data = $this->validateRoutinePayload($request);
+            $data = $this->validateRoutinePayload($request, $obj);
             $obj->fill($data)->save();
 
             return response()->json($obj->load(['schoolClass', 'subject', 'teacher']));
