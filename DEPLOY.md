@@ -65,14 +65,26 @@ Migrations worth knowing about:
 - `2026_12_24_000000_keep_one_current_academic_year` — if several academic years are marked current, keeps only
   the newest one.
 
-## 6. Backup (daily)
-```bat
-mysqldump -u root -p schoolerp > backup_%DATE%.sql
-```
-Schedule it with Task Scheduler (Windows) or cron, and also copy the uploaded files in `backend/storage/app/public`
-(student and teacher photos, website images). Keep copies off the server. Backups contain real student data:
-never commit them (the repository `.gitignore` excludes `*.sql` and the backup folders) and test a restore
-occasionally. There is no built-in automatic backup.
+## 6. Backup
+`php artisan school:backup` writes one zip to `backend/storage/app/backups/auto-backup-YYYYMMDD-HHMMSS.zip`
+containing `database.sql` (a `mysqldump` of the database) and every uploaded file (`uploads/`). It runs
+automatically every day at `BACKUP_TIME` (default 02:00, server time) and deletes automatic backups older than
+`BACKUP_KEEP_DAYS` (default 14). Files that are not `auto-backup-*.zip` are never deleted.
+
+The application only schedules the job; the server has to run the scheduler once a minute:
+- Linux cron: `* * * * * cd /path/to/backend && php artisan schedule:run >> /dev/null 2>&1`
+- Windows Task Scheduler: run `php artisan schedule:run` in `backend` every minute.
+
+If `mysqldump` is not on the PATH (typical for XAMPP), set `BACKUP_MYSQLDUMP_PATH` in `.env` to its full path,
+for example `C:\xampp\mysql\bin\mysqldump.exe`. Run `php artisan school:backup` once by hand after setting up and
+check that the zip appears.
+
+The backups live on the same server as the data, so they do not protect against losing the server: copy the
+folder somewhere else regularly (another machine or cloud storage). They contain real student data: never commit
+them (the repository `.gitignore` excludes them) and never put them in a web-served folder.
+
+To restore, unzip, then `mysql -u root -p schoolerp < database.sql` and copy `uploads/` back into
+`backend/storage/app/public`. Test a restore on a spare database occasionally.
 
 ## 7. Security checklist
 - `APP_ENV=production`, `APP_DEBUG=false`

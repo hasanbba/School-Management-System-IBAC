@@ -82,7 +82,7 @@ student replaces the existing login instead of adding a second user.
 
 ## Known limitations
 - No "forgot password" email reset (needs mail configuration); an admin sets a new password from the form.
-- No automatic backups and no SMS or email notifications.
+- Backups run daily (`php artisan school:backup`, needs the scheduler; see DEPLOY.md) but stay on the same server until you copy them elsewhere. No SMS or email notifications.
 - One guardian login covers one student (record per academic year); siblings need separate logins.
 - The guardian portal shows the child's latest academic-year record only.
 - Rollover does not copy routines, exams or students.
