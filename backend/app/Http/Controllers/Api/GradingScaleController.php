@@ -60,7 +60,7 @@ class GradingScaleController extends Controller
             ->values()
             ->all();
 
-        $setting = SchoolSetting::firstOrCreate(['id' => 1]);
+        $setting = SchoolSetting::current();
         $setting->update(['grading_scale' => $scale]);
 
         return response()->json(['scale' => $setting->grading_scale]);

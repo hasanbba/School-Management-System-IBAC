@@ -57,7 +57,7 @@ class WebsiteController extends Controller
 
     public function updateSetting(Request $request)
     {
-        $s = SchoolSetting::firstOrCreate(['id' => 1], []);
+        $s = SchoolSetting::current();
         $data = $request->all();
         if ($request->hasFile('logo')) {
             $request->validate(['logo' => 'image|mimes:jpg,jpeg,png,webp|max:5120']);

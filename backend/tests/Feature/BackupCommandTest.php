@@ -92,6 +92,7 @@ class BackupCommandTest extends TestCase
 
     public function test_in_memory_sqlite_cannot_be_backed_up(): void
     {
+        config(['database.default' => 'sqlite', 'database.connections.sqlite.database' => ':memory:']);
         $this->artisan('school:backup')->assertFailed();
 
         $this->assertSame([], File::glob($this->directory.'/*'));

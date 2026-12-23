@@ -16,8 +16,15 @@ Production seeding does not create them; see [DEPLOY.md](DEPLOY.md).
 ```
 cd backend && php artisan test --compact
 ```
-Tests run on in-memory SQLite. Features that use database-specific SQL (date grouping, roll-number
-ordering) have a branch for each driver, but only the SQLite branch is covered by tests.
+By default tests run on in-memory SQLite. The same suite can run against a real MySQL/MariaDB server, which
+exercises the database-specific SQL (date grouping, roll-number ordering) and the real migrations:
+```
+mysql -uroot -e "CREATE DATABASE schoolerp_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+cd backend && vendor/bin/phpunit -c phpunit.mysql.xml
+```
+`phpunit.mysql.xml` connects as `root` with no password to `schoolerp_test` on 127.0.0.1; edit it for your server.
+The suite wipes that database on every run, so tests refuse to run on a MySQL database whose name does not end in
+`_test`. It passes on MariaDB 10.11; it has not been run on MySQL 8.
 
 ## What is implemented
 

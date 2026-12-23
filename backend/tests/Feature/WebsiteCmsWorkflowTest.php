@@ -75,7 +75,7 @@ class WebsiteCmsWorkflowTest extends TestCase
 
         $this->putJson('/api/cms/setting', ['school_name' => 'Safe School', 'id' => 99, 'created_at' => '2000-01-01'])->assertOk();
 
-        $this->assertSame(1, SchoolSetting::query()->firstOrFail()->id);
+        $this->assertNotSame(99, SchoolSetting::query()->firstOrFail()->id);
         $this->assertDatabaseMissing('school_settings', ['id' => 99]);
     }
 
