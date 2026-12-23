@@ -238,6 +238,7 @@ ul { padding-left: 1.15rem; }
 .admin-user-copy { flex: 1; min-width: 0; }
 .admin-user-copy b { display: block; overflow: hidden; color: var(--ink-strong); font-size: .76rem; text-overflow: ellipsis; white-space: nowrap; }
 .admin-user-copy span { display: block; margin-top: 3px; color: var(--muted); font-size: .66rem; }
+.admin-user a.icon-btn { display: grid; width: 32px; min-width: 32px; min-height: 32px; place-items: center; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: #647775; }
 .admin-user button { width: 32px; min-width: 32px; min-height: 32px; padding: 0; border-color: var(--line) !important; background: #fff !important; box-shadow: none !important; color: #647775 !important; }
 .admin-main-wrap { display: flex; min-width: 0; flex: 1; flex-direction: column; }
 .admin-header { position: sticky; z-index: 15; top: 0; display: flex; min-height: 72px; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 30px; border-bottom: 1px solid rgba(223, 232, 228, .9); background: rgba(249, 251, 249, .88); backdrop-filter: blur(16px); }

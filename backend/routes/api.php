@@ -37,6 +37,7 @@ Route::post('/admission-enquiry', [WebsiteController::class, 'storeEnquiry'])->m
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::post('/change-password', [AuthController::class, 'changePassword'])->middleware('throttle:5,1');
     Route::get('/activity-logs', [ActivityLogController::class, 'index']);
     Route::get('/dashboard', [DashboardController::class, 'index'])->middleware('can:view-dashboard');
     Route::middleware('can:manage-users')->group(function () {

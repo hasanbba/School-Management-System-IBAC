@@ -3,7 +3,7 @@
     <div class="portal-wrap">
       <header class="portal-header">
         <RouterLink to="/" class="portal-brand"><span class="brand-mark"><GraduationCap :size="20" /></span><span>{{ data.student?.school_class?.name ? `${data.student.school_class.name} · Parent portal` : 'Parent portal' }}</span></RouterLink>
-        <button type="button" class="btn-secondary" @click="logout"><LogOut :size="15" />Sign out</button>
+        <span class="teacher-portal-actions"><RouterLink to="/account/password" class="btn-secondary"><KeyRound :size="15" />Password</RouterLink><button type="button" class="btn-secondary" @click="logout"><LogOut :size="15" />Sign out</button></span>
       </header>
 
       <div v-if="data.student" class="portal-content">
@@ -54,7 +54,7 @@ import {computed,onMounted,ref} from 'vue'
 import api from '../../services/api'
 import {useAuthStore} from '../../stores/auth'
 import {useRouter,RouterLink} from 'vue-router'
-import {GraduationCap,LogOut,CheckCircle2,Wallet,Award,Clock,Megaphone} from '@lucide/vue'
+import {KeyRound,GraduationCap,LogOut,CheckCircle2,Wallet,Award,Clock,Megaphone} from '@lucide/vue'
 
 const data=ref({}),msg=ref('Loading...'),router=useRouter()
 const totalFees=computed(()=>data.value.fees?.reduce((total,fee)=>total+Number(fee.paid_amount||0),0)||0)

@@ -5,6 +5,7 @@
         <RouterLink to="/" class="portal-brand"><span class="brand-mark"><GraduationCap :size="20" /></span><span>Teacher portal</span></RouterLink>
         <span class="teacher-portal-actions">
           <RouterLink v-if="canOpenAdmin" to="/admin" class="btn-secondary">Admin tools</RouterLink>
+          <RouterLink to="/account/password" class="btn-secondary"><KeyRound :size="15" />Password</RouterLink>
           <button type="button" class="btn-secondary" @click="logout"><LogOut :size="15" />Sign out</button>
         </span>
       </header>
@@ -58,7 +59,7 @@ import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import api from '../../services/api'
 import { useAuthStore } from '../../stores/auth'
-import { BookOpen, CalendarDays, CheckCircle2, Clock, GraduationCap, LogOut, Megaphone } from '@lucide/vue'
+import { KeyRound, BookOpen, CalendarDays, CheckCircle2, Clock, GraduationCap, LogOut, Megaphone } from '@lucide/vue'
 
 const data = ref({}), msg = ref('Loading...'), router = useRouter(), auth = useAuthStore()
 const todays = computed(() => (data.value.routines || []).filter(period => period.day_of_week === data.value.today))

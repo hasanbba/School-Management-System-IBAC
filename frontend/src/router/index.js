@@ -25,6 +25,7 @@ import FeeDueView from '../views/admin/FeeDueView.vue'
 import TeacherAttendanceView from '../views/admin/TeacherAttendanceView.vue'
 import PromotionView from '../views/admin/PromotionView.vue'
 import PortalView from '../views/portal/PortalView.vue'
+import ChangePasswordView from '../views/auth/ChangePasswordView.vue'
 import TeacherPortalView from '../views/portal/TeacherPortalView.vue'
 import StudentsRegisterView from '../views/admin/StudentsRegisterView.vue'
 import StudentsAllView from '../views/admin/StudentsAllView.vue'
@@ -38,6 +39,7 @@ const routes=[
  {path:'/',component:PublicLayout,children:[{path:'',component:HomeView},{path:'about',component:AboutView},{path:'admission',component:AdmissionView},{path:'gallery',component:GalleryView}]},
  {path:'/login',component:LoginView},
  {path:'/portal',component:PortalView,meta:{auth:true}},
+ {path:'/account/password',component:ChangePasswordView,meta:{auth:true}},
  {path:'/teacher',component:TeacherPortalView,meta:{auth:true}},
  {path:'/admin',component:AdminLayout,meta:{auth:true},children:[
    {path:'',component:DashboardView,meta:{permissions:['view-dashboard']}},

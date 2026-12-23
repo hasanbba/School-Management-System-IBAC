@@ -61,6 +61,7 @@
         <div class="admin-user">
           <span class="admin-user-avatar">{{ user?.name?.[0] || 'S' }}</span>
           <span class="admin-user-copy"><b>{{ user?.name || 'School user' }}</b><span>{{ roles.join(', ') }}</span></span>
+          <RouterLink to="/account/password" class="icon-btn" aria-label="Change password" title="Change password"><KeyRound :size="15" /></RouterLink>
           <button type="button" aria-label="Log out" title="Log out" @click="logout"><LogOut :size="15" /></button>
         </div>
       </div>
@@ -85,7 +86,7 @@
 import {computed, onMounted, ref, watch} from 'vue'
 import {useRouter, useRoute} from 'vue-router'
 import {useAuthStore} from '../../stores/auth'
-import {GraduationCap,LayoutDashboard,Users,UserCheck,Clock,CheckCircle2,ClipboardCheck,FileText,Award,ArrowUpCircle,Wallet,CircleDollarSign,Receipt,Settings,Megaphone,Shield,Globe,ExternalLink,LogOut,Menu,ChevronDown,ChevronRight} from '@lucide/vue'
+import {KeyRound,GraduationCap,LayoutDashboard,Users,UserCheck,Clock,CheckCircle2,ClipboardCheck,FileText,Award,ArrowUpCircle,Wallet,CircleDollarSign,Receipt,Settings,Megaphone,Shield,Globe,ExternalLink,LogOut,Menu,ChevronDown,ChevronRight} from '@lucide/vue'
 
 const router=useRouter(),route=useRoute(),auth=useAuthStore()
 const sidebarOpen=ref(false),openStudents=ref(route.path.startsWith('/admin/students')),openTeachers=ref(route.path.startsWith('/admin/teachers'))
