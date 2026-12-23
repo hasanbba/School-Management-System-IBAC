@@ -73,7 +73,7 @@ class PromotionWorkflowTest extends TestCase
         $this->assertSame('5', $original->roll_no);
     }
 
-    public function test_guardian_is_copied_and_the_portal_login_is_not(): void
+    public function test_guardian_is_copied_and_the_portal_login_follows_the_student(): void
     {
         $this->authenticateWithStudentPermission();
         [$from] = $this->classesForBothYears(['1', '2']);
@@ -84,11 +84,31 @@ class PromotionWorkflowTest extends TestCase
         $this->postJson('/api/promote', $this->payload())->assertOk()->assertJsonPath('promoted', 1);
 
         $promoted = Student::query()->where('academic_year_id', $this->toYear->id)->firstOrFail();
-        $this->assertNull($promoted->user_id);
+        $this->assertSame($portalUser->id, $promoted->user_id);
         $this->assertSame('Linked Father', $promoted->guardian->father_name);
         $this->assertSame('01700000000', $promoted->guardian->guardian_phone);
         $this->assertNotSame($student->guardian->id, $promoted->guardian->id);
         $this->assertSame($portalUser->id, $student->fresh()->user_id);
+    }
+
+    public function test_portal_switches_to_the_promoted_record_and_rerunning_backfills_the_link(): void
+    {
+        $this->authenticateWithStudentPermission();
+        [$from] = $this->classesForBothYears(['1', '2']);
+        $portalUser = User::factory()->create();
+        $student = Student::query()->create(['name' => 'Linked', 'class_id' => $from['1']->id, 'academic_year_id' => $this->fromYear->id]);
+        $this->postJson('/api/promote', $this->payload())->assertOk()->assertJsonPath('promoted', 1);
+        $promoted = Student::query()->where('academic_year_id', $this->toYear->id)->firstOrFail();
+        $this->assertNull($promoted->user_id);
+
+        $student->update(['user_id' => $portalUser->id]);
+        $this->postJson('/api/promote', $this->payload())->assertOk()->assertJsonPath('promoted', 0)->assertJsonPath('already_promoted', 1);
+        $this->assertSame($portalUser->id, $promoted->fresh()->user_id);
+
+        Sanctum::actingAs($portalUser, ['*']);
+        $this->getJson('/api/portal/me')->assertOk()
+            ->assertJsonPath('student.id', $promoted->id)
+            ->assertJsonPath('student.academic_year_id', $this->toYear->id);
     }
 
     public function test_section_is_matched_by_name_in_the_target_class(): void

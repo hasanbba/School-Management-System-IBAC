@@ -60,6 +60,9 @@ class PromotionController extends Controller
                     if ((int) $existing->academic_year_id !== (int) $v['to_year_id']) {
                         throw ValidationException::withMessages(['to_year_id' => 'A generated student ID already belongs to another academic year.']);
                     }
+                    if ($student->user_id && ! $existing->user_id) {
+                        $existing->forceFill(['user_id' => $student->user_id])->save();
+                    }
                     $alreadyPromoted++;
 
                     continue;
@@ -71,7 +74,7 @@ class PromotionController extends Controller
                 $data['class_id'] = $targetClass->id;
                 $data['section_id'] = $targetSection?->id;
                 $data['roll_no'] = null;
-                $data['user_id'] = null;
+                $data['user_id'] = $student->user_id;
                 $newStudent = Student::create($data);
 
                 if ($student->guardian) {

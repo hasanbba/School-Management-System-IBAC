@@ -49,7 +49,7 @@ class StudentPortalController extends Controller
 
     public function me(Request $request)
     {
-        $st = Student::where('user_id', $request->user()->id)->with(['schoolClass', 'section', 'guardian'])->first();
+        $st = Student::where('user_id', $request->user()->id)->with(['schoolClass', 'section', 'guardian'])->orderByDesc('academic_year_id')->orderByDesc('id')->first();
         if (! $st) {
             return response()->json(['error' => 'No student linked. Please contact school office.'], 404);
         }
