@@ -279,7 +279,7 @@ class GenericController extends Controller
             $q->with(['schoolClass']);
         }
         if ($resource === 'routines') {
-            $q->with(['schoolClass', 'subject', 'teacher']);
+            $q->with(['schoolClass', 'subject', 'teacher:id,name']);
         }
         if ($resource === 'fee-collections') {
             $q->with(['student']);
@@ -576,7 +576,7 @@ class GenericController extends Controller
             $obj->load(['schoolClass', 'section', 'guardian']);
         }
         if ($resource === 'routines') {
-            $obj->load(['schoolClass', 'subject', 'teacher']);
+            $obj->load(['schoolClass', 'subject', 'teacher:id,name']);
         }
 
         return response()->json($obj);

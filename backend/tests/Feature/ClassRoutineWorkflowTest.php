@@ -289,9 +289,10 @@ class ClassRoutineWorkflowTest extends TestCase
         $role->givePermissionTo($permission);
         $user = User::factory()->create();
         $user->assignRole($role);
+        $teacher->update(['user_id' => $user->id]);
         Sanctum::actingAs($user, ['*']);
 
-        $this->getJson('/api/routines')->assertOk()->assertJsonPath('data.0.id', $routine->id);
+        $this->getJson('/api/routines')->assertOk()->assertJsonPath('data.0.id', $routine->id)->assertJsonMissingPath('data.0.teacher.salary');
         $this->getJson("/api/routines/$routine->id")->assertOk();
         $options = $this->getJson('/api/routine-options')->assertOk()
             ->assertJsonPath('classes.0.name', 'Class 1')
@@ -305,6 +306,47 @@ class ClassRoutineWorkflowTest extends TestCase
         $this->putJson("/api/routines/$routine->id", $payload)->assertForbidden();
         $this->deleteJson("/api/routines/$routine->id")->assertForbidden();
         $this->getJson('/api/classes')->assertForbidden();
+    }
+
+    public function test_view_only_teacher_sees_only_their_own_periods(): void
+    {
+        [$class, $subject, $teacher] = $this->classSubjectTeacher();
+        $colleague = Teacher::query()->create(['name' => 'Colleague']);
+        $make = fn (Teacher $who, string $day) => ClassRoutine::query()->create(['class_id' => $class->id, 'subject_id' => $subject->id, 'teacher_id' => $who->id, 'day_of_week' => $day, 'start_time' => '09:00:00', 'end_time' => '09:45:00']);
+        $mine = $make($teacher, 'Sunday');
+        $theirs = $make($colleague, 'Monday');
+        $permission = Permission::query()->create(['name' => 'view-routine', 'guard_name' => 'web']);
+        $role = Role::query()->create(['name' => 'routine-viewer', 'guard_name' => 'web']);
+        $role->givePermissionTo($permission);
+        $user = User::factory()->create(['email' => 'Kader@School.test']);
+        $user->assignRole($role);
+        Sanctum::actingAs($user, ['*']);
+
+        $this->getJson('/api/routines')->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson('/api/routine-options')->assertOk()->assertJsonPath('my_teacher_id', 0)->assertJsonCount(0, 'teachers');
+
+        $teacher->update(['email' => 'kader@school.test']);
+        $this->getJson('/api/routines')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $mine->id);
+        $this->getJson('/api/routines?teacher_id='.$colleague->id)->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $mine->id);
+        $this->getJson("/api/routines/$mine->id")->assertOk();
+        $this->getJson("/api/routines/$theirs->id")->assertForbidden();
+        $this->getJson('/api/routine-options')->assertOk()->assertJsonPath('my_teacher_id', $teacher->id)->assertJsonCount(1, 'teachers');
+
+        $teacher->update(['user_id' => User::factory()->create()->id]);
+        $this->getJson('/api/routines')->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    public function test_routine_managers_still_see_every_teachers_periods(): void
+    {
+        [$class, $subject, $teacher] = $this->classSubjectTeacher();
+        $other = Teacher::query()->create(['name' => 'Other']);
+        foreach ([[$teacher, 'Sunday'], [$other, 'Monday']] as [$who, $day]) {
+            ClassRoutine::query()->create(['class_id' => $class->id, 'subject_id' => $subject->id, 'teacher_id' => $who->id, 'day_of_week' => $day, 'start_time' => '09:00:00', 'end_time' => '09:45:00']);
+        }
+        $this->authenticateWithRoutinePermission();
+
+        $this->getJson('/api/routines')->assertOk()->assertJsonCount(2, 'data');
+        $this->getJson('/api/routine-options')->assertOk()->assertJsonPath('my_teacher_id', null)->assertJsonCount(2, 'teachers');
     }
 
     public function test_users_without_any_routine_permission_cannot_read_routines(): void

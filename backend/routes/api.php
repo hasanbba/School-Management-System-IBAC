@@ -131,8 +131,8 @@ Route::middleware('auth:sanctum')->group(function () {
     ];
     Route::middleware('can:view-routines')->group(function () {
         Route::get('/routine-options', [RoutineController::class, 'options']);
-        Route::get('/routines', fn (Request $req) => app(GenericController::class)->index($req, 'routines'));
-        Route::get('/routines/{id}', fn ($id) => app(GenericController::class)->show('routines', $id));
+        Route::get('/routines', [RoutineController::class, 'index']);
+        Route::get('/routines/{id}', [RoutineController::class, 'show']);
     });
     foreach ($res as $r) {
         Route::middleware('can:'.$permissions[$r])->group(function () use ($r) {

@@ -16,9 +16,9 @@
     </div>
 
     <section class="routine-toolbar" :class="{ 'routine-toolbar-list': mode === 'list' }" aria-label="Routine filters">
-      <label class="routine-control"><span>View</span><SmartSelect v-model="mode" :options="[{ value: 'class', label: 'Class routine' }, { value: 'teacher', label: 'Teacher routine' }, { value: 'list', label: 'List view' }]" @change="loadRoutines" /></label>
+      <label class="routine-control"><span>View</span><SmartSelect v-model="mode" :options="viewOptions" @change="loadRoutines" /></label>
       <label v-if="mode !== 'teacher'" class="routine-control"><span>Class</span><SmartSelect v-model="filterClass" :options="classes" value-key="id" label-key="name" empty-label="All classes" @change="loadRoutines" /></label>
-      <label v-if="mode !== 'class'" class="routine-control"><span>Teacher</span><SmartSelect v-model="filterTeacher" :options="teachers" value-key="id" label-key="name" empty-label="All teachers" @change="loadRoutines" /></label>
+      <label v-if="mode !== 'class' && canManage" class="routine-control"><span>Teacher</span><SmartSelect v-model="filterTeacher" :options="teachers" value-key="id" label-key="name" empty-label="All teachers" @change="loadRoutines" /></label>
       <label class="routine-control"><span>Academic session</span><SmartSelect v-model="filterYear" :options="years" value-key="id" label-key="name" empty-label="All sessions" @change="loadRoutines" /></label>
       <button class="routine-refresh" type="button" :disabled="loading" @click="loadRoutines"><RefreshCw :size="15" /> Refresh</button>
     </section>
@@ -137,6 +137,9 @@ const classes = ref([])
 const sections = ref([])
 const auth = useAuthStore()
 const canManage = computed(() => auth.permissions.includes('manage-routine'))
+const viewOptions = computed(() => canManage.value
+  ? [{ value: 'class', label: 'Class routine' }, { value: 'teacher', label: 'Teacher routine' }, { value: 'list', label: 'List view' }]
+  : [{ value: 'teacher', label: 'My routine' }, { value: 'list', label: 'List view' }])
 const subjects = ref([])
 const teachers = ref([])
 const years = ref([])
@@ -257,6 +260,10 @@ async function loadOptions() {
   subjects.value = options.subjects || []
   teachers.value = options.teachers || []
   years.value = options.academic_years || []
+  if (!canManage.value) {
+    mode.value = 'teacher'
+    filterTeacher.value = options.my_teacher_id || ''
+  }
   if (!filterYear.value && years.value.length) filterYear.value = years.value[0].id
   schoolName.value = websiteResponse.data.setting?.school_name || ''
 }
