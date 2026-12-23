@@ -20,7 +20,7 @@
 <td><span class="result-rank">{{r.rank}}</span></td>
 <td><strong>{{r.student.student_id}} - {{r.student.name}}</strong><small>{{r.student.school_class?.name||r.student.class_id}}</small></td>
 <td v-for="s in subjects" :key="s">{{r.subjects[s]?.mark ?? '-'}}</td>
-<td><strong>{{r.total}}</strong><span class="result-total__full">/{{r.full}}</span></td><td>{{r.percent}}%</td><td>{{r.gpa}}</td><td><span class="result-grade">{{r.grade}}</span></td><td><span class="result-status" :class="r.status === 'Fail' ? 'is-fail' : 'is-pass'">{{r.status}}</span></td>
+<td><strong>{{r.total}}</strong><span class="result-total__full">/{{r.full}}</span></td><td>{{r.percent}}%</td><td>{{r.gpa}}</td><td><span class="result-grade">{{r.grade}}</span></td><td><span class="result-status" :class="r.status === 'Fail' ? 'is-fail' : r.status === 'Pass' ? 'is-pass' : 'is-none'">{{r.status}}</span></td>
 <td class="result-table__action"><button class="result-card-button" @click="showCard(r.student.id)">Card</button></td>
 </tr>
 <tr v-if="!results.length"><td class="result-table__empty" :colspan="subjects.length + 8">No results found for this selection.</td></tr>
@@ -82,6 +82,7 @@ onMounted(async()=>{ await loadSchoolSettings().catch(()=>false); const [a,b,c]=
 .result-grade { color: #156f61; font-weight: 750; }
 .result-status { display: inline-flex; align-items: center; padding: 4px 9px; border: 1px solid transparent; border-radius: 999px; font-size: .72rem; font-weight: 700; }
 .result-status.is-pass { border-color: #d5eae0; background: #edf8f1; color: #28764d; }
+.result-status.is-none { border-color: #dde3e2; background: #f3f5f5; color: #667372; }
 .result-status.is-fail { border-color: #f2d8d5; background: #fff3f1; color: #bd5148; }
 .result-table__action-heading, .result-table__action { text-align: center !important; }
 .result-card-button { display: inline-flex; min-height: 36px; align-items: center; justify-content: center; gap: 7px; padding: 0 13px; border: 1px solid #cfe6dd; border-radius: 9px; background: #f2f8f5; color: #126e5d; font: inherit; font-size: .76rem; font-weight: 700; cursor: pointer; transition: background .16s ease, border-color .16s ease, color .16s ease, transform .16s ease; }

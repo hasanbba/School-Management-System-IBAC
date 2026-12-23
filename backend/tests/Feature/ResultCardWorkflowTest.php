@@ -115,6 +115,24 @@ class ResultCardWorkflowTest extends TestCase
         $this->assertEquals(0, $results->last()['total']);
         $this->assertEquals(0, $results->last()['gpa']);
         $this->assertSame([], $results->last()['subjects']);
+        $this->assertSame('No marks', $results->last()['status']);
+        $this->assertSame('-', $results->last()['grade']);
+        $this->assertSame('Pass', $results->first()['status']);
+    }
+
+    public function test_student_result_card_without_marks_is_not_reported_as_a_pass(): void
+    {
+        $this->authenticateWithExamPermission();
+        [$exam, $class] = $this->examClassAndSubjects();
+        $student = Student::query()->create(['name' => 'Absent From Exam', 'class_id' => $class->id]);
+
+        $this->getJson("/api/results/student/$student->id/exam/$exam->id")
+            ->assertOk()
+            ->assertJsonCount(0, 'marks')
+            ->assertJsonPath('total', 0)
+            ->assertJsonPath('gpa', 0)
+            ->assertJsonPath('grade', '-')
+            ->assertJsonPath('status', 'No marks');
     }
 
     public function test_student_result_card_shows_each_subject_with_grade_and_point(): void
