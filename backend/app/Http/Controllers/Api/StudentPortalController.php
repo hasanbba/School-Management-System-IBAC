@@ -12,18 +12,37 @@ use App\Models\Notice;
 use App\Models\Student;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class StudentPortalController extends Controller
 {
     public function createUser(Request $request, $studentId)
     {
-        $v = $request->validate(['email' => 'required|email|max:255|unique:users', 'password' => 'required|string|min:12|max:255']);
         $st = Student::findOrFail($studentId);
-        $u = User::create(['name' => $st->name.' (Guardian)', 'email' => $v['email'], 'password' => Hash::make($v['password'])]);
-        $u->assignRole('Guardian');
-        $st->user_id = $u->id;
-        $st->save();
+        $existing = $st->user_id ? User::find($st->user_id) : null;
+        $v = $request->validate([
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($existing?->id)],
+            'password' => 'required|string|min:12|max:255',
+        ]);
+
+        $u = DB::transaction(function () use ($st, $existing, $v) {
+            if ($existing) {
+                $existing->forceFill(['name' => $st->name.' (Guardian)', 'email' => $v['email'], 'password' => Hash::make($v['password'])])->save();
+                $existing->tokens()->delete();
+                $u = $existing;
+            } else {
+                $u = User::create(['name' => $st->name.' (Guardian)', 'email' => $v['email'], 'password' => Hash::make($v['password'])]);
+                $st->user_id = $u->id;
+                $st->save();
+            }
+            if (! $u->hasRole('Guardian')) {
+                $u->assignRole('Guardian');
+            }
+
+            return $u;
+        });
 
         return response()->json(['user' => $u, 'student' => $st]);
     }

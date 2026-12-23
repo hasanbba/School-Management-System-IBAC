@@ -297,6 +297,32 @@ class StudentWorkflowTest extends TestCase
         $this->getJson('/api/portal/me')->assertNotFound();
     }
 
+    public function test_recreating_a_portal_login_replaces_the_old_one_instead_of_orphaning_it(): void
+    {
+        $this->authenticateWithStudentPermission();
+        Role::query()->create(['name' => 'Guardian', 'guard_name' => 'web']);
+        $student = Student::query()->create(['name' => 'Portal Student']);
+        $other = Student::query()->create(['name' => 'Other Student']);
+
+        $this->postJson("/api/portal/students/$student->id/user", ['email' => 'old@example.com', 'password' => 'a-long-private-password'])->assertOk();
+        $this->postJson("/api/portal/students/$other->id/user", ['email' => 'taken@example.com', 'password' => 'a-long-private-password'])->assertOk();
+        $old = User::query()->where('email', 'old@example.com')->firstOrFail();
+        $old->createToken('portal');
+
+        $this->postJson("/api/portal/students/$student->id/user", ['email' => 'new@example.com', 'password' => 'another-long-password'])->assertOk();
+
+        $this->assertSame(1, User::query()->where('name', 'Portal Student (Guardian)')->count());
+        $this->assertDatabaseMissing('users', ['email' => 'old@example.com']);
+        $this->assertSame($old->id, $student->fresh()->user_id);
+        $this->assertSame('new@example.com', $old->fresh()->email);
+        $this->assertTrue($old->fresh()->hasRole('Guardian'));
+        $this->assertSame(0, $old->fresh()->tokens()->count());
+
+        $this->postJson("/api/portal/students/$student->id/user", ['email' => 'new@example.com', 'password' => 'yet-another-long-password'])->assertOk();
+        $this->postJson("/api/portal/students/$student->id/user", ['email' => 'taken@example.com', 'password' => 'yet-another-long-password'])
+            ->assertUnprocessable()->assertJsonValidationErrors('email');
+    }
+
     public function test_guardian_portal_shows_current_notices_for_everyone_and_students_only(): void
     {
         Carbon::setTestNow('2026-12-15 10:00:00');
