@@ -2,41 +2,93 @@
 
 ## 1. Requirements
 - PHP 8.3+, Composer 2, Node 20+, MySQL 8
+- Apache or Nginx with the document root set to `backend/public`
 
 ## 2. Backend (Laravel)
 ```bash
 cd backend
 composer install --no-dev --optimize-autoloader
-cp .env.example .env
-php artisan key:generate
+cp .env.example .env          # first install only; then edit it (section 4)
+php artisan key:generate      # first install only
 php artisan migrate --force
 php artisan db:seed --force
-php artisan school:create-admin admin@your-school-domain.com
+php artisan school:create-admin admin@your-school-domain.com   # first install only
+php artisan storage:link      # first install only: serves uploaded photos at /storage
 php artisan config:cache
 php artisan route:cache
 chmod -R 775 storage bootstrap/cache
 ```
+The built frontend is already committed in `backend/public`, so no Node step is needed on the server
+unless you change `frontend/` (section 3).
 
-## 3. Frontend (Vue SPA)
+Production seeding does not create the demo accounts. `school:create-admin` prompts for an administrator
+name and a private password. Never use the local demo addresses (`*@school.test`); if they exist, the seeder
+disables them by giving them a random password and revoking their tokens.
+
+## 3. Frontend (Vue SPA) — only after changing `frontend/`
 ```bash
 cd frontend
 npm ci
 npm run build
+rm -rf ../backend/public/assets
 cp -R dist/. ../backend/public/
 ```
+Remove the old `assets` folder first, otherwise old bundles pile up. Commit the result.
 
-Production seeding does not create the demo accounts. The command above prompts for an administrator name and a private password. Do not use the local demo address.
+## 4. Environment (`backend/.env`)
+- `APP_ENV=production`, `APP_DEBUG=false` (the example file ships with `local` and `true`)
+- `APP_URL=https://your-school-domain.com`
+- `DB_CONNECTION=mysql` and the `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` values (strong password)
+- `SANCTUM_EXPIRATION_MINUTES` — login lifetime in minutes (default 10080 = 7 days)
+- Mail is not used by the application today (`MAIL_MAILER=log`); there is no password-reset email.
+- CORS only allows the Vite dev servers (`config/cors.php`). That is fine while the SPA and API are served from
+  the same domain. If the frontend is hosted on a different domain, add it there.
 
-## 4. Apache (XAMPP) — Point docroot to backend/public
-
-## 5. Backup (daily)
-```bat
-mysqldump -u root schoolerp > backup_%DATE%.sql
+## 5. Updating an existing installation
+```bash
+git pull
+cd backend
+composer install --no-dev --optimize-autoloader
+php artisan migrate --force
+php artisan config:cache && php artisan route:cache
 ```
-Task Scheduler এ daily run করুন।
+Take a database backup first (section 6).
 
-## 6. Security
-- APP_ENV=production, APP_DEBUG=false
-- Strong DB password
-- HTTPS (Let's Encrypt)
-- Storage permissions
+**When a release adds permissions**, run `php artisan db:seed --force`. Releases so far that need it:
+the `view-routine` permission, which the Teacher role now uses instead of `manage-routine`.
+Be aware that the seeder **resets the Admin, Teacher and Accountant roles to their default permissions**, so any
+changes made under *Users and roles* to those three roles are overwritten. Note them down and reapply them
+afterwards. Roles you created yourself are not touched. The seeder also recreates the default year `2026`, its
+classes (Play, Nursery, 1–5) and subjects if they are missing.
+
+Migrations worth knowing about:
+- `2026_12_24_000000_keep_one_current_academic_year` — if several academic years are marked current, keeps only
+  the newest one.
+
+## 6. Backup (daily)
+```bat
+mysqldump -u root -p schoolerp > backup_%DATE%.sql
+```
+Schedule it with Task Scheduler (Windows) or cron, and also copy the uploaded files in `backend/storage/app/public`
+(student and teacher photos, website images). Keep copies off the server. Backups contain real student data:
+never commit them (the repository `.gitignore` excludes `*.sql` and the backup folders) and test a restore
+occasionally. There is no built-in automatic backup.
+
+## 7. Security checklist
+- `APP_ENV=production`, `APP_DEBUG=false`
+- Strong database password; the database user should not be `root`
+- HTTPS (for example Let's Encrypt)
+- `storage` and `bootstrap/cache` writable by the web server only
+- Portal and teacher logins need passwords of at least 12 characters; users can change their own at `/account/password`
+- Make sure the version you deploy includes the fix that stopped the public website and the guardian portal from
+  returning teacher salary, NID and contact details. If an older version ran in public, treat those details as
+  exposed.
+- Inactive teachers, and guardians whose students are all inactive, cannot sign in; their tokens are revoked on
+  the next request.
+
+## 8. After deploying
+- `GET /api/health` should return `{"ok":true,...}`.
+- Sign in as the administrator and open the dashboard.
+- Check *Setup → Academic Year*: exactly one year should be marked current.
+- To start a new school year: *Setup → Academic Year → Start a new year*, then **Promotion**, then mark the
+  new year current.
