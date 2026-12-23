@@ -86,6 +86,9 @@ the portal then shows a button per child. Promotion keeps the link and the new y
   logged in the activity log, and cannot be used on your own account or the last active administrator.
 - Login is throttled to 5 attempts per minute; tokens expire after 7 days (`SANCTUM_EXPIRATION_MINUTES`).
 - The public website exposes only a teacher's name and designation, never salary, NID or contact details.
+- The dashboard shows fee figures only with `manage-fees` and income/expense figures only with `manage-accounts`;
+  teachers see counts, attendance and notices only.
+- The school timezone is `Asia/Dhaka` (`APP_TIMEZONE`), so "today" changes at local midnight.
 
 ## API (all under `/api`, Sanctum bearer token)
 - Public: `GET /health`, `POST /login`, `GET /website`, `GET /notices-public`, `POST /admission-enquiry`

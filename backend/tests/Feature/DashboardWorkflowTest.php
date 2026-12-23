@@ -46,6 +46,69 @@ class DashboardWorkflowTest extends TestCase
         $this->getJson('/api/dashboard')->assertForbidden();
     }
 
+    public function test_teachers_and_other_staff_without_finance_permissions_get_no_money_figures(): void
+    {
+        $student = Student::query()->create(['name' => 'Payer']);
+        $this->fee($student, '2026-06-02', 500, 200);
+        $this->transaction('income', 900, '2026-06-03');
+        $this->transaction('expense', 300, '2026-06-04');
+        $this->attendance($student, '2026-06-15', 'present');
+
+        $this->actingAsDashboardViewer([]);
+        $response = $this->getJson('/api/dashboard')->assertOk()
+            ->assertJsonPath('access', ['fees' => false, 'accounts' => false])
+            ->assertJsonPath('students', 1)
+            ->assertJsonPath('attendance_today', 1);
+        foreach (['fee_collected_month', 'fees_due', 'income', 'expense'] as $key) {
+            $response->assertJsonMissingPath($key);
+        }
+        $response->assertJsonMissingPath('charts.finance');
+        $this->assertCount(7, $response->json('charts.attendance'));
+        foreach (['500', '900', '300', '200'] as $amount) {
+            $this->assertStringNotContainsString('"'.$amount.'"', $response->getContent());
+        }
+    }
+
+    public function test_each_finance_permission_unlocks_only_its_own_figures(): void
+    {
+        $student = Student::query()->create(['name' => 'Payer']);
+        $this->fee($student, '2026-06-02', 500, 200);
+        $this->transaction('income', 900, '2026-06-03');
+        $this->transaction('expense', 300, '2026-06-04');
+
+        $this->actingAsDashboardViewer(['manage-fees']);
+        $fees = $this->getJson('/api/dashboard')->assertOk()
+            ->assertJsonPath('access', ['fees' => true, 'accounts' => false])
+            ->assertJsonPath('fee_collected_month', fn ($value) => (float) $value === 500.0)
+            ->assertJsonPath('fees_due', fn ($value) => (float) $value === 200.0)
+            ->assertJsonMissingPath('income')
+            ->assertJsonMissingPath('expense');
+        $this->assertSame(500.0, (float) $fees->json('charts.finance.5.fees'));
+        $this->assertArrayNotHasKey('income', $fees->json('charts.finance.5'));
+
+        $this->actingAsDashboardViewer(['manage-accounts']);
+        $accounts = $this->getJson('/api/dashboard')->assertOk()
+            ->assertJsonPath('access', ['fees' => false, 'accounts' => true])
+            ->assertJsonPath('income', fn ($value) => (float) $value === 900.0)
+            ->assertJsonPath('expense', fn ($value) => (float) $value === 300.0)
+            ->assertJsonMissingPath('fees_due')
+            ->assertJsonMissingPath('fee_collected_month');
+        $this->assertArrayNotHasKey('fees', $accounts->json('charts.finance.5'));
+        $this->assertSame(900.0, (float) $accounts->json('charts.finance.5.income'));
+    }
+
+    public function test_today_follows_the_school_timezone_not_utc(): void
+    {
+        $this->assertSame('Asia/Dhaka', config('app.timezone'));
+        Carbon::setTestNow(Carbon::parse('2026-12-24 19:00:00', 'UTC'));
+        $this->actingAsDashboardViewer([]);
+        $student = Student::query()->create(['name' => 'Late Evening']);
+        $this->attendance($student, '2026-12-25', 'present');
+
+        $this->assertSame('2026-12-25', now()->toDateString());
+        $this->getJson('/api/dashboard')->assertOk()->assertJsonPath('attendance_today', 1);
+    }
+
     public function test_empty_dashboard_returns_zero_counts_and_full_length_charts(): void
     {
         $this->actingAsDashboardViewer();
@@ -211,11 +274,15 @@ class DashboardWorkflowTest extends TestCase
         Attendance::query()->create(['student_id' => $student->id, 'class_id' => $student->class_id, 'date' => $date, 'status' => $status]);
     }
 
-    private function actingAsDashboardViewer(): User
+    /**
+     * @param  list<string>  $extraPermissions  permissions besides view-dashboard
+     */
+    private function actingAsDashboardViewer(array $extraPermissions = ['manage-fees', 'manage-accounts']): User
     {
-        $permission = Permission::query()->firstOrCreate(['name' => 'view-dashboard', 'guard_name' => 'web']);
-        $role = Role::query()->firstOrCreate(['name' => 'dashboard-viewer', 'guard_name' => 'web']);
-        $role->givePermissionTo($permission);
+        $role = Role::query()->create(['name' => 'viewer-'.uniqid(), 'guard_name' => 'web']);
+        foreach (['view-dashboard', ...$extraPermissions] as $name) {
+            $role->givePermissionTo(Permission::query()->firstOrCreate(['name' => $name, 'guard_name' => 'web']));
+        }
         $user = User::factory()->create();
         $user->assignRole($role);
 

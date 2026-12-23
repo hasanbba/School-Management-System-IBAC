@@ -20,6 +20,8 @@ class DashboardController extends Controller
 {
     public function index(Request $request)
     {
+        $canSeeFees = (bool) $request->user()?->can('manage-fees');
+        $canSeeAccounts = (bool) $request->user()?->can('manage-accounts');
         $today = now()->toDateString();
         $monthStart = now()->startOfMonth()->toDateString();
         $monthEnd = now()->endOfMonth()->toDateString();
@@ -44,29 +46,26 @@ class DashboardController extends Controller
             ];
         })->values();
 
-        $financeGrouped = Transaction::query()
+        $financeGrouped = ! $canSeeAccounts ? collect() : Transaction::query()
             ->whereBetween('date', [$chartMonthStart, $monthEnd])
             ->selectRaw($this->yearMonthExpression('date').' as chart_month, type, SUM(amount) as total')
             ->groupBy('chart_month', 'type')
             ->get()
             ->groupBy('chart_month');
-        $feesGrouped = FeeCollection::query()
+        $feesGrouped = ! $canSeeFees ? collect() : FeeCollection::query()
             ->whereBetween('payment_date', [$chartMonthStart, $monthEnd])
             ->selectRaw($this->yearMonthExpression('payment_date').' as chart_month, SUM(paid_amount) as total')
             ->groupBy('chart_month')
             ->get()
             ->keyBy('chart_month');
-        $financeChart = collect(range(5, 0))->map(function (int $monthsAgo) use ($financeGrouped, $feesGrouped): array {
+        $financeChart = collect(range(5, 0))->map(function (int $monthsAgo) use ($financeGrouped, $feesGrouped, $canSeeFees, $canSeeAccounts): array {
             $month = now()->subMonths($monthsAgo);
             $key = $month->format('Y-m');
             $entries = $financeGrouped->get($key, collect())->keyBy('type');
 
-            return [
-                'month' => $key,
-                'fees' => (float) ($feesGrouped->get($key)?->total ?? 0),
-                'income' => (float) ($entries->get('income')?->total ?? 0),
-                'expense' => (float) ($entries->get('expense')?->total ?? 0),
-            ];
+            return ['month' => $key]
+                + ($canSeeFees ? ['fees' => (float) ($feesGrouped->get($key)?->total ?? 0)] : [])
+                + ($canSeeAccounts ? ['income' => (float) ($entries->get('income')?->total ?? 0), 'expense' => (float) ($entries->get('expense')?->total ?? 0)] : []);
         })->values();
 
         $data = [
@@ -76,16 +75,22 @@ class DashboardController extends Controller
             'classes' => SchoolClass::query()->count(),
             'exams' => Exam::query()->count(),
             'attendance_today' => Attendance::query()->whereDate('date', $today)->count(),
-            'fee_collected_month' => FeeCollection::query()->whereBetween('payment_date', [$monthStart, $monthEnd])->sum('paid_amount'),
-            'fees_due' => FeeCollection::query()->sum('due_amount'),
-            'income' => Transaction::query()->where('type', 'income')->sum('amount'),
-            'expense' => Transaction::query()->where('type', 'expense')->sum('amount'),
-            'charts' => [
-                'attendance' => $attendanceChart,
-                'finance' => $financeChart,
-            ],
+            'access' => ['fees' => $canSeeFees, 'accounts' => $canSeeAccounts],
+            'charts' => ['attendance' => $attendanceChart],
             'notices' => Notice::currentlyVisible(['all', 'teachers'])->latest()->take(5)->get(['id', 'title', 'publish_date']),
         ];
+
+        if ($canSeeFees) {
+            $data['fee_collected_month'] = FeeCollection::query()->whereBetween('payment_date', [$monthStart, $monthEnd])->sum('paid_amount');
+            $data['fees_due'] = FeeCollection::query()->sum('due_amount');
+        }
+        if ($canSeeAccounts) {
+            $data['income'] = Transaction::query()->where('type', 'income')->sum('amount');
+            $data['expense'] = Transaction::query()->where('type', 'expense')->sum('amount');
+        }
+        if ($canSeeFees || $canSeeAccounts) {
+            $data['charts']['finance'] = $financeChart;
+        }
 
         if ($request->user()?->hasRole('Admin')) {
             $data['recent_activity'] = ActivityLog::query()

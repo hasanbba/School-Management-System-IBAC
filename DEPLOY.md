@@ -38,6 +38,9 @@ Remove the old `assets` folder first, otherwise old bundles pile up. Commit the 
 ## 4. Environment (`backend/.env`)
 - `APP_ENV=production`, `APP_DEBUG=false` (the example file ships with `local` and `true`)
 - `APP_URL=https://your-school-domain.com`
+- `APP_TIMEZONE=Asia/Dhaka` (the default). It decides what "today" means for attendance, fee dates, notices and the
+  backup schedule. Times saved before this setting existed were stored as UTC, so old *created/updated at* times
+  (for example in the activity log) show about six hours early; dates such as attendance are not affected.
 - `DB_CONNECTION=mysql` and the `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` values (strong password)
 - `SANCTUM_EXPIRATION_MINUTES` — login lifetime in minutes (default 10080 = 7 days)
 - **Mail** is used only for password-reset links. With the default `MAIL_MAILER=log` nothing is sent (the link is

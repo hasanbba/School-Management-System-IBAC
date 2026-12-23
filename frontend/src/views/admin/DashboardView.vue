@@ -14,7 +14,7 @@
     <div v-if="error" class="dashboard-error" role="alert"><span>{{ error }}</span><button type="button" @click="loadDashboard">Try again</button></div>
 
     <section class="dashboard-metrics" aria-label="School summary">
-      <article v-for="metric in metrics" :key="metric.key" class="metric-card" :class="`metric-${metric.tone}`">
+      <article v-for="metric in visibleMetrics" :key="metric.key" class="metric-card" :class="`metric-${metric.tone}`">
         <span class="metric-icon"><component :is="metric.icon" :size="19" /></span>
         <div class="metric-copy"><span>{{ metric.label }}</span><strong>{{ metric.money ? money(data[metric.key]) : number(data[metric.key]) }}</strong><small>{{ metric.note }}</small></div>
         <span class="metric-watermark"><component :is="metric.icon" :size="62" /></span>
@@ -32,9 +32,9 @@
         <div v-else class="chart-empty"><ClipboardCheck :size="20" /><span>No attendance records in the last seven days.</span></div>
       </article>
 
-      <article class="dashboard-panel chart-panel">
+      <article v-if="data.charts?.finance" class="dashboard-panel chart-panel">
         <div class="dashboard-section-heading"><div><span class="dashboard-section-kicker">LAST 6 MONTHS</span><h2>Finance overview</h2></div><span class="chart-caption">Fees, income and expenses</span></div>
-        <div class="chart-legend"><span><i class="legend-fees"></i>Fees collected</span><span><i class="legend-income"></i>Other income</span><span><i class="legend-expense"></i>Expenses</span></div>
+        <div class="chart-legend"><span v-if="access.fees"><i class="legend-fees"></i>Fees collected</span><span v-if="access.accounts"><i class="legend-income"></i>Other income</span><span v-if="access.accounts"><i class="legend-expense"></i>Expenses</span></div>
         <div v-if="hasFinanceChartData" class="chart-canvas"><svg :viewBox="`0 0 ${financeChart.width} ${financeChart.height}`" role="img" aria-label="Grouped bar chart showing fee collections, income and expenses by month">
           <g v-for="tick in financeChart.ticks" :key="tick.value"><line :x1="financeChart.left" :x2="financeChart.width - financeChart.right" :y1="tick.y" :y2="tick.y" class="chart-grid-line"/><text :x="financeChart.left - 8" :y="tick.y + 4" text-anchor="end" class="chart-axis-label">{{ compactMoney(tick.value) }}</text></g>
           <g v-for="bar in financeChart.bars" :key="bar.month"><rect v-for="series in bar.series" :key="series.key" :x="series.x" :y="series.y" :width="series.width" :height="series.height" :class="`chart-bar-${series.key}`"><title>{{ bar.label }} · {{ series.label }}: {{ money(series.value) }}</title></rect><text :x="bar.center" :y="financeChart.height - 12" text-anchor="middle" class="chart-axis-label">{{ bar.label }}</text></g>
@@ -119,7 +119,7 @@ const financeChart = computed(() => {
   const step = plotWidth / Math.max(financeRows.value.length, 1), barWidth = Math.min(20, step * .18), gap = Math.min(5, step * .045)
   const bars = financeRows.value.map((row, index) => {
     const center = left + index * step + step / 2
-    const values = [{ key: 'fees', label: 'Fees collected', value: Number(row.fees || 0) }, { key: 'income', label: 'Other income', value: Number(row.income || 0) }, { key: 'expense', label: 'Expenses', value: Number(row.expense || 0) }]
+    const values = [{ key: 'fees', label: 'Fees collected', value: Number(row.fees || 0) }, { key: 'income', label: 'Other income', value: Number(row.income || 0) }, { key: 'expense', label: 'Expenses', value: Number(row.expense || 0) }].filter(item => row[item.key] !== undefined)
     const totalWidth = barWidth * values.length + gap * (values.length - 1)
     const series = values.map((item, seriesIndex) => {
       const barHeight = item.value / max * plotHeight
@@ -130,16 +130,18 @@ const financeChart = computed(() => {
   })
   return { width, height, left, right, ticks, bars }
 })
+const access = computed(() => data.value.access || {})
 const metrics = [
   { key: 'students', label: 'Students', note: 'Student records', icon: Users, tone: 'green' },
   { key: 'teachers', label: 'Teachers', note: 'Teaching staff', icon: UserCheck, tone: 'blue' },
   { key: 'classes', label: 'Classes', note: 'Across school years', icon: School, tone: 'violet' },
   { key: 'exams', label: 'Exams', note: 'In the system', icon: BookOpen, tone: 'gold' },
   { key: 'attendance_today', label: 'Attendance today', note: 'Records marked', icon: ClipboardCheck, tone: 'teal' },
-  { key: 'fee_collected_month', label: 'Fees collected', note: 'This month', icon: Wallet, tone: 'gold', money: true },
-  { key: 'fees_due', label: 'Fees outstanding', note: 'Current recorded dues', icon: CircleDollarSign, tone: 'rose', money: true },
-  { key: 'net_balance', label: 'Net account balance', note: 'Income less expenses', icon: TrendingUp, tone: 'slate', money: true },
+  { key: 'fee_collected_month', label: 'Fees collected', note: 'This month', icon: Wallet, tone: 'gold', money: true, needs: 'fees' },
+  { key: 'fees_due', label: 'Fees outstanding', note: 'Current recorded dues', icon: CircleDollarSign, tone: 'rose', money: true, needs: 'fees' },
+  { key: 'net_balance', label: 'Net account balance', note: 'Income less expenses', icon: TrendingUp, tone: 'slate', money: true, needs: 'accounts' },
 ]
+const visibleMetrics = computed(() => metrics.filter(metric => !metric.needs || access.value[metric.needs]))
 const shortcuts = computed(() => [
   { permission: 'manage-students', to: '/admin/students/register', title: 'Register student', note: 'Add a new enrolment', icon: Users, tone: 'green' },
   { permission: 'manage-students', to: '/admin/students/all', title: 'All students', note: 'Find and manage records', icon: UserCheck, tone: 'blue' },
