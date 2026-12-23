@@ -66,7 +66,9 @@ the portal then shows a button per child. Promotion keeps the link and the new y
 **Security rules**
 - Everyone can change their own password (`/account/password`, 12+ characters); other devices are signed out.
 - A login is refused, and its tokens revoked, when its teacher is inactive or removed, or when all of its
-  students are inactive or removed. Admins are never locked out.
+  students are inactive or removed.
+- An admin can switch any login off by hand (*Users and roles*, power icon). It signs the user out at once, is
+  logged in the activity log, and cannot be used on your own account or the last active administrator.
 - Login is throttled to 5 attempts per minute; tokens expire after 7 days (`SANCTUM_EXPIRATION_MINUTES`).
 - The public website exposes only a teacher's name and designation, never salary, NID or contact details.
 

@@ -31,25 +31,28 @@
             <th :aria-sort="ariaSort('name')"><button class="users-sort" type="button" @click="sortBy('name')">User <component :is="sortIcon('name')" :size="14" /></button></th>
             <th :aria-sort="ariaSort('email')"><button class="users-sort" type="button" @click="sortBy('email')">Email <component :is="sortIcon('email')" :size="14" /></button></th>
             <th>Roles</th>
+            <th>Status</th>
             <th>Joined</th>
             <th class="users-actions-col">Actions</th>
           </tr></thead>
-          <tbody v-if="loading"><tr><td colspan="6" class="users-table-state">Loading users…</td></tr></tbody>
+          <tbody v-if="loading"><tr><td colspan="7" class="users-table-state">Loading users…</td></tr></tbody>
           <tbody v-else-if="visibleUsers.length">
             <tr v-for="(user,index) in visibleUsers" :key="user.id">
               <td>{{ (pagination.from || 1) + index }}</td>
               <td><b class="users-name">{{ user.name }}</b><small class="users-subline">Account #{{ user.id }}</small></td>
               <td>{{ user.email }}</td>
               <td><div v-if="user.roles?.length" class="users-role-list"><span v-for="role in user.roles" :key="role.id || role.name" class="users-role-chip">{{ role.name }}</span></div><span v-else class="users-muted">No role assigned</span></td>
+              <td><span class="users-status" :class="{ 'users-status-off': user.is_active === false }">{{ user.is_active === false ? 'Disabled' : 'Active' }}</span></td>
               <td>{{ dateValue(user.created_at) }}</td>
               <td class="users-actions-col"><div class="users-row-actions">
+                <button class="users-row-icon" type="button" :aria-label="`${user.is_active === false ? 'Enable' : 'Disable'} ${user.name}`" :title="user.is_active === false ? 'Enable login' : 'Disable login'" @click="toggleActive(user)"><Power :size="15" /></button>
                 <button class="users-row-icon" type="button" :aria-label="`View ${user.name}`" title="View" @click="viewUser(user)"><Eye :size="15" /></button>
                 <button class="users-row-icon" type="button" :aria-label="`Edit ${user.name}`" title="Edit" @click="openUserForm(user)"><Pencil :size="15" /></button>
                 <button class="users-row-icon users-danger-icon" type="button" :aria-label="`Delete ${user.name}`" title="Delete user" @click="askDelete('user', user)"><Trash2 :size="15" /></button>
               </div></td>
             </tr>
           </tbody>
-          <tbody v-else><tr><td colspan="6" class="users-table-state">No users match your search or role filter.</td></tr></tbody>
+          <tbody v-else><tr><td colspan="7" class="users-table-state">No users match your search or role filter.</td></tr></tbody>
         </table>
       </div>
       <footer class="users-table-footer">
@@ -99,7 +102,7 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import api from '../../services/api'
 import SmartSelect from '../../components/SmartSelect.vue'
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Eye, LoaderCircle, Pencil, Plus, Search, ShieldCheck, Trash2, UserRound, UsersRound, X } from '@lucide/vue'
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Eye, LoaderCircle, Pencil, Plus, Power, Search, ShieldCheck, Trash2, UserRound, UsersRound, X } from '@lucide/vue'
 
 const activeTab = ref('users')
 const users = ref([]), roles = ref([]), permissions = ref([])
@@ -195,6 +198,14 @@ async function saveRole() {
   } catch (error) { formError.value = errorMessage(error, 'Could not save this role.') }
   finally { saving.value = false }
 }
+async function toggleActive(user) {
+  const disable = user.is_active !== false
+  try {
+    await api.put(`/users/${user.id}`, { is_active: !disable })
+    setMessage(disable ? `${user.name} can no longer sign in.` : `${user.name} can sign in again.`)
+    await loadUsers(pagination.current_page)
+  } catch (error) { setMessage(errorMessage(error, 'The account status could not be changed.'), true) }
+}
 function askDelete(kind, item) { confirmDialog.kind = kind; confirmDialog.id = item.id; confirmDialog.title = kind === 'user' ? 'Delete this user?' : 'Delete this role?'; confirmDialog.description = kind === 'user' ? `Delete ${item.name} (${item.email})? This account will lose access.` : `Delete the ${item.name} role? Users assigned to it may lose these permissions.`; confirmDialog.open = true }
 function resolveDelete(confirmed) { const { kind, id } = confirmDialog; confirmDialog.open = false; if (confirmed) performDelete(kind, id) }
 async function performDelete(kind, id) {
@@ -210,6 +221,8 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
 </script>
 
 <style scoped>
+.users-status { display: inline-block; padding: 3px 9px; border-radius: 999px; background: #e8f2ee; color: #156f61; font-size: .7rem; font-weight: 700; }
+.users-status-off { background: #fbe9e7; color: #a33b35; }
 .users-page { width: 100%; margin: 0; padding-bottom: 32px; }
 .users-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 22px; margin: 0 0 19px; }
 .users-eyebrow { margin: 0 0 7px; color: var(--green); font-size: .7rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }

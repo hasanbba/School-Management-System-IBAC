@@ -89,6 +89,62 @@ class UserRoleWorkflowTest extends TestCase
         $this->deleteJson("/api/users/$second->id")->assertOk();
     }
 
+    public function test_a_login_can_be_switched_off_and_on_by_hand(): void
+    {
+        $admin = $this->actingAsAdmin();
+        $staff = User::factory()->create(['email' => 'staff@example.com', 'password' => Hash::make(self::PASSWORD)]);
+        $staff->createToken('api');
+        $this->assertTrue($this->getJson('/api/users?search=staff@example.com')->assertOk()->json('data.0.is_active'));
+
+        $this->putJson("/api/users/$staff->id", ['is_active' => false])->assertOk()->assertJsonPath('is_active', false);
+        $this->assertDatabaseCount('personal_access_tokens', 0);
+        $this->assertDatabaseHas('activity_logs', ['subject_type' => 'User', 'subject_id' => $staff->id]);
+
+        $this->flushHeaders();
+        $this->app['auth']->forgetGuards();
+        $this->postJson('/api/login', ['email' => 'staff@example.com', 'password' => self::PASSWORD])
+            ->assertForbidden()->assertJsonPath('message', 'This account has been disabled. Please contact the school office.');
+
+        Sanctum::actingAs($admin, ['*']);
+        $this->putJson("/api/users/$staff->id", ['is_active' => true])->assertOk()->assertJsonPath('is_active', true);
+        $this->flushHeaders();
+        $this->app['auth']->forgetGuards();
+        $this->postJson('/api/login', ['email' => 'staff@example.com', 'password' => self::PASSWORD])->assertOk();
+    }
+
+    public function test_an_admin_cannot_lock_themselves_or_the_last_active_administrator_out(): void
+    {
+        $admin = $this->actingAsAdmin();
+
+        $this->putJson("/api/users/$admin->id", ['is_active' => false])->assertUnprocessable();
+        $this->assertTrue($admin->fresh()->is_active);
+
+        $second = User::factory()->create();
+        $second->assignRole('Admin');
+        $this->putJson("/api/users/$second->id", ['is_active' => false])->assertOk();
+        $this->putJson("/api/users/$second->id", ['roles' => []])->assertOk();
+
+        $third = User::factory()->create();
+        $third->assignRole('Admin');
+        $this->putJson("/api/users/$third->id", ['is_active' => false])->assertOk();
+        $this->assertSame(1, User::role('Admin')->where('is_active', true)->count());
+        $this->deleteJson("/api/users/$admin->id")->assertUnprocessable();
+    }
+
+    public function test_a_disabled_user_cannot_use_an_existing_token_and_validation_rejects_bad_values(): void
+    {
+        $this->actingAsAdmin();
+        $user = User::factory()->create();
+        $token = $user->createToken('api')->plainTextToken;
+
+        $this->putJson("/api/users/$user->id", ['is_active' => 'maybe'])->assertUnprocessable()->assertJsonValidationErrors('is_active');
+        $user->forceFill(['is_active' => false])->save();
+
+        $this->flushHeaders();
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->getJson('/api/me')->assertForbidden();
+    }
+
     public function test_non_admin_cannot_grant_roles_or_permissions_they_do_not_have(): void
     {
         $manager = $this->userWithPermissions('manager', ['manage-users', 'manage-roles', 'view-dashboard']);

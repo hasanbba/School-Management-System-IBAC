@@ -18,15 +18,19 @@ class User extends Authenticatable
 
     protected function casts(): array
     {
-        return ['email_verified_at' => 'datetime', 'password' => 'hashed'];
+        return ['email_verified_at' => 'datetime', 'password' => 'hashed', 'is_active' => 'boolean'];
     }
 
     /**
      * A login is disabled when the teacher it belongs to is inactive or removed,
-     * or when every student linked to it is inactive or removed. Admins are never locked out.
+     * or when every student linked to it is inactive or removed. Admins are exempt from those two checks (but can be switched off by hand).
      */
     public function isLoginDisabled(): bool
     {
+        if ($this->is_active === false) {
+            return true;
+        }
+
         if ($this->hasRole('Admin')) {
             return false;
         }

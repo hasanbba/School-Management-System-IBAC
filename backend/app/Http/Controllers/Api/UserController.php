@@ -48,9 +48,13 @@ class UserController extends Controller
     public function update(Request $request, $id)
     {
         $u = User::findOrFail($id);
-        $v = $request->validate(['name' => 'sometimes|required|string|max:255', 'email' => 'sometimes|required|email|max:255|unique:users,email,'.$id, 'password' => 'nullable|string|min:12|max:255', 'roles' => 'nullable|array', 'roles.*' => 'string|exists:roles,name']);
+        $v = $request->validate(['name' => 'sometimes|required|string|max:255', 'email' => 'sometimes|required|email|max:255|unique:users,email,'.$id, 'password' => 'nullable|string|min:12|max:255', 'roles' => 'nullable|array', 'roles.*' => 'string|exists:roles,name', 'is_active' => 'sometimes|boolean']);
         $this->ensureAssignableRoles($request, $v['roles'] ?? []);
-        if (array_key_exists('roles', $v) && $u->hasRole('Admin') && ! in_array('Admin', $v['roles'] ?? [], true) && User::role('Admin')->count() <= 1) {
+        if (array_key_exists('is_active', $v) && ! $v['is_active'] && $u->is_active !== false) {
+            abort_if($u->id === $request->user()->id, 422, 'You cannot disable your own account.');
+            abort_if($u->hasRole('Admin') && User::role('Admin')->where('is_active', true)->count() <= 1, 422, 'At least one administrator account must remain active.');
+        }
+        if (array_key_exists('roles', $v) && $u->hasRole('Admin') && $u->is_active !== false && ! in_array('Admin', $v['roles'] ?? [], true) && User::role('Admin')->where('is_active', true)->count() <= 1) {
             abort(422, 'At least one administrator account must remain active.');
         }
         $oldRoles = $u->getRoleNames()->all();
@@ -64,9 +68,16 @@ class UserController extends Controller
         if ($passwordChanged) {
             $u->password = Hash::make($v['password']);
         }
+        $wasActive = $u->is_active !== false;
+        if (array_key_exists('is_active', $v)) {
+            $u->is_active = (bool) $v['is_active'];
+        }
         $u->save();
-        if ($passwordChanged) {
+        if ($passwordChanged || ! $u->is_active) {
             $u->tokens()->delete();
+        }
+        if ($wasActive !== ($u->is_active !== false)) {
+            ActivityLogger::recordSnapshot('updated', 'User', $u->id, $u->name, ['old' => ['is_active' => $wasActive], 'new' => ['is_active' => ! $wasActive]]);
         }
         if (array_key_exists('roles', $v)) {
             $u->syncRoles($v['roles'] ?? []);
@@ -82,7 +93,7 @@ class UserController extends Controller
     public function destroy($id)
     {
         $user = User::findOrFail($id);
-        if ($user->hasRole('Admin') && User::role('Admin')->count() <= 1) {
+        if ($user->hasRole('Admin') && $user->is_active !== false && User::role('Admin')->where('is_active', true)->count() <= 1) {
             abort(422, 'At least one administrator account must remain active.');
         }
         $user->delete();

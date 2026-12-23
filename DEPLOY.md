@@ -95,8 +95,8 @@ To restore, unzip, then `mysql -u root -p schoolerp < database.sql` and copy `up
 - Make sure the version you deploy includes the fix that stopped the public website and the guardian portal from
   returning teacher salary, NID and contact details. If an older version ran in public, treat those details as
   exposed.
-- Inactive teachers, and guardians whose students are all inactive, cannot sign in; their tokens are revoked on
-  the next request.
+- Inactive teachers, guardians whose students are all inactive, and accounts switched off under *Users and roles*
+  cannot sign in; their tokens are revoked on the next request.
 
 ## 8. After deploying
 - `GET /api/health` should return `{"ok":true,...}`.
