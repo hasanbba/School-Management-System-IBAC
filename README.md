@@ -4,6 +4,8 @@ A school management system: admin panel, guardian portal, teacher portal and a p
 Not included: hostel, transport. Routines are per class (no separate class-subject-teacher mapping).
 
 ## Run (local)
+Windows, one step: double-click `start.bat` in the project folder (or run it from any folder). It opens the backend
+and the frontend in two windows and then the site at http://localhost:5173. Close the two windows to stop. Or manually:
 ```
 cd backend && php artisan serve --host=127.0.0.1 --port=8002
 cd frontend && npm run dev        # http://localhost:5173, proxies /api to port 8002
