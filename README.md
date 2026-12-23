@@ -1,21 +1,97 @@
 # SchoolERP — Laravel + Vue SPA (Play → Class 5)
 
-> No hostel/transport. Class Routine only (no class_subject_teacher).
+A school management system: admin panel, guardian portal, teacher portal and a public website.
+Not included: hostel, transport. Routines are per class (no separate class-subject-teacher mapping).
 
-## Run
+## Run (local)
 ```
 cd backend && php artisan serve --host=127.0.0.1 --port=8002
-cd frontend && npm run dev        # 5173
+cd frontend && npm run dev        # http://localhost:5173, proxies /api to port 8002
 ```
-Local demo login: admin@school.test / password (local development only)
+Demo logins (local development only, created by `php artisan db:seed`; password `password`):
+`admin@school.test`, `teacher@school.test`, `accountant@school.test`.
+Production seeding does not create them; see [DEPLOY.md](DEPLOY.md).
 
-## Implemented ✅
-- Academic Year / Classes (Play,Nursery,1-5) / Sections / Subjects
-- Student Registration (photo + guardian) / Teacher CRUD
-- Class Routine (class+subject+teacher+day+time)
-- Student Attendance / Exam & Marks / Fee Structures & Collection (receipt print) / Accounts Income-Expense / Notices
-- Admin Dashboard + Public Website (Home + Notices)
+## Tests
+```
+cd backend && php artisan test --compact
+```
+Tests run on in-memory SQLite. Features that use database-specific SQL (date grouping, roll-number
+ordering) have a branch for each driver, but only the SQLite branch is covered by tests.
 
-## API
-POST /api/login
-GET /api/dashboard, /api/students, /api/teachers, /api/routines, /api/attendances, /api/exams, /api/marks, /api/fee-collections, /api/transactions
+## What is implemented
+
+**Academic set-up**: academic years (only one can be current), classes, sections (can be switched off in
+website settings), subjects mapped to classes, grading scale, exam subject full marks.
+**Year rollover**: *Setup → Academic Year → Start a new year* copies classes, sections, class subjects and
+fee structures (optionally) into a new year. Students are moved separately with **Promotion**.
+
+**Students**: registration with photo and guardian details, search and filters, CSV import/export,
+trash and restore, promotion to the next year (the guardian's portal login moves with the student).
+**Teachers**: CRUD, CSV import/export, trash and restore, optional login created from the form.
+**Class routine**: weekly timetable by class or teacher, with overlap checks (same teacher, class or room).
+**Attendance**: students and teachers.
+**Exams**: exams, schedules, marks entry (bulk, CSV), results with grades (a student with no marks shows
+"No marks"), result cards and admit cards.
+**Fees**: fee structures with monthly overrides, collection with receipts, dues report.
+**Accounts**: income and expenses with managed categories.
+**Notices**: audience (`all`, `students`, `teachers`), publish and expiry dates.
+**Website CMS**: settings, sliders, gallery, admission enquiries; public home, about, gallery, notices, admission.
+**Activity log** (Admin only), **dashboard**, **users and roles**.
+
+## Accounts and access
+
+| Role | Lands on | Can do |
+|---|---|---|
+| Admin | `/admin` | everything |
+| Teacher | `/teacher` | own routine, attendance summary and notices; admin tools allowed by permissions (dashboard, attendance, exams; routine view-only) |
+| Accountant | `/admin` | dashboard, fees, accounts |
+| Guardian | `/portal` | child's attendance, fees, results, routine and notices |
+
+Permissions: `manage-users`, `manage-roles`, `manage-academic`, `manage-students`, `manage-teachers`,
+`manage-routine`, `view-routine`, `manage-attendance`, `manage-exams`, `manage-fees`, `manage-accounts`,
+`manage-notices`, `view-dashboard`. Roles and their permissions are edited under *Users and roles*.
+After pulling a version that adds permissions, run `php artisan db:seed --class=DatabaseSeeder`.
+
+**Teacher logins**: enter a *Login password* (12+ characters, needs an email) when registering or editing a
+teacher. This creates a Teacher-role user linked through `teachers.user_id`; entering a password again resets it.
+A teacher is matched to a login by `user_id`, otherwise by the same email address.
+Teachers with only `view-routine` see only their own periods.
+
+**Guardian logins**: *Students → create portal login* (12+ characters). Creating one again for the same
+student replaces the existing login instead of adding a second user.
+
+**Security rules**
+- Everyone can change their own password (`/account/password`, 12+ characters); other devices are signed out.
+- A login is refused, and its tokens revoked, when its teacher is inactive or removed, or when all of its
+  students are inactive or removed. Admins are never locked out.
+- Login is throttled to 5 attempts per minute; tokens expire after 7 days (`SANCTUM_EXPIRATION_MINUTES`).
+- The public website exposes only a teacher's name and designation, never salary, NID or contact details.
+
+## API (all under `/api`, Sanctum bearer token)
+- Public: `GET /health`, `POST /login`, `GET /website`, `GET /notices-public`, `POST /admission-enquiry`
+- Account: `GET /me`, `POST /logout`, `POST /change-password`
+- Portals: `GET /portal/me` (guardian), `GET /teacher-portal/me` (teacher), `POST /portal/students/{id}/user`
+- Resources (index, show, create, update, delete; permission in brackets):
+  `academic-years`, `classes`, `sections`, `subjects` (`manage-academic`), `students`, `guardians` (`manage-students`),
+  `teachers` (`manage-teachers`), `routines` (read: `view-routine` or `manage-routine`; write: `manage-routine`),
+  `attendances`, `teacher-attendances` (`manage-attendance`), `exams`, `marks` (`manage-exams`),
+  `fee-collections`, `fee-structures` (`manage-fees`), `transactions` (`manage-accounts`), `notices` (`manage-notices`)
+- Other: `POST /academic-years/rollover`, `POST /promote`, `GET /routine-options`, `GET /dashboard`,
+  `GET /results`, `GET /admit-cards/*`, `GET /fee-due`, `GET /activity-logs`, `/roles`, `/permissions`
+
+## Known limitations
+- No "forgot password" email reset (needs mail configuration); an admin sets a new password from the form.
+- No automatic backups and no SMS or email notifications.
+- One guardian login covers one student (record per academic year); siblings need separate logins.
+- The guardian portal shows the child's latest academic-year record only.
+- Rollover does not copy routines, exams or students.
+- Teacher portal is read-only; attendance and marks are entered in the admin pages.
+- The frontend is one large bundle and has no automated browser tests.
+
+## Frontend build
+The built SPA is committed in `backend/public`. After changing `frontend/`, run:
+```
+cd frontend && npm run build
+rm -rf ../backend/public/assets && cp -R dist/. ../backend/public/
+```
