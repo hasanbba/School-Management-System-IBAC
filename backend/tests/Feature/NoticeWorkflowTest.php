@@ -177,6 +177,20 @@ class NoticeWorkflowTest extends TestCase
         Carbon::setTestNow();
     }
 
+    public function test_notices_for_students_or_teachers_are_not_shown_on_the_public_site(): void
+    {
+        $this->authenticateWithNoticePermission();
+        $this->notice('For everyone');
+        $this->notice('Students only', target: 'students');
+        $this->notice('Teachers only', target: 'teachers');
+
+        $this->assertSame(['For everyone'], collect($this->getJson('/api/notices-public')->assertOk()->json('data'))->pluck('title')->all());
+        $this->assertSame(['For everyone'], collect($this->getJson('/api/website')->assertOk()->json('notices'))->pluck('title')->all());
+        $this->getJson('/api/notices-public')->assertJsonPath('total', 1);
+        $this->assertStringNotContainsString('Teachers only', $this->getJson('/api/website')->getContent());
+        $this->getJson('/api/notices')->assertOk()->assertJsonCount(3, 'data');
+    }
+
     public function test_expired_notices_stay_in_the_admin_list_so_they_can_be_managed(): void
     {
         $this->authenticateWithNoticePermission();
@@ -201,7 +215,7 @@ class NoticeWorkflowTest extends TestCase
         $this->getJson('/api/notices')->assertOk()->assertJsonCount(1, 'data');
     }
 
-    private function notice(string $title, ?string $publishDate = null, ?string $expiryDate = null, bool $published = true): Notice
+    private function notice(string $title, ?string $publishDate = null, ?string $expiryDate = null, bool $published = true, string $target = 'all'): Notice
     {
         return Notice::query()->create([
             'title' => $title,
@@ -209,6 +223,7 @@ class NoticeWorkflowTest extends TestCase
             'publish_date' => $publishDate,
             'expiry_date' => $expiryDate,
             'is_published' => $published,
+            'target' => $target,
         ]);
     }
 
