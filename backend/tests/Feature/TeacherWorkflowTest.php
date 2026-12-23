@@ -6,6 +6,7 @@ use App\Models\Teacher;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\Sanctum;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -174,6 +175,47 @@ class TeacherWorkflowTest extends TestCase
         $this->postJson('/api/teachers/import', ['file' => UploadedFile::fake()->createWithContent('teachers.csv', "email\r\nx@example.com\r\n")])
             ->assertUnprocessable()->assertJsonPath('message', 'CSV must contain a name column.');
         $this->postJson('/api/teachers/import', [])->assertUnprocessable()->assertJsonValidationErrors('file');
+    }
+
+    public function test_a_teacher_login_can_be_created_with_the_teacher_and_sees_own_routine(): void
+    {
+        $this->authenticateWithTeacherPermission();
+        Role::query()->create(['name' => 'Teacher', 'guard_name' => 'web']);
+        Permission::query()->create(['name' => 'view-routine', 'guard_name' => 'web']);
+        Role::findByName('Teacher', 'web')->givePermissionTo('view-routine');
+
+        $this->postJson('/api/teachers', ['name' => 'No Email', 'login_password' => 'a-long-private-password'])
+            ->assertUnprocessable()->assertJsonValidationErrors('email');
+        $this->postJson('/api/teachers', ['name' => 'Short', 'email' => 'short@example.com', 'login_password' => 'short'])
+            ->assertUnprocessable()->assertJsonValidationErrors('login_password');
+        User::factory()->create(['email' => 'taken@example.com']);
+        $this->postJson('/api/teachers', ['name' => 'Taken', 'email' => 'taken@example.com', 'login_password' => 'a-long-private-password'])
+            ->assertUnprocessable()->assertJsonValidationErrors('email');
+        $this->assertDatabaseCount('teachers', 0);
+
+        $created = $this->postJson('/api/teachers', ['name' => 'Abdul Kader', 'email' => 'kader@example.com', 'login_password' => 'a-long-private-password'])
+            ->assertCreated();
+        $user = User::query()->where('email', 'kader@example.com')->firstOrFail();
+        $this->assertSame($user->id, $created->json('user_id'));
+        $this->assertTrue($user->hasRole('Teacher'));
+        $this->assertStringNotContainsString('a-long-private-password', json_encode($created->json()));
+        $this->assertNull(Teacher::query()->find($created->json('id'))->getAttribute('login_password'));
+
+        $this->postJson('/api/login', ['email' => 'kader@example.com', 'password' => 'a-long-private-password'])->assertOk();
+
+        $this->putJson('/api/teachers/'.$created->json('id'), ['login_password' => 'another-long-password'])->assertOk();
+        $this->assertSame(1, User::query()->where('email', 'kader@example.com')->count());
+        $this->assertTrue(Hash::check('another-long-password', $user->fresh()->password));
+    }
+
+    public function test_a_teacher_without_a_login_password_gets_no_user(): void
+    {
+        $this->authenticateWithTeacherPermission();
+
+        $created = $this->postJson('/api/teachers', ['name' => 'No Login', 'email' => 'nologin@example.com'])->assertCreated();
+
+        $this->assertNull($created->json('user_id'));
+        $this->assertDatabaseMissing('users', ['email' => 'nologin@example.com']);
     }
 
     private function authenticateWithTeacherPermission(): User

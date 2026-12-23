@@ -19,10 +19,12 @@ use App\Models\Subject;
 use App\Models\Teacher;
 use App\Models\TeacherAttendance;
 use App\Models\Transaction;
+use App\Models\User;
 use App\Support\ActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -523,7 +525,7 @@ class GenericController extends Controller
         }
         $data = $request->all();
         $guardian = $data['guardian'] ?? null;
-        unset($data['guardian']);
+        unset($data['guardian'], $data['login_password']);
         if ($resource === 'students' && empty($data['student_id'])) {
             unset($data['student_id']);
         }
@@ -543,6 +545,9 @@ class GenericController extends Controller
             }
         }
         $obj = $model::create($data);
+        if ($resource === 'teachers' && $request->filled('login_password')) {
+            $this->provisionTeacherLogin($obj, (string) $request->input('login_password'));
+        }
         if ($resource === 'students' && $guardian) {
             if (is_string($guardian)) {
                 $guardian = json_decode($guardian, true);
@@ -701,7 +706,7 @@ class GenericController extends Controller
         }
         $data = $request->all();
         $guardian = $data['guardian'] ?? null;
-        unset($data['guardian']);
+        unset($data['guardian'], $data['login_password']);
         if (in_array($resource, ['students', 'teachers'], true) && $request->hasFile('photo')) {
             $request->validate(['photo' => 'image|mimes:jpg,jpeg,png,webp|max:5120']);
         }
@@ -718,6 +723,9 @@ class GenericController extends Controller
             }
         }
         $obj->update($data);
+        if ($resource === 'teachers' && $request->filled('login_password')) {
+            $this->provisionTeacherLogin($obj, (string) $request->input('login_password'));
+        }
         if ($resource === 'students' && $guardian) {
             if (is_string($guardian)) {
                 $guardian = json_decode($guardian, true);
@@ -886,7 +894,41 @@ class GenericController extends Controller
             'joining_date' => ['nullable', 'date'],
             'address' => ['nullable', 'string', 'max:5000'],
             'status' => ['nullable', 'string', Rule::in(['active', 'inactive'])],
+            'login_password' => ['nullable', 'string', 'min:12', 'max:255'],
         ]);
+
+        if (! $request->filled('login_password')) {
+            return;
+        }
+        $email = $request->has('email') ? $request->input('email') : $existing?->email;
+        if (! $email) {
+            throw ValidationException::withMessages(['email' => 'An email address is required to create a login.']);
+        }
+        $taken = User::query()->where('email', $email)->when($existing?->user_id, fn ($query, $userId) => $query->where('id', '!=', $userId))->exists();
+        if ($taken) {
+            throw ValidationException::withMessages(['email' => 'A login with this email already exists.']);
+        }
+    }
+
+    /**
+     * Create (or reset) the Teacher-role login for a teacher and link it.
+     */
+    private function provisionTeacherLogin(Teacher $teacher, string $password): void
+    {
+        DB::transaction(function () use ($teacher, $password) {
+            $user = $teacher->user_id ? User::find($teacher->user_id) : null;
+            $attributes = ['name' => $teacher->name, 'email' => $teacher->email, 'password' => Hash::make($password)];
+            if ($user) {
+                $user->forceFill($attributes)->save();
+                $user->tokens()->delete();
+            } else {
+                $user = User::create($attributes);
+                $teacher->forceFill(['user_id' => $user->id])->save();
+            }
+            if (! $user->hasRole('Teacher')) {
+                $user->assignRole('Teacher');
+            }
+        });
     }
 
     private function validateNoticePayload(Request $request, ?Notice $existing = null): void

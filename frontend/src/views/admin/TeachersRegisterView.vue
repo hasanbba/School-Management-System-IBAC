@@ -18,6 +18,7 @@
         <div class="teacher-fields">
           <label>Full name <span class="required-label">Required</span><input v-model="form.name" autocomplete="name" placeholder="Teacher’s full name" required></label>
           <label>Email address<input v-model="form.email" autocomplete="email" type="email" placeholder="name@example.com"></label>
+          <label>{{ isEdit && form.user_id ? 'Reset login password' : 'Login password' }}<input v-model="form.login_password" autocomplete="new-password" type="password" minlength="12" placeholder="Optional, at least 12 characters"><span class="teacher-field-hint">Needs an email address. Creates a Teacher login so they can sign in and see their routine.</span></label>
           <label>Phone number<input v-model="form.phone" autocomplete="tel" type="tel" placeholder="Phone number"></label>
           <label>National ID number<input v-model="form.nid" placeholder="NID number"></label>
           <label class="teacher-field-wide">Profile photo<input ref="photoInput" type="file" accept="image/*" @change="onPhoto"><span class="teacher-field-hint">Upload a recent teacher photo.</span></label>
@@ -63,7 +64,7 @@ const errorMessage = ref('')
 const successMessage = ref('')
 const photoFile = ref(null)
 const photoInput = ref(null)
-const empty = () => ({ id: null, name: '', email: '', phone: '', nid: '', designation: '', qualification: '', salary: '', joining_date: '', address: '', status: 'active', photo: '' })
+const empty = () => ({ id: null, name: '', email: '', phone: '', nid: '', designation: '', qualification: '', salary: '', joining_date: '', address: '', status: 'active', photo: '', login_password: '' })
 const form = ref(empty())
 
 function resetForm() {
@@ -111,7 +112,7 @@ async function save() {
       successMessage.value = 'Teacher registered successfully.'
     }
   } catch (error) {
-    errorMessage.value = error.response?.data?.message || 'Teacher details could not be saved. Please review the form.'
+    errorMessage.value = Object.values(error.response?.data?.errors || {})[0]?.[0] || error.response?.data?.message || 'Teacher details could not be saved. Please review the form.'
   } finally {
     saving.value = false
   }
