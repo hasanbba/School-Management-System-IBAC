@@ -20,6 +20,7 @@ use App\Http\Controllers\Api\TeacherManagementController;
 use App\Http\Controllers\Api\TransactionCategoryController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\WebsiteController;
+use App\Http\Controllers\Api\YearRolloverController;
 use App\Models\Notice;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -100,6 +101,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/transaction-categories/{transactionCategory}', [TransactionCategoryController::class, 'archive']);
         Route::post('/transaction-categories/{transactionCategory}/restore', [TransactionCategoryController::class, 'restore']);
     });
+    Route::post('/academic-years/rollover', [YearRolloverController::class, 'store'])->middleware('can:manage-academic');
     Route::post('/promote', [PromotionController::class, 'promote'])->middleware('can:manage-students');
     Route::post('/portal/students/{studentId}/user', [StudentPortalController::class, 'createUser'])->middleware('can:manage-students');
     Route::middleware('can:manage-teachers')->group(function () {

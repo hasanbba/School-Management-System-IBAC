@@ -8,6 +8,10 @@
 </div>
 <div v-if="tab==='years'" class="card">
 <form @submit.prevent="saveYear"><div class="form-grid"><label>Name<input v-model="year.name" placeholder="2026" required></label><label>Start Date<input type="date" v-model="year.start_date"></label><label>End Date<input type="date" v-model="year.end_date"></label><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" v-model="year.is_current" style="width:auto"> Current year</label></div><button>{{year.id?'Update':'Save'}}</button> <button v-if="year.id" type="button" @click="resetYear">Cancel</button></form>
+<details class="rollover" style="margin:14px 0"><summary style="cursor:pointer;font-weight:700">Start a new year (roll over)</summary>
+<form @submit.prevent="rollOver" style="margin-top:10px"><p style="margin:0 0 10px;font-size:13px;color:#5b6b66">Copies classes, sections, class subjects and fee structures into a new academic year. Students are not moved here: use Promotion afterwards.</p>
+<div class="form-grid"><label>Copy from<select v-model="roll.from_year_id" required><option value="" disabled>Select year</option><option v-for="y in years" :key="y.id" :value="y.id">{{y.name}}</option></select></label><label>New year name<input v-model="roll.name" placeholder="2027" required></label><label>Start Date<input type="date" v-model="roll.start_date" required></label><label>End Date<input type="date" v-model="roll.end_date" required></label><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" v-model="roll.copy_fees" style="width:auto"> Copy fee structures</label><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" v-model="roll.make_current" style="width:auto"> Make the new year current</label></div>
+<button :disabled="rolling">{{rolling?'Working...':'Create new year'}}</button> <span v-if="rollMessage" role="status" style="font-size:13px;color:#156f61">{{rollMessage}}</span></form></details>
 <div style="display:flex;gap:6px"><button v-if="selY.length" @click="bulkDel('academic-years',selY)">Delete Selected ({{selY.length}})</button></div>
 <table><thead><tr><th style="width:40px"><input type="checkbox" @change="toggleY"></th><th style="width:50px">SL</th><th>Name</th><th>Start</th><th>End</th><th style="width:90px">Action</th></tr></thead><tbody><tr v-for="(y,i) in years" :key="y.id"><td><input type="checkbox" :value="y.id" v-model="selY"></td><td>{{i+1}}</td><td>{{y.name}} <b v-if="y.is_current" style="color:#156f61;font-size:12px">· Current</b></td><td>{{y.start_date}}</td><td>{{y.end_date}}</td><td style="width:90px;text-align:right"><span class="icon-wrap"><button class="icon-btn" title="Edit" @click="editYear(y)"><Pencil :size="15"/></button><button class="icon-btn red" title="Delete" @click="del('academic-years',y.id)"><Trash2 :size="15"/></button></span></td></tr></tbody></table>
 </div>
@@ -46,6 +50,7 @@ import {Pencil,Trash2} from '@lucide/vue'
 const tab=ref('years'),setting=ref({})
 const {sectionEnabled}=useSchoolSettings()
 const years=ref([]),classes=ref([]),subjects=ref([]),sections=ref([]),examOptions=ref([]),selectedExamId=ref(''),examFullMarks=ref({}),savingExamFullMarks=ref(false),gradingScale=ref([]),savingGradingScale=ref(false),selY=ref([]),selC=ref([]),selS=ref([]),selSec=ref([])
+const roll=ref({from_year_id:'',name:'',start_date:'',end_date:'',copy_fees:true,make_current:false}),rolling=ref(false),rollMessage=ref('')
 const year=ref({id:null,name:'',start_date:'',end_date:'',is_current:false}),cls=ref({id:null,name:'',sort_order:0}),subj=ref({id:null,name:'',code:'',class_ids:[]}),sec=ref({id:null,class_id:'',name:''})
 async function load(){ const [a,b,c,d,e,f,g]=await Promise.all([api.get('/academic-years'),api.get('/classes'),api.get('/subjects'),api.get('/sections'),api.get('/cms/setting'),api.get('/exam-subject-settings/exams'),api.get('/grading-scale')]); years.value=a.data.data; classes.value=b.data.data; subjects.value=c.data.data; sections.value=d.data.data; setting.value=e.data||{}; examOptions.value=f.data.data; gradingScale.value=g.data.scale; setSectionEnabled(e.data?.section_enabled??true); if(!sectionEnabled.value&&tab.value==='sections')tab.value='years'; if(!examOptions.value.some(exam=>String(exam.id)===String(selectedExamId.value)))selectedExamId.value=examOptions.value.length?String(examOptions.value[0].id):''; await loadExamFullMarks() }
 async function loadExamFullMarks(){ if(!selectedExamId.value){examFullMarks.value={};return} const response=await api.get('/exam-subject-settings',{params:{exam_id:selectedExamId.value}}); const saved=Object.fromEntries(response.data.data.map(item=>[String(item.subject_id),Number(item.full_mark)])); examFullMarks.value=Object.fromEntries(subjects.value.map(subject=>[String(subject.id),saved[String(subject.id)]??''])) }
@@ -53,6 +58,17 @@ async function saveExamFullMarks(){ savingExamFullMarks.value=true; try{ await a
 async function saveGradingScale(){ savingGradingScale.value=true; try{ const response=await api.put('/grading-scale',{scale:gradingScale.value}); gradingScale.value=response.data.scale; alert('Grading scale saved.') }catch(error){ alert(Object.values(error.response?.data?.errors||{}).flat().join(' ')||error.response?.data?.message||'Grading scale could not be saved.') }finally{savingGradingScale.value=false} }
 async function saveSectionEnabled(){ try{ await api.put('/cms/setting',{section_enabled:sectionEnabled.value}); setSectionEnabled(sectionEnabled.value); if(!sectionEnabled.value&&tab.value==='sections')tab.value='years' }catch(error){ sectionEnabled.value=!sectionEnabled.value; alert(error.response?.data?.message||'Section setting could not be saved.') } }
 function showSaveError(error,fallback){ const errors=Object.values(error.response?.data?.errors||{}).flat(); alert(errors.length?errors.join('\n'):(error.response?.data?.message||fallback)) }
+async function rollOver(){
+  rolling.value=true; rollMessage.value=''
+  try{
+    const {data}=await api.post('/academic-years/rollover',roll.value)
+    const c=data.copied
+    rollMessage.value=`Created ${data.year.name}: ${c.classes} classes, ${c.sections} sections, ${c.fee_structures} fee structures copied.`
+    roll.value={from_year_id:'',name:'',start_date:'',end_date:'',copy_fees:true,make_current:false}
+    load()
+  }catch(error){ showSaveError(error,'The new year could not be created.') }
+  finally{ rolling.value=false }
+}
 async function saveYear(){ try{ if(year.value.id) await api.put('/academic-years/'+year.value.id,year.value); else await api.post('/academic-years',year.value); resetYear(); load() }catch(error){ showSaveError(error,'Year could not be saved.') } }
 async function saveClass(){ try{ if(cls.value.id) await api.put('/classes/'+cls.value.id,cls.value); else await api.post('/classes',cls.value); resetClass(); load() }catch(error){ showSaveError(error,'Class could not be saved.') } }
 async function saveSubject(){ try{ if(subj.value.id) await api.put('/subjects/'+subj.value.id,subj.value); else await api.post('/subjects',subj.value); resetSubject(); load() }catch(error){ showSaveError(error,'Subject could not be saved.') } }

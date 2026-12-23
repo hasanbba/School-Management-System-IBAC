@@ -4,8 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\AcademicYear;
 use App\Models\ActivityLog;
+use App\Models\FeeStructure;
 use App\Models\SchoolClass;
 use App\Models\Section;
+use App\Models\Student;
 use App\Models\Subject;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -366,6 +368,74 @@ class SchoolSetupWorkflowTest extends TestCase
         $this->getJson('/api/students/filter-options')->assertOk()->assertJsonPath('section_enabled', false)->assertJsonCount(0, 'sections');
         $this->putJson('/api/cms/setting', ['section_enabled' => true])->assertOk();
         $this->getJson('/api/students/filter-options')->assertOk()->assertJsonPath('section_enabled', true)->assertJsonCount(1, 'sections');
+    }
+
+    public function test_year_rollover_copies_the_class_setup_but_not_students_or_history(): void
+    {
+        $this->authenticateWithAcademicPermission();
+        $old = AcademicYear::query()->create(['name' => '2026', 'start_date' => '2026-01-01', 'end_date' => '2026-12-31', 'is_current' => true]);
+        $one = SchoolClass::query()->create(['name' => 'Class 1', 'sort_order' => 1, 'academic_year_id' => $old->id]);
+        $two = SchoolClass::query()->create(['name' => 'Class 2', 'sort_order' => 2, 'academic_year_id' => $old->id]);
+        $one->sections()->create(['name' => 'A']);
+        $one->sections()->create(['name' => 'B']);
+        $subject = Subject::query()->create(['name' => 'Bangla']);
+        $one->subjects()->attach($subject->id);
+        $structure = FeeStructure::query()->create(['academic_year_id' => $old->id, 'class_id' => $one->id, 'monthly_tuition' => 500, 'admission_fee' => 1000]);
+        $structure->monthlyOverrides()->create(['month' => 3, 'monthly_tuition' => 450]);
+        $student = Student::query()->create(['name' => 'Kid', 'class_id' => $one->id, 'academic_year_id' => $old->id]);
+
+        $response = $this->postJson('/api/academic-years/rollover', [
+            'from_year_id' => $old->id, 'name' => '2027', 'start_date' => '2027-01-01', 'end_date' => '2027-12-31',
+        ])->assertCreated()->assertJsonPath('copied', ['classes' => 2, 'sections' => 2, 'fee_structures' => 1]);
+
+        $new = AcademicYear::query()->findOrFail($response->json('year.id'));
+        $this->assertFalse($new->is_current);
+        $this->assertTrue($old->fresh()->is_current);
+        $newOne = SchoolClass::query()->where('academic_year_id', $new->id)->where('name', 'Class 1')->firstOrFail();
+        $this->assertNotSame($one->id, $newOne->id);
+        $this->assertSame(1, $newOne->sort_order);
+        $this->assertEqualsCanonicalizing(['A', 'B'], $newOne->sections()->pluck('name')->all());
+        $this->assertSame([$subject->id], $newOne->subjects()->pluck('subjects.id')->all());
+        $newFee = FeeStructure::query()->where('academic_year_id', $new->id)->firstOrFail();
+        $this->assertSame($newOne->id, $newFee->class_id);
+        $this->assertEquals(500, $newFee->monthly_tuition);
+        $this->assertEquals(450, $newFee->monthlyOverrides()->firstOrFail()->monthly_tuition);
+        $this->assertSame(2, SchoolClass::query()->where('academic_year_id', $old->id)->count());
+        $this->assertSame($old->id, $student->fresh()->academic_year_id);
+        $this->assertSame($one->id, $student->fresh()->class_id);
+    }
+
+    public function test_year_rollover_can_skip_fees_and_make_the_new_year_current(): void
+    {
+        $this->authenticateWithAcademicPermission();
+        $old = AcademicYear::query()->create(['name' => '2026', 'is_current' => true]);
+        $class = SchoolClass::query()->create(['name' => 'Class 1', 'academic_year_id' => $old->id]);
+        FeeStructure::query()->create(['academic_year_id' => $old->id, 'class_id' => $class->id, 'monthly_tuition' => 500]);
+
+        $response = $this->postJson('/api/academic-years/rollover', [
+            'from_year_id' => $old->id, 'name' => '2027', 'start_date' => '2027-01-01', 'end_date' => '2027-12-31',
+            'make_current' => true, 'copy_fees' => false,
+        ])->assertCreated()->assertJsonPath('copied.fee_structures', 0);
+
+        $this->assertTrue(AcademicYear::query()->findOrFail($response->json('year.id'))->is_current);
+        $this->assertFalse($old->fresh()->is_current);
+        $this->assertSame(1, AcademicYear::query()->where('is_current', true)->count());
+        $this->assertSame(1, FeeStructure::query()->count());
+    }
+
+    public function test_year_rollover_is_validated_and_permission_protected(): void
+    {
+        $old = AcademicYear::query()->create(['name' => '2026']);
+        $payload = ['from_year_id' => $old->id, 'name' => '2027', 'start_date' => '2027-01-01', 'end_date' => '2027-12-31'];
+        $this->postJson('/api/academic-years/rollover', $payload)->assertUnauthorized();
+        Sanctum::actingAs(User::factory()->create(), ['*']);
+        $this->postJson('/api/academic-years/rollover', $payload)->assertForbidden();
+
+        $this->authenticateWithAcademicPermission();
+        $this->postJson('/api/academic-years/rollover', array_merge($payload, ['name' => '2026']))->assertUnprocessable()->assertJsonValidationErrors('name');
+        $this->postJson('/api/academic-years/rollover', array_merge($payload, ['end_date' => '2026-12-31']))->assertUnprocessable()->assertJsonValidationErrors('end_date');
+        $this->postJson('/api/academic-years/rollover', array_merge($payload, ['from_year_id' => 9999]))->assertUnprocessable()->assertJsonValidationErrors('from_year_id');
+        $this->assertSame(1, AcademicYear::query()->count());
     }
 
     private function authenticateWithAcademicPermission(): User
