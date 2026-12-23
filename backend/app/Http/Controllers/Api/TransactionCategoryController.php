@@ -25,7 +25,7 @@ class TransactionCategoryController extends Controller
             'name' => ['required', 'string', 'max:100', Rule::unique('transaction_categories', 'name')->where(fn ($query) => $query->where('type', $request->input('type')))],
         ]);
 
-        return response()->json(TransactionCategory::create($data), 201);
+        return response()->json(TransactionCategory::create($data)->fresh(), 201);
     }
 
     public function update(Request $request, TransactionCategory $transactionCategory)
