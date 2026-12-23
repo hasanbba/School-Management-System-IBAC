@@ -28,7 +28,7 @@ class DatabaseSeeder extends Seeder
             Permission::firstOrCreate(['name' => $p]);
         }
         Role::findByName('Admin')->syncPermissions(Permission::all());
-        Role::findByName('Teacher')->syncPermissions(['view-dashboard', 'manage-attendance', 'manage-exams']);
+        Role::findByName('Teacher')->syncPermissions(['view-dashboard', 'manage-routine', 'manage-attendance', 'manage-exams']);
         Role::findByName('Accountant')->syncPermissions(['view-dashboard', 'manage-fees', 'manage-accounts']);
         if (! app()->environment('production')) {
             User::updateOrCreate(['email' => 'admin@school.test'], ['name' => 'Admin', 'password' => Hash::make('password')])->syncRoles(['Admin']);
