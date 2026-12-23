@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Teacher;
 use App\Support\ActivityLogger;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
@@ -190,12 +191,12 @@ class TeacherManagementController extends Controller
     {
         if (! Schema::hasColumn('teachers', 'deleted_at')) return response()->json(['message' => 'Teacher restore is unavailable until its soft-delete migration is applied.'], 409);
         $ids = $id !== null ? [$id] : $request->validate(['ids' => 'required|array|min:1', 'ids.*' => 'integer|distinct'])['ids'];
-        $teachers = Teacher::onlyTrashed()->whereIn('id', $ids)->get();
+        $teachers = Teacher::query()->whereIn('id', $ids)->whereNotNull('deleted_at')->get();
         $query = DB::table('teachers')->whereIn('id', $ids)->whereNotNull('deleted_at');
         $restored = $query->update(['deleted_at' => null]);
         foreach ($teachers as $teacher) {
             $old = $teacher->getAttributes();
-            $old['deleted_at'] = $teacher->deleted_at?->toISOString();
+            $old['deleted_at'] = $teacher->deleted_at ? Carbon::parse($teacher->deleted_at)->toISOString() : null;
             ActivityLogger::recordSnapshot('restored', 'Teacher', $teacher->id, $teacher->name, ['old' => $old, 'new' => ['deleted_at' => null]]);
         }
         return response()->json(['ok' => true, 'restored' => $restored]);
