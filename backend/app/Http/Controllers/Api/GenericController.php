@@ -21,6 +21,7 @@ use App\Models\TeacherAttendance;
 use App\Models\Transaction;
 use App\Support\ActivityLogger;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
@@ -435,6 +436,15 @@ class GenericController extends Controller
 
             return response()->json($mark, 201);
         }
+        if ($resource === 'students') {
+            $this->validateStudentPayload($request);
+        }
+        if ($resource === 'teachers') {
+            $this->validateTeacherPayload($request);
+        }
+        if ($resource === 'notices') {
+            $this->validateNoticePayload($request);
+        }
         $data = $request->all();
         $guardian = $data['guardian'] ?? null;
         unset($data['guardian']);
@@ -595,6 +605,15 @@ class GenericController extends Controller
 
             return response()->json($obj->load('teacher'));
         }
+        if ($resource === 'students') {
+            $this->validateStudentPayload($request, $obj);
+        }
+        if ($resource === 'teachers') {
+            $this->validateTeacherPayload($request, $obj);
+        }
+        if ($resource === 'notices') {
+            $this->validateNoticePayload($request, $obj);
+        }
         $data = $request->all();
         $guardian = $data['guardian'] ?? null;
         unset($data['guardian']);
@@ -715,5 +734,89 @@ class GenericController extends Controller
         $data['payment_date'] ??= $existing?->payment_date ?? now()->toDateString();
 
         return $data;
+    }
+
+    private function validateStudentPayload(Request $request, ?Student $existing = null): void
+    {
+        $guardian = $request->input('guardian');
+        if (is_string($guardian)) {
+            $decoded = json_decode($guardian, true);
+            if (! is_array($decoded)) {
+                throw ValidationException::withMessages(['guardian' => 'The guardian details are not valid.']);
+            }
+            $request->merge(['guardian' => $decoded]);
+        }
+
+        $required = $existing ? 'sometimes' : 'required';
+        $text = ['nullable', 'string', 'max:255'];
+        $classId = $request->input('class_id');
+        $request->validate([
+            'student_id' => ['nullable', 'string', 'max:255', Rule::unique('students', 'student_id')->ignore($existing?->id)],
+            'name' => [$required, 'string', 'max:255'],
+            'name_bangla' => $text,
+            'gender' => ['nullable', 'string', 'max:50'],
+            'date_of_birth' => ['nullable', 'date'],
+            'birth_certificate_no' => $text,
+            'blood_group' => ['nullable', 'string', 'max:20'],
+            'religion' => ['nullable', 'string', 'max:100'],
+            'admission_date' => ['nullable', 'date'],
+            'class_id' => [$required, 'integer', 'exists:school_classes,id'],
+            'section_id' => ['nullable', 'integer', $classId
+                ? Rule::exists('sections', 'id')->where(fn ($query) => $query->where('class_id', $classId))
+                : 'exists:sections,id'],
+            'academic_year_id' => ['nullable', 'integer', 'exists:academic_years,id'],
+            'roll_no' => ['nullable', 'string', 'max:50'],
+            'status' => ['nullable', 'string', Rule::in(['active', 'inactive'])],
+            'permanent_village' => $text,
+            'permanent_post_office' => $text,
+            'permanent_thana' => $text,
+            'permanent_district' => $text,
+            'current_house' => $text,
+            'current_road' => $text,
+            'current_ward' => $text,
+            'current_thana' => $text,
+            'current_district' => $text,
+            'previous_school' => $text,
+            'previous_class' => $text,
+            'guardian' => ['nullable', 'array'],
+            'guardian.*' => $text,
+            'guardian.father_phone' => ['nullable', 'string', 'max:50'],
+            'guardian.mother_phone' => ['nullable', 'string', 'max:50'],
+            'guardian.guardian_phone' => ['nullable', 'string', 'max:50'],
+            'guardian.signature_date' => ['nullable', 'date'],
+        ]);
+    }
+
+    private function validateTeacherPayload(Request $request, ?Teacher $existing = null): void
+    {
+        $text = ['nullable', 'string', 'max:255'];
+        $request->validate([
+            'name' => [$existing ? 'sometimes' : 'required', 'string', 'max:255'],
+            'email' => ['nullable', 'email', 'max:255', Rule::unique('teachers', 'email')->ignore($existing?->id)],
+            'phone' => ['nullable', 'string', 'max:50'],
+            'nid' => $text,
+            'designation' => $text,
+            'qualification' => $text,
+            'salary' => ['nullable', 'numeric', 'min:0', 'max:9999999999.99'],
+            'joining_date' => ['nullable', 'date'],
+            'address' => ['nullable', 'string', 'max:5000'],
+            'status' => ['nullable', 'string', Rule::in(['active', 'inactive'])],
+        ]);
+    }
+
+    private function validateNoticePayload(Request $request, ?Notice $existing = null): void
+    {
+        $required = $existing ? 'sometimes' : 'required';
+        $expiryAfter = $request->has('publish_date') || ! $existing?->publish_date
+            ? 'after_or_equal:publish_date'
+            : 'after_or_equal:'.Carbon::parse($existing->publish_date)->toDateString();
+        $request->validate([
+            'title' => [$required, 'string', 'max:255'],
+            'body' => [$required, 'string', 'max:20000'],
+            'publish_date' => ['nullable', 'date'],
+            'expiry_date' => ['nullable', 'date', $expiryAfter],
+            'is_published' => ['sometimes', 'boolean'],
+            'target' => ['nullable', 'string', Rule::in(['all', 'students', 'teachers'])],
+        ]);
     }
 }

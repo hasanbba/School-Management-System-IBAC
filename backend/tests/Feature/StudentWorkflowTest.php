@@ -51,12 +51,64 @@ class StudentWorkflowTest extends TestCase
         $this->assertDatabaseHas('guardians', ['student_id' => $created->json('id'), 'guardian_phone' => '01700000000']);
     }
 
+    public function test_student_registration_is_validated(): void
+    {
+        $this->authenticateWithStudentPermission();
+        $class = SchoolClass::query()->create(['name' => 'Class 1']);
+        $otherClass = SchoolClass::query()->create(['name' => 'Class 2']);
+        $section = Section::query()->create(['class_id' => $otherClass->id, 'name' => 'A']);
+        Student::query()->create(['name' => 'Existing', 'student_id' => 'DUP-1']);
+        $valid = ['name' => 'Valid Student', 'class_id' => $class->id];
+
+        $this->postJson('/api/students', [])->assertUnprocessable()->assertJsonValidationErrors(['name', 'class_id']);
+        $this->postJson('/api/students', [...$valid, 'class_id' => 9999])->assertUnprocessable()->assertJsonValidationErrors('class_id');
+        $this->postJson('/api/students', [...$valid, 'name' => str_repeat('a', 256)])->assertUnprocessable()->assertJsonValidationErrors('name');
+        $this->postJson('/api/students', [...$valid, 'student_id' => 'DUP-1'])->assertUnprocessable()->assertJsonValidationErrors('student_id');
+        $this->postJson('/api/students', [...$valid, 'date_of_birth' => 'not-a-date'])->assertUnprocessable()->assertJsonValidationErrors('date_of_birth');
+        $this->postJson('/api/students', [...$valid, 'status' => 'graduated'])->assertUnprocessable()->assertJsonValidationErrors('status');
+        $this->postJson('/api/students', [...$valid, 'academic_year_id' => 9999])->assertUnprocessable()->assertJsonValidationErrors('academic_year_id');
+        $this->postJson('/api/students', [...$valid, 'section_id' => $section->id])->assertUnprocessable()->assertJsonValidationErrors('section_id');
+        $this->postJson('/api/students', [...$valid, 'guardian' => ['father_phone' => str_repeat('1', 51)]])
+            ->assertUnprocessable()->assertJsonValidationErrors('guardian.father_phone');
+        $this->postJson('/api/students', [...$valid, 'guardian' => '{not json'])->assertUnprocessable()->assertJsonValidationErrors('guardian');
+        $this->assertDatabaseCount('students', 1);
+    }
+
+    public function test_student_form_data_with_a_json_guardian_string_is_accepted(): void
+    {
+        $this->authenticateWithStudentPermission();
+        $class = SchoolClass::query()->create(['name' => 'Class 1']);
+
+        $this->post('/api/students', [
+            'name' => 'Form Student',
+            'class_id' => $class->id,
+            'guardian' => json_encode(['father_name' => 'Form Father']),
+        ], ['Accept' => 'application/json'])->assertCreated()->assertJsonPath('guardian.father_name', 'Form Father');
+    }
+
+    public function test_student_update_is_validated_but_allows_partial_changes(): void
+    {
+        $this->authenticateWithStudentPermission();
+        $class = SchoolClass::query()->create(['name' => 'Class 1']);
+        Student::query()->create(['name' => 'Other', 'student_id' => 'TAKEN-1']);
+        $student = Student::query()->create(['name' => 'Editable', 'student_id' => 'MINE-1', 'class_id' => $class->id]);
+
+        $this->putJson("/api/students/$student->id", ['roll_no' => '9'])->assertOk();
+        $this->putJson("/api/students/$student->id", ['student_id' => 'MINE-1', 'name' => 'Renamed'])->assertOk();
+        $this->putJson("/api/students/$student->id", ['name' => ''])->assertUnprocessable()->assertJsonValidationErrors('name');
+        $this->putJson("/api/students/$student->id", ['student_id' => 'TAKEN-1'])->assertUnprocessable()->assertJsonValidationErrors('student_id');
+        $this->putJson("/api/students/$student->id", ['class_id' => 9999])->assertUnprocessable()->assertJsonValidationErrors('class_id');
+
+        $this->assertDatabaseHas('students', ['id' => $student->id, 'name' => 'Renamed', 'roll_no' => '9', 'class_id' => $class->id]);
+    }
+
     public function test_user_id_cannot_be_set_through_the_student_form(): void
     {
         $this->authenticateWithStudentPermission();
         $other = User::factory()->create();
+        $class = SchoolClass::query()->create(['name' => 'Class 1']);
 
-        $created = $this->postJson('/api/students', ['name' => 'Mass Assign', 'user_id' => $other->id])->assertCreated();
+        $created = $this->postJson('/api/students', ['name' => 'Mass Assign', 'class_id' => $class->id, 'user_id' => $other->id])->assertCreated();
 
         $this->assertNull(Student::query()->findOrFail($created->json('id'))->user_id);
     }

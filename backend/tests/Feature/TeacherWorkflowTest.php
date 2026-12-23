@@ -45,6 +45,40 @@ class TeacherWorkflowTest extends TestCase
         $this->assertDatabaseHas('teachers', ['id' => $id, 'name' => 'Abdul Kader Sr.', 'salary' => 30000, 'email' => 'kader@example.com']);
     }
 
+    public function test_teacher_input_is_validated(): void
+    {
+        $this->authenticateWithTeacherPermission();
+        Teacher::query()->create(['name' => 'Existing', 'email' => 'taken@example.com']);
+        $valid = ['name' => 'Valid Teacher'];
+
+        $this->postJson('/api/teachers', [])->assertUnprocessable()->assertJsonValidationErrors('name');
+        $this->postJson('/api/teachers', [...$valid, 'email' => 'not-an-email'])->assertUnprocessable()->assertJsonValidationErrors('email');
+        $this->postJson('/api/teachers', [...$valid, 'email' => 'taken@example.com'])->assertUnprocessable()->assertJsonValidationErrors('email');
+        $this->postJson('/api/teachers', [...$valid, 'salary' => -1])->assertUnprocessable()->assertJsonValidationErrors('salary');
+        $this->postJson('/api/teachers', [...$valid, 'salary' => 'lots'])->assertUnprocessable()->assertJsonValidationErrors('salary');
+        $this->postJson('/api/teachers', [...$valid, 'joining_date' => 'someday'])->assertUnprocessable()->assertJsonValidationErrors('joining_date');
+        $this->postJson('/api/teachers', [...$valid, 'status' => 'retired'])->assertUnprocessable()->assertJsonValidationErrors('status');
+        $this->postJson('/api/teachers', [...$valid, 'phone' => str_repeat('1', 51)])->assertUnprocessable()->assertJsonValidationErrors('phone');
+        $this->assertDatabaseCount('teachers', 1);
+
+        $this->postJson('/api/teachers', [...$valid, 'email' => 'new@example.com', 'salary' => '25000.50', 'status' => 'inactive'])->assertCreated();
+    }
+
+    public function test_teacher_update_is_validated_but_allows_partial_changes(): void
+    {
+        $this->authenticateWithTeacherPermission();
+        Teacher::query()->create(['name' => 'Other', 'email' => 'taken@example.com']);
+        $teacher = Teacher::query()->create(['name' => 'Editable', 'email' => 'mine@example.com']);
+
+        $this->putJson("/api/teachers/$teacher->id", ['designation' => 'Head Teacher'])->assertOk();
+        $this->putJson("/api/teachers/$teacher->id", ['email' => 'mine@example.com', 'name' => 'Renamed'])->assertOk();
+        $this->putJson("/api/teachers/$teacher->id", ['name' => ''])->assertUnprocessable()->assertJsonValidationErrors('name');
+        $this->putJson("/api/teachers/$teacher->id", ['email' => 'taken@example.com'])->assertUnprocessable()->assertJsonValidationErrors('email');
+        $this->putJson("/api/teachers/$teacher->id", ['salary' => -5])->assertUnprocessable()->assertJsonValidationErrors('salary');
+
+        $this->assertDatabaseHas('teachers', ['id' => $teacher->id, 'name' => 'Renamed', 'designation' => 'Head Teacher', 'email' => 'mine@example.com']);
+    }
+
     public function test_user_id_cannot_be_set_through_the_teacher_form(): void
     {
         $this->authenticateWithTeacherPermission();

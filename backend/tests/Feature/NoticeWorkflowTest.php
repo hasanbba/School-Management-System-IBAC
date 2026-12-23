@@ -49,6 +49,37 @@ class NoticeWorkflowTest extends TestCase
         $this->getJson("/api/notices/$id")->assertNotFound();
     }
 
+    public function test_notice_input_is_validated(): void
+    {
+        $this->authenticateWithNoticePermission();
+        $valid = ['title' => 'Valid notice', 'body' => 'Valid body'];
+
+        $this->postJson('/api/notices', [])->assertUnprocessable()->assertJsonValidationErrors(['title', 'body']);
+        $this->postJson('/api/notices', [...$valid, 'title' => str_repeat('a', 256)])->assertUnprocessable()->assertJsonValidationErrors('title');
+        $this->postJson('/api/notices', [...$valid, 'publish_date' => 'soon'])->assertUnprocessable()->assertJsonValidationErrors('publish_date');
+        $this->postJson('/api/notices', [...$valid, 'publish_date' => '2026-12-10', 'expiry_date' => '2026-12-01'])
+            ->assertUnprocessable()->assertJsonValidationErrors('expiry_date');
+        $this->postJson('/api/notices', [...$valid, 'target' => 'everyone-else'])->assertUnprocessable()->assertJsonValidationErrors('target');
+        $this->postJson('/api/notices', [...$valid, 'is_published' => 'maybe'])->assertUnprocessable()->assertJsonValidationErrors('is_published');
+        $this->assertDatabaseCount('notices', 0);
+
+        $this->postJson('/api/notices', [...$valid, 'publish_date' => '2026-12-10', 'expiry_date' => '2026-12-10', 'target' => 'teachers', 'is_published' => false])->assertCreated();
+        $this->postJson('/api/notices', [...$valid, 'expiry_date' => '2026-12-31'])->assertCreated();
+    }
+
+    public function test_notice_update_is_validated_but_allows_partial_changes(): void
+    {
+        $this->authenticateWithNoticePermission();
+        $notice = Notice::query()->create(['title' => 'Editable', 'body' => 'Body', 'publish_date' => '2026-12-10']);
+
+        $this->putJson("/api/notices/$notice->id", ['is_published' => false])->assertOk();
+        $this->putJson("/api/notices/$notice->id", ['title' => ''])->assertUnprocessable()->assertJsonValidationErrors('title');
+        $this->putJson("/api/notices/$notice->id", ['body' => ''])->assertUnprocessable()->assertJsonValidationErrors('body');
+        $this->putJson("/api/notices/$notice->id", ['expiry_date' => '2026-12-01'])->assertUnprocessable()->assertJsonValidationErrors('expiry_date');
+
+        $this->assertDatabaseHas('notices', ['id' => $notice->id, 'title' => 'Editable', 'is_published' => false]);
+    }
+
     public function test_new_notice_is_published_to_everyone_by_default(): void
     {
         $this->authenticateWithNoticePermission();

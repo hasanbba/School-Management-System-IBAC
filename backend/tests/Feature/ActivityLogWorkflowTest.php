@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\ActivityLog;
+use App\Models\SchoolClass;
 use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\User;
@@ -60,9 +61,10 @@ class ActivityLogWorkflowTest extends TestCase
         $user = User::factory()->create(['name' => 'Registrar']);
         $user->assignRole($role);
         Sanctum::actingAs($user, ['*']);
+        $class = SchoolClass::query()->create(['name' => 'Class 1']);
         ActivityLog::query()->delete();
 
-        $id = $this->postJson('/api/students', ['name' => 'Api Student'])->assertCreated()->json('id');
+        $id = $this->postJson('/api/students', ['name' => 'Api Student', 'class_id' => $class->id])->assertCreated()->json('id');
         $this->deleteJson("/api/students/$id")->assertOk();
 
         $this->assertDatabaseHas('activity_logs', ['action' => 'created', 'subject_type' => 'Student', 'subject_label' => 'Api Student', 'actor_name' => 'Registrar']);
