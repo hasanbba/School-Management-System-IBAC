@@ -148,11 +148,11 @@ const shortcuts = computed(() => [
   { permission: 'manage-exams', to: '/admin/exams', title: 'Enter exam marks', note: 'Open the class roster', icon: FileText, tone: 'gold' },
   { permission: 'manage-fees', to: '/admin/fee', title: 'Collect a fee', note: 'Record a payment', icon: Wallet, tone: 'rose' },
   { permission: 'manage-accounts', to: '/admin/accounts', title: 'Accounts', note: 'Review income and expenses', icon: Receipt, tone: 'slate' },
-  { permission: 'manage-routine', to: '/admin/routine', title: 'Class routine', note: 'View the timetable', icon: Clock3, tone: 'blue' },
+  { permission: 'view-routine', alt: 'manage-routine', to: '/admin/routine', title: 'Class routine', note: 'View the timetable', icon: Clock3, tone: 'blue' },
   { permission: 'manage-academic', to: '/admin/setup', title: 'School setup', note: 'Classes, subjects and years', icon: Settings, tone: 'violet' },
   { permission: 'manage-notices', to: '/admin/notices', title: 'Notices', note: 'Publish school updates', icon: Megaphone, tone: 'gold' },
   { permission: 'manage-users', to: '/admin/users', title: 'Users and roles', note: 'Manage access', icon: UserCheck, tone: 'slate', extra: 'manage-roles' },
-].filter(item => can(item.permission) && (!item.extra || can(item.extra))))
+].filter(item => (can(item.permission) || (item.alt && can(item.alt))) && (!item.extra || can(item.extra))))
 
 function can(permission) { return auth.permissions.includes(permission) }
 function number(value) { return Number(value || 0).toLocaleString('en-BD') }

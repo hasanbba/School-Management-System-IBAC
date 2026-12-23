@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\GradingScaleController;
 use App\Http\Controllers\Api\MarkManagementController;
 use App\Http\Controllers\Api\PromotionController;
 use App\Http\Controllers\Api\ResultController;
+use App\Http\Controllers\Api\RoutineController;
 use App\Http\Controllers\Api\StudentManagementController;
 use App\Http\Controllers\Api\StudentPortalController;
 use App\Http\Controllers\Api\TeacherManagementController;
@@ -128,16 +129,23 @@ Route::middleware('auth:sanctum')->group(function () {
         'exams' => 'manage-exams', 'marks' => 'manage-exams', 'fee-structures' => 'manage-fees', 'fee-collections' => 'manage-fees',
         'transactions' => 'manage-accounts', 'notices' => 'manage-notices',
     ];
+    Route::middleware('can:view-routines')->group(function () {
+        Route::get('/routine-options', [RoutineController::class, 'options']);
+        Route::get('/routines', fn (Request $req) => app(GenericController::class)->index($req, 'routines'));
+        Route::get('/routines/{id}', fn ($id) => app(GenericController::class)->show('routines', $id));
+    });
     foreach ($res as $r) {
         Route::middleware('can:'.$permissions[$r])->group(function () use ($r) {
             if (in_array($r, ['attendances', 'teacher-attendances', 'transactions'], true)) {
                 Route::post("/$r/restore", fn (Request $request) => app(GenericController::class)->restore($request, $r));
             }
-            if ($r !== 'teachers') {
+            if ($r !== 'teachers' && $r !== 'routines') {
                 Route::get("/$r", fn (Request $req) => app(GenericController::class)->index($req, $r));
             }
             Route::post("/$r", fn (Request $req) => app(GenericController::class)->store($req, $r));
-            Route::get("/$r/{id}", fn ($id) => app(GenericController::class)->show($r, $id));
+            if ($r !== 'routines') {
+                Route::get("/$r/{id}", fn ($id) => app(GenericController::class)->show($r, $id));
+            }
             Route::put("/$r/{id}", fn (Request $req, $id) => app(GenericController::class)->update($req, $r, $id));
             Route::post("/$r/{id}/update", fn (Request $req, $id) => app(GenericController::class)->update($req, $r, $id));
             Route::patch("/$r/{id}", fn (Request $req, $id) => app(GenericController::class)->update($req, $r, $id));

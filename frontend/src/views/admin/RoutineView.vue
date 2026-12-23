@@ -6,7 +6,7 @@
         <h1>Class routine</h1>
         <p class="routine-intro">Plan and review the weekly timetable for classes and teachers.</p>
       </div>
-      <button class="routine-primary" type="button" @click="startNew"><Plus :size="16" /> New routine</button>
+      <button v-if="canManage" class="routine-primary" type="button" @click="startNew"><Plus :size="16" /> New routine</button>
     </header>
 
     <div class="routine-summary">
@@ -72,7 +72,7 @@
                     <span v-if="mode === 'teacher' || !filterClass" class="routine-period-detail"><School :size="12" />{{ routine.school_class?.name || findName(classes, routine.class_id) || 'Class not set' }}<template v-if="sectionEnabled && (routine.section?.name || findName(sections, routine.section_id))"> · {{ routine.section?.name || findName(sections, routine.section_id) }}</template></span>
                     <span v-else-if="sectionEnabled && (routine.section?.name || findName(sections, routine.section_id))" class="routine-period-detail"><School :size="12" />{{ routine.section?.name || findName(sections, routine.section_id) }}</span>
                     <span v-if="routine.room_no" class="routine-period-detail"><MapPin :size="12" />{{ routine.room_no }}</span>
-                    <div class="routine-period-actions"><button type="button" :aria-label="`Edit ${routine.subject?.name || 'routine'}`" title="Edit" @click="edit(routine)"><Pencil :size="13" /></button><button type="button" class="routine-delete-action" :aria-label="`Delete routine ${routine.id}`" title="Delete" @click="askDelete(routine)"><Trash2 :size="13" /></button></div>
+                    <div v-if="canManage" class="routine-period-actions"><button type="button" :aria-label="`Edit ${routine.subject?.name || 'routine'}`" title="Edit" @click="edit(routine)"><Pencil :size="13" /></button><button type="button" class="routine-delete-action" :aria-label="`Delete routine ${routine.id}`" title="Delete" @click="askDelete(routine)"><Trash2 :size="13" /></button></div>
                   </article>
                   <span v-if="!getCell(day, slot.key).length" class="routine-empty-cell">—</span>
                 </td>
@@ -81,14 +81,14 @@
           </table>
         </div>
       </template>
-      <div v-else-if="mode !== 'list'" class="routine-empty-state"><span class="routine-empty-icon"><CalendarDays :size="22" /></span><h3>No routine periods yet</h3><p>There are no periods matching these filters. Add a routine to fill the timetable.</p><button class="routine-primary" type="button" @click="startNew"><Plus :size="15" /> Add a period</button></div>
+      <div v-else-if="mode !== 'list'" class="routine-empty-state"><span class="routine-empty-icon"><CalendarDays :size="22" /></span><h3>No routine periods yet</h3><p>There are no periods matching these filters. Add a routine to fill the timetable.</p><button v-if="canManage" class="routine-primary" type="button" @click="startNew"><Plus :size="15" /> Add a period</button></div>
 
       <div v-else-if="items.length" class="routine-list-scroll">
-        <table class="routine-list-table"><thead><tr><th>{{ sectionEnabled ? 'Class / section' : 'Class' }}</th><th>Day</th><th>Period</th><th>Subject</th><th>Teacher</th><th>Room</th><th class="routine-list-actions-head">Actions</th></tr></thead>
-          <tbody><tr v-for="routine in items" :key="routine.id"><td><b>{{ routine.school_class?.name || findName(classes, routine.class_id) || '—' }}</b><small v-if="sectionEnabled">{{ routine.section?.name || findName(sections, routine.section_id) || 'No section' }}</small></td><td>{{ routine.day_of_week }}</td><td>{{ formatTime(routine.start_time) }} – {{ formatTime(routine.end_time) }}</td><td>{{ routine.subject?.name || findName(subjects, routine.subject_id) || '—' }}</td><td>{{ routine.teacher?.name || findName(teachers, routine.teacher_id) || '—' }}</td><td>{{ routine.room_no || '—' }}</td><td><div class="routine-list-actions"><button type="button" aria-label="Edit routine" title="Edit" @click="edit(routine)"><Pencil :size="14" /></button><button type="button" class="routine-delete-action" aria-label="Delete routine" title="Delete" @click="askDelete(routine)"><Trash2 :size="14" /></button></div></td></tr></tbody>
+        <table class="routine-list-table"><thead><tr><th>{{ sectionEnabled ? 'Class / section' : 'Class' }}</th><th>Day</th><th>Period</th><th>Subject</th><th>Teacher</th><th>Room</th><th v-if="canManage" class="routine-list-actions-head">Actions</th></tr></thead>
+          <tbody><tr v-for="routine in items" :key="routine.id"><td><b>{{ routine.school_class?.name || findName(classes, routine.class_id) || '—' }}</b><small v-if="sectionEnabled">{{ routine.section?.name || findName(sections, routine.section_id) || 'No section' }}</small></td><td>{{ routine.day_of_week }}</td><td>{{ formatTime(routine.start_time) }} – {{ formatTime(routine.end_time) }}</td><td>{{ routine.subject?.name || findName(subjects, routine.subject_id) || '—' }}</td><td>{{ routine.teacher?.name || findName(teachers, routine.teacher_id) || '—' }}</td><td>{{ routine.room_no || '—' }}</td><td v-if="canManage"><div class="routine-list-actions"><button type="button" aria-label="Edit routine" title="Edit" @click="edit(routine)"><Pencil :size="14" /></button><button type="button" class="routine-delete-action" aria-label="Delete routine" title="Delete" @click="askDelete(routine)"><Trash2 :size="14" /></button></div></td></tr></tbody>
         </table>
       </div>
-      <div v-else-if="mode === 'list'" class="routine-empty-state"><span class="routine-empty-icon"><CalendarDays :size="22" /></span><h3>No routines found</h3><p>Try changing the filters or create the first timetable entry.</p><button class="routine-primary" type="button" @click="startNew"><Plus :size="15" /> Add a routine</button></div>
+      <div v-else-if="mode === 'list'" class="routine-empty-state"><span class="routine-empty-icon"><CalendarDays :size="22" /></span><h3>No routines found</h3><p>Try changing the filters or create the first timetable entry.</p><button v-if="canManage" class="routine-primary" type="button" @click="startNew"><Plus :size="15" /> Add a routine</button></div>
     </section>
 
     <div v-if="mode === 'class' && printGroups.length" id="routine-class-print-area" class="routine-class-print-area">
@@ -128,12 +128,15 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import api from '../../services/api'
+import { useAuthStore } from '../../stores/auth'
 import { useSchoolSettings, loadSchoolSettings } from '../../services/schoolSettings'
 import { BookOpen, CalendarDays, CalendarPlus, Clock3, MapPin, Pencil, Plus, Printer, RefreshCw, School, Trash2, UserRound, X } from '@lucide/vue'
 
 const items = ref([])
 const classes = ref([])
 const sections = ref([])
+const auth = useAuthStore()
+const canManage = computed(() => auth.permissions.includes('manage-routine'))
 const subjects = ref([])
 const teachers = ref([])
 const years = ref([])
@@ -247,16 +250,13 @@ function subjectTone(item) {
 function setMessage(text, error = false) { message.value = text; messageError.value = error }
 
 async function loadOptions() {
-  const [classResponse, sectionResponse, subjectResponse, teacherResponse, yearResponse, websiteResponse] = await Promise.all([
-    api.get('/classes', { params: { per_page: 100, sort_by: 'oldest' } }), sectionEnabled.value ? api.get('/sections', { params: { per_page: 200 } }) : Promise.resolve({ data: { data: [] } }),
-    api.get('/subjects', { params: { per_page: 200 } }), api.get('/teachers', { params: { per_page: 100 } }),
-    api.get('/academic-years', { params: { per_page: 100 } }), api.get('/website'),
-  ])
-  classes.value = classResponse.data.data || []
-  sections.value = sectionResponse.data.data || []
-  subjects.value = subjectResponse.data.data || []
-  teachers.value = teacherResponse.data.data || []
-  years.value = yearResponse.data.data || []
+  const [optionResponse, websiteResponse] = await Promise.all([api.get('/routine-options'), api.get('/website')])
+  const options = optionResponse.data
+  classes.value = options.classes || []
+  sections.value = sectionEnabled.value ? (options.sections || []) : []
+  subjects.value = options.subjects || []
+  teachers.value = options.teachers || []
+  years.value = options.academic_years || []
   if (!filterYear.value && years.value.length) filterYear.value = years.value[0].id
   schoolName.value = websiteResponse.data.setting?.school_name || ''
 }

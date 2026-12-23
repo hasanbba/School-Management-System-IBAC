@@ -48,7 +48,7 @@ const routes=[
    {path:'teachers/register',component:TeachersRegisterView,meta:{permissions:['manage-teachers']}},
    {path:'teachers/edit/:id',component:TeachersRegisterView,meta:{permissions:['manage-teachers']}},
    {path:'teachers/view/:id',component:TeacherView,meta:{permissions:['manage-teachers']}},
-   {path:'routine',component:RoutineView,meta:{permissions:['manage-routine']}},
+   {path:'routine',component:RoutineView,meta:{anyPermissions:['manage-routine','view-routine']}},
    {path:'attendance',component:AttendanceView,meta:{permissions:['manage-attendance']}},
    {path:'exams',component:ExamMarksView,meta:{permissions:['manage-exams']}},
    {path:'exam-schedule',component:ExamScheduleView,meta:{permissions:['manage-exams']}},
@@ -75,6 +75,8 @@ router.beforeEach(async(to)=>{
     try{ await auth.me() }catch(e){ auth.logout(); return '/login' }
   }
   const required=to.meta.permissions||[]
+  const anyOf=to.meta.anyPermissions||[]
+  if(anyOf.length && !anyOf.some(permission=>auth.permissions.includes(permission))) return auth.permissions.includes('view-dashboard') ? '/admin' : '/login'
   const requiredRoles=to.meta.roles||[]
   if(requiredRoles.length && !requiredRoles.some(role=>auth.roles.includes(role))) return auth.permissions.includes('view-dashboard') ? '/admin' : '/login'
   if(required.length && !required.every(permission=>auth.permissions.includes(permission))){

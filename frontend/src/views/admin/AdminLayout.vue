@@ -7,7 +7,7 @@
       </RouterLink>
 
       <nav class="admin-nav">
-        <div class="sec" v-if="can('view-dashboard') || can('manage-students') || can('manage-teachers') || can('manage-routine') || can('manage-attendance')">Workspace</div>
+        <div class="sec" v-if="can('view-dashboard') || can('manage-students') || can('manage-teachers') || can('manage-routine') || can('view-routine') || can('manage-attendance')">Workspace</div>
         <RouterLink v-if="can('view-dashboard')" to="/admin" :class="nav('/admin')" @click="closeSidebar"><LayoutDashboard :size="17" />Overview</RouterLink>
 
         <div v-if="can('manage-students')" class="nav-group-wrap">
@@ -32,7 +32,7 @@
             <RouterLink to="/admin/teachers" :class="nav('/admin/teachers')" @click="closeSidebar">All Teachers</RouterLink>
           </div>
         </div>
-        <RouterLink v-if="can('manage-routine')" to="/admin/routine" :class="nav('/admin/routine')" @click="closeSidebar"><Clock :size="17" />Class routine</RouterLink>
+        <RouterLink v-if="can('manage-routine') || can('view-routine')" to="/admin/routine" :class="nav('/admin/routine')" @click="closeSidebar"><Clock :size="17" />Class routine</RouterLink>
         <RouterLink v-if="can('manage-attendance')" to="/admin/attendance" :class="nav('/admin/attendance')" @click="closeSidebar"><CheckCircle2 :size="17" />Attendance</RouterLink>
         <RouterLink v-if="can('manage-attendance')" to="/admin/teacher-attendance" :class="nav('/admin/teacher-attendance')" @click="closeSidebar"><ClipboardCheck :size="17" />Teacher attendance</RouterLink>
 

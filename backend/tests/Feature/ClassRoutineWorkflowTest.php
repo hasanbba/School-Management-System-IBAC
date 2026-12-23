@@ -279,6 +279,51 @@ class ClassRoutineWorkflowTest extends TestCase
         return [$class, $subject, $teacher];
     }
 
+    public function test_view_only_users_can_read_routines_and_options_but_not_change_them(): void
+    {
+        [$class, $subject, $teacher] = $this->classSubjectTeacher();
+        $teacher->update(['salary' => 55000, 'nid' => '1234567890']);
+        $routine = ClassRoutine::query()->create(['class_id' => $class->id, 'subject_id' => $subject->id, 'teacher_id' => $teacher->id, 'day_of_week' => 'Sunday', 'start_time' => '09:00:00', 'end_time' => '09:45:00']);
+        $permission = Permission::query()->create(['name' => 'view-routine', 'guard_name' => 'web']);
+        $role = Role::query()->create(['name' => 'routine-viewer', 'guard_name' => 'web']);
+        $role->givePermissionTo($permission);
+        $user = User::factory()->create();
+        $user->assignRole($role);
+        Sanctum::actingAs($user, ['*']);
+
+        $this->getJson('/api/routines')->assertOk()->assertJsonPath('data.0.id', $routine->id);
+        $this->getJson("/api/routines/$routine->id")->assertOk();
+        $options = $this->getJson('/api/routine-options')->assertOk()
+            ->assertJsonPath('classes.0.name', 'Class 1')
+            ->assertJsonPath('teachers.0.name', 'Abdul Kader')
+            ->assertJsonStructure(['classes', 'sections', 'subjects', 'teachers', 'academic_years']);
+        $this->assertStringNotContainsString('55000', $options->getContent());
+        $this->assertStringNotContainsString('1234567890', $options->getContent());
+
+        $payload = ['class_id' => $class->id, 'subject_id' => $subject->id, 'teacher_id' => $teacher->id, 'day_of_week' => 'Monday', 'start_time' => '10:00', 'end_time' => '10:45'];
+        $this->postJson('/api/routines', $payload)->assertForbidden();
+        $this->putJson("/api/routines/$routine->id", $payload)->assertForbidden();
+        $this->deleteJson("/api/routines/$routine->id")->assertForbidden();
+        $this->getJson('/api/classes')->assertForbidden();
+    }
+
+    public function test_users_without_any_routine_permission_cannot_read_routines(): void
+    {
+        Sanctum::actingAs(User::factory()->create(), ['*']);
+
+        $this->getJson('/api/routines')->assertForbidden();
+        $this->getJson('/api/routine-options')->assertForbidden();
+    }
+
+    public function test_seeded_teacher_role_can_view_but_not_manage_routines(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $teacher = User::query()->where('email', 'teacher@school.test')->firstOrFail();
+
+        $this->assertTrue($teacher->can('view-routine'));
+        $this->assertFalse($teacher->can('manage-routine'));
+    }
+
     private function authenticateWithRoutinePermission(): User
     {
         $permission = Permission::query()->create(['name' => 'manage-routine', 'guard_name' => 'web']);
