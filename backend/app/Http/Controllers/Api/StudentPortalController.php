@@ -65,7 +65,7 @@ class StudentPortalController extends Controller
                 $results[] = ['exam' => $ex, 'total' => $marks->sum('obtained_mark'), 'full' => $marks->sum('full_mark')];
             }
         }
-        $routines = ClassRoutine::with(['subject', 'teacher'])->where('class_id', $st->class_id)->get();
+        $routines = ClassRoutine::with(['subject', 'teacher:id,name'])->where('class_id', $st->class_id)->get();
         $notices = Notice::currentlyVisible(['all', 'students'])->latest()->take(10)->get(['id', 'title', 'body', 'publish_date', 'expiry_date']);
 
         return response()->json(['student' => $st, 'attendance' => ['total' => $total, 'present' => $present, 'percent' => $attendPct], 'fees' => $fees, 'results' => $results, 'routines' => $routines, 'notices' => $notices]);

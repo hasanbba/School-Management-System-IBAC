@@ -52,6 +52,7 @@
         <RouterLink v-if="can('manage-academic')" to="/admin/setup" :class="nav('/admin/setup')" @click="closeSidebar"><Settings :size="17" />School setup</RouterLink>
         <RouterLink v-if="can('manage-notices')" to="/admin/notices" :class="nav('/admin/notices')" @click="closeSidebar"><Megaphone :size="17" />Notices</RouterLink>
         <RouterLink v-if="can('manage-users') && can('manage-roles')" to="/admin/users" :class="nav('/admin/users')" @click="closeSidebar"><Shield :size="17" />Users & roles</RouterLink>
+        <RouterLink v-if="roles.includes('Teacher')" to="/teacher" :class="nav('/teacher')" @click="closeSidebar"><GraduationCap :size="17" />My teacher portal</RouterLink>
         <RouterLink v-if="roles.includes('Admin')" to="/admin/activity-log" :class="nav('/admin/activity-log')" @click="closeSidebar"><ClipboardCheck :size="17" />Activity log</RouterLink>
         <RouterLink v-if="can('manage-notices')" to="/admin/website" :class="nav('/admin/website')" @click="closeSidebar"><Globe :size="17" />Website content</RouterLink>
       </nav>

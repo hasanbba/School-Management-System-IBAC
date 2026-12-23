@@ -25,14 +25,7 @@ class RoutineController extends Controller
             return false;
         }
 
-        $teacher = Teacher::query()
-            ->whereNull('deleted_at')
-            ->where(function ($query) use ($user) {
-                $query->where('user_id', $user->id)
-                    ->orWhere(fn ($byEmail) => $byEmail->whereNull('user_id')->whereRaw('lower(email) = ?', [strtolower((string) $user->email)]));
-            })
-            ->orderByRaw('user_id is null')
-            ->first();
+        $teacher = Teacher::forUser($user);
 
         return $teacher?->id ?? 0;
     }

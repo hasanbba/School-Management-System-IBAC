@@ -138,7 +138,7 @@ const email=ref(''),password=ref(''),err=ref(''),submitting=ref(false),showPassw
 const router=useRouter()
 async function login(){
   err.value='';submitting.value=true
-  try{ const store=useAuthStore(); await store.login(email.value,password.value); await router.push(store.roles.includes('Guardian')?'/portal':'/admin') }
+  try{ const store=useAuthStore(); await store.login(email.value,password.value); await router.push(store.roles.includes('Guardian')?'/portal':(store.roles.includes('Teacher')&&!store.roles.includes('Admin')?'/teacher':'/admin')) }
   catch(e){ err.value=e.response?.data?.message||(e.response ? 'We could not sign you in. Check your details and try again.' : 'We could not connect to the school server. Please try again in a moment.') }
   finally{ submitting.value=false }
 }

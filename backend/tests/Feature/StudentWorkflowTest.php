@@ -4,11 +4,13 @@ namespace Tests\Feature;
 
 use App\Models\AcademicYear;
 use App\Models\Attendance;
+use App\Models\ClassRoutine;
 use App\Models\FeeCollection;
 use App\Models\Notice;
 use App\Models\SchoolClass;
 use App\Models\Section;
 use App\Models\Student;
+use App\Models\Teacher;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -291,6 +293,12 @@ class StudentWorkflowTest extends TestCase
             ->assertJsonPath('attendance.percent', 100)
             ->assertJsonCount(1, 'fees')
             ->assertJsonPath('fees.0.receipt_no', 'RCP-P-1');
+        $teacher = Teacher::query()->create(['name' => 'Routine Teacher', 'salary' => 77000, 'nid' => '5544332211']);
+        ClassRoutine::query()->create(['class_id' => $class->id, 'teacher_id' => $teacher->id, 'day_of_week' => 'Sunday', 'start_time' => '09:00:00', 'end_time' => '09:45:00']);
+        $portal = $this->getJson('/api/portal/me')->assertOk();
+        $this->assertSame('Routine Teacher', $portal->json('routines.0.teacher.name'));
+        $this->assertStringNotContainsString('77000', $portal->getContent());
+        $this->assertStringNotContainsString('5544332211', $portal->getContent());
         $this->getJson('/api/students')->assertForbidden();
 
         Sanctum::actingAs(User::factory()->create(), ['*']);

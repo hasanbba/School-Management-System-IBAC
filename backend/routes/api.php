@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\RoutineController;
 use App\Http\Controllers\Api\StudentManagementController;
 use App\Http\Controllers\Api\StudentPortalController;
 use App\Http\Controllers\Api\TeacherManagementController;
+use App\Http\Controllers\Api\TeacherPortalController;
 use App\Http\Controllers\Api\TransactionCategoryController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\WebsiteController;
@@ -122,6 +123,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/students/{id}', [StudentManagementController::class, 'destroy']);
         Route::post('/students/{id}/restore', [StudentManagementController::class, 'restore']);
     });
+    Route::get('/teacher-portal/me', [TeacherPortalController::class, 'me']);
     Route::get('/portal/me', [StudentPortalController::class, 'me']);
     $res = ['academic-years', 'classes', 'sections', 'subjects', 'teachers', 'students', 'guardians', 'routines', 'attendances', 'teacher-attendances', 'exams', 'marks', 'fee-collections', 'transactions', 'notices'];
     $permissions = [
