@@ -139,6 +139,23 @@ class DashboardWorkflowTest extends TestCase
         $this->assertEquals(['present' => 0, 'absent' => 0, 'leave' => 0], collect($byDate['2026-06-13'])->except('date')->all());
     }
 
+    public function test_dashboard_hides_expired_scheduled_and_student_only_notices(): void
+    {
+        $this->actingAsDashboardViewer();
+        $make = fn (string $title, array $extra = []) => Notice::query()->create(array_merge(['title' => $title, 'body' => 'Body', 'is_published' => true, 'target' => 'all'], $extra));
+        $make('Everyone');
+        $make('Staff', ['target' => 'teachers']);
+        $make('Ends today', ['expiry_date' => '2026-06-15']);
+        $make('Students only', ['target' => 'students']);
+        $make('Expired', ['expiry_date' => '2026-06-14']);
+        $make('Scheduled', ['publish_date' => '2026-06-16']);
+        $make('Draft', ['is_published' => false]);
+
+        $titles = collect($this->getJson('/api/dashboard')->assertOk()->json('notices'))->pluck('title')->sort()->values()->all();
+
+        $this->assertSame(['Ends today', 'Everyone', 'Staff'], $titles);
+    }
+
     public function test_dashboard_lists_only_the_five_latest_published_notices(): void
     {
         $this->actingAsDashboardViewer();

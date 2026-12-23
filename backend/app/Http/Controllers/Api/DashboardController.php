@@ -84,7 +84,7 @@ class DashboardController extends Controller
                 'attendance' => $attendanceChart,
                 'finance' => $financeChart,
             ],
-            'notices' => Notice::query()->where('is_published', true)->latest()->take(5)->get(['id', 'title', 'publish_date']),
+            'notices' => Notice::currentlyVisible(['all', 'teachers'])->latest()->take(5)->get(['id', 'title', 'publish_date']),
         ];
 
         if ($request->user()?->hasRole('Admin')) {
