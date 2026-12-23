@@ -1,0 +1,98 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\AcademicYear;
+use App\Models\ActivityLog;
+use App\Models\Attendance;
+use App\Models\Exam;
+use App\Models\FeeCollection;
+use App\Models\Notice;
+use App\Models\SchoolClass;
+use App\Models\Student;
+use App\Models\Teacher;
+use App\Models\Transaction;
+use Illuminate\Http\Request;
+
+class DashboardController extends Controller
+{
+    public function index(Request $request)
+    {
+        $today = now()->toDateString();
+        $monthStart = now()->startOfMonth()->toDateString();
+        $monthEnd = now()->endOfMonth()->toDateString();
+        $attendanceStart = now()->subDays(6)->toDateString();
+        $chartMonthStart = now()->subMonths(5)->startOfMonth()->toDateString();
+
+        $attendanceGrouped = Attendance::query()
+            ->whereBetween('date', [$attendanceStart, $today])
+            ->selectRaw('DATE(date) as day, LOWER(status) as status, COUNT(*) as total')
+            ->groupBy('day', 'status')
+            ->get()
+            ->groupBy('day');
+        $attendanceChart = collect(range(6, 0))->map(function (int $daysAgo) use ($attendanceGrouped): array {
+            $day = now()->subDays($daysAgo)->toDateString();
+            $rows = $attendanceGrouped->get($day, collect())->keyBy('status');
+
+            return [
+                'date' => $day,
+                'present' => (int) ($rows->get('present')?->total ?? 0),
+                'absent' => (int) ($rows->get('absent')?->total ?? 0),
+                'leave' => (int) ($rows->get('leave')?->total ?? 0),
+            ];
+        })->values();
+
+        $financeGrouped = Transaction::query()
+            ->whereBetween('date', [$chartMonthStart, $monthEnd])
+            ->selectRaw('YEAR(date) as chart_year, MONTH(date) as chart_month, type, SUM(amount) as total')
+            ->groupBy('chart_year', 'chart_month', 'type')
+            ->get()
+            ->groupBy(fn ($row) => $row->chart_year.'-'.str_pad((string) $row->chart_month, 2, '0', STR_PAD_LEFT));
+        $feesGrouped = FeeCollection::query()
+            ->whereBetween('payment_date', [$chartMonthStart, $monthEnd])
+            ->selectRaw('YEAR(payment_date) as chart_year, MONTH(payment_date) as chart_month, SUM(paid_amount) as total')
+            ->groupBy('chart_year', 'chart_month')
+            ->get()
+            ->keyBy(fn ($row) => $row->chart_year.'-'.str_pad((string) $row->chart_month, 2, '0', STR_PAD_LEFT));
+        $financeChart = collect(range(5, 0))->map(function (int $monthsAgo) use ($financeGrouped, $feesGrouped): array {
+            $month = now()->subMonths($monthsAgo);
+            $key = $month->format('Y-m');
+            $entries = $financeGrouped->get($key, collect())->keyBy('type');
+
+            return [
+                'month' => $key,
+                'fees' => (float) ($feesGrouped->get($key)?->total ?? 0),
+                'income' => (float) ($entries->get('income')?->total ?? 0),
+                'expense' => (float) ($entries->get('expense')?->total ?? 0),
+            ];
+        })->values();
+
+        $data = [
+            'academic_year' => AcademicYear::query()->where('is_current', true)->value('name'),
+            'students' => Student::query()->count(),
+            'teachers' => Teacher::query()->count(),
+            'classes' => SchoolClass::query()->count(),
+            'exams' => Exam::query()->count(),
+            'attendance_today' => Attendance::query()->whereDate('date', $today)->count(),
+            'fee_collected_month' => FeeCollection::query()->whereBetween('payment_date', [$monthStart, $monthEnd])->sum('paid_amount'),
+            'fees_due' => FeeCollection::query()->sum('due_amount'),
+            'income' => Transaction::query()->where('type', 'income')->sum('amount'),
+            'expense' => Transaction::query()->where('type', 'expense')->sum('amount'),
+            'charts' => [
+                'attendance' => $attendanceChart,
+                'finance' => $financeChart,
+            ],
+            'notices' => Notice::query()->where('is_published', true)->latest()->take(5)->get(['id', 'title', 'publish_date']),
+        ];
+
+        if ($request->user()?->hasRole('Admin')) {
+            $data['recent_activity'] = ActivityLog::query()
+                ->latest('id')
+                ->take(6)
+                ->get(['id', 'actor_name', 'action', 'subject_type', 'subject_label', 'created_at']);
+        }
+
+        return response()->json($data);
+    }
+}

@@ -1,0 +1,8 @@
+# Database dumps contain real student/school data
+/backups/
+/backend/storage/backups/
+/backend/storage/app/backups/
+*.sql
+# Uploaded files
+/backend/storage/app/public/*
+!/backend/storage/app/public/.gitignore

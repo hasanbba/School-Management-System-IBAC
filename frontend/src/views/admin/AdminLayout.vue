@@ -1,0 +1,105 @@
+<template>
+  <div class="admin-shell">
+    <aside :class="['admin-sidebar', { open: sidebarOpen }]" aria-label="Main navigation">
+      <RouterLink class="admin-brand" to="/admin" @click="closeSidebar">
+        <span class="admin-brand-mark"><GraduationCap :size="23" /></span>
+        <span class="admin-brand-copy"><b>SchoolERP</b><span>School workspace</span></span>
+      </RouterLink>
+
+      <nav class="admin-nav">
+        <div class="sec" v-if="can('view-dashboard') || can('manage-students') || can('manage-teachers') || can('manage-routine') || can('manage-attendance')">Workspace</div>
+        <RouterLink v-if="can('view-dashboard')" to="/admin" :class="nav('/admin')" @click="closeSidebar"><LayoutDashboard :size="17" />Overview</RouterLink>
+
+        <div v-if="can('manage-students')" class="nav-group-wrap">
+          <button class="nav-group" :class="{ active: studentsActive }" type="button" :aria-expanded="openStudents" :aria-current="studentsActive ? 'page' : undefined" @click="openStudents = !openStudents">
+            <span class="nav-group-label"><Users :size="17" />Students</span>
+            <ChevronDown v-if="openStudents" class="nav-chevron" :size="15" />
+            <ChevronRight v-else class="nav-chevron" :size="15" />
+          </button>
+          <div v-if="openStudents" class="admin-subnav">
+            <RouterLink to="/admin/students/register" :class="nav('/admin/students/register')" @click="closeSidebar">Registration</RouterLink>
+            <RouterLink to="/admin/students/all" :class="nav('/admin/students/all')" @click="closeSidebar">All students</RouterLink>
+          </div>
+        </div>
+        <div v-if="can('manage-teachers')" class="nav-group-wrap">
+          <button class="nav-group" :class="{ active: teachersActive }" type="button" :aria-expanded="openTeachers" @click="openTeachers = !openTeachers">
+            <span class="nav-group-label"><UserCheck :size="17" />Teachers</span>
+            <ChevronDown v-if="openTeachers" class="nav-chevron" :size="15" />
+            <ChevronRight v-else class="nav-chevron" :size="15" />
+          </button>
+          <div v-if="openTeachers" class="admin-subnav">
+            <RouterLink to="/admin/teachers/register" :class="nav('/admin/teachers/register')" @click="closeSidebar">Add Teacher</RouterLink>
+            <RouterLink to="/admin/teachers" :class="nav('/admin/teachers')" @click="closeSidebar">All Teachers</RouterLink>
+          </div>
+        </div>
+        <RouterLink v-if="can('manage-routine')" to="/admin/routine" :class="nav('/admin/routine')" @click="closeSidebar"><Clock :size="17" />Class routine</RouterLink>
+        <RouterLink v-if="can('manage-attendance')" to="/admin/attendance" :class="nav('/admin/attendance')" @click="closeSidebar"><CheckCircle2 :size="17" />Attendance</RouterLink>
+        <RouterLink v-if="can('manage-attendance')" to="/admin/teacher-attendance" :class="nav('/admin/teacher-attendance')" @click="closeSidebar"><ClipboardCheck :size="17" />Teacher attendance</RouterLink>
+
+        <div class="sec" v-if="can('manage-exams') || can('manage-students')">Academics</div>
+        <RouterLink v-if="can('manage-exams')" to="/admin/exams" :class="nav('/admin/exams')" @click="closeSidebar"><FileText :size="17" />Exams & marks</RouterLink>
+        <RouterLink v-if="can('manage-exams')" to="/admin/exam-schedule" :class="nav('/admin/exam-schedule')" @click="closeSidebar"><Clock :size="17" />Exam schedule</RouterLink>
+        <RouterLink v-if="can('manage-exams')" to="/admin/results" :class="nav('/admin/results')" @click="closeSidebar"><Award :size="17" />Result cards</RouterLink>
+        <RouterLink v-if="can('manage-exams')" to="/admin/admit-cards" :class="nav('/admin/admit-cards')" @click="closeSidebar"><ClipboardCheck :size="17" />Admit cards</RouterLink>
+        <RouterLink v-if="can('manage-students')" to="/admin/promotion" :class="nav('/admin/promotion')" @click="closeSidebar"><ArrowUpCircle :size="17" />Promotion</RouterLink>
+
+        <div class="sec" v-if="can('manage-fees') || can('manage-accounts')">Finance</div>
+        <RouterLink v-if="can('manage-fees')" to="/admin/fee" :class="nav('/admin/fee')" @click="closeSidebar"><Wallet :size="17" />Fee collection</RouterLink>
+        <RouterLink v-if="can('manage-fees')" to="/admin/fee-due" :class="nav('/admin/fee-due')" @click="closeSidebar"><CircleDollarSign :size="17" />Fee due</RouterLink>
+        <RouterLink v-if="can('manage-accounts')" to="/admin/accounts" :class="nav('/admin/accounts')" @click="closeSidebar"><Receipt :size="17" />Accounts</RouterLink>
+
+        <div class="sec" v-if="can('manage-academic') || can('manage-notices') || can('manage-users')">Administration</div>
+        <RouterLink v-if="can('manage-academic')" to="/admin/setup" :class="nav('/admin/setup')" @click="closeSidebar"><Settings :size="17" />School setup</RouterLink>
+        <RouterLink v-if="can('manage-notices')" to="/admin/notices" :class="nav('/admin/notices')" @click="closeSidebar"><Megaphone :size="17" />Notices</RouterLink>
+        <RouterLink v-if="can('manage-users') && can('manage-roles')" to="/admin/users" :class="nav('/admin/users')" @click="closeSidebar"><Shield :size="17" />Users & roles</RouterLink>
+        <RouterLink v-if="roles.includes('Admin')" to="/admin/activity-log" :class="nav('/admin/activity-log')" @click="closeSidebar"><ClipboardCheck :size="17" />Activity log</RouterLink>
+        <RouterLink v-if="can('manage-notices')" to="/admin/website" :class="nav('/admin/website')" @click="closeSidebar"><Globe :size="17" />Website content</RouterLink>
+      </nav>
+
+      <div class="admin-sidebar-footer">
+        <div class="admin-user">
+          <span class="admin-user-avatar">{{ user?.name?.[0] || 'S' }}</span>
+          <span class="admin-user-copy"><b>{{ user?.name || 'School user' }}</b><span>{{ roles.join(', ') }}</span></span>
+          <button type="button" aria-label="Log out" title="Log out" @click="logout"><LogOut :size="15" /></button>
+        </div>
+      </div>
+    </aside>
+
+    <button v-if="sidebarOpen" type="button" class="sidebar-backdrop open" aria-label="Close navigation" @click="closeSidebar"></button>
+
+    <div class="admin-main-wrap">
+      <header class="admin-header">
+        <button type="button" class="mobile-menu-toggle" aria-label="Open navigation" @click="sidebarOpen = true"><Menu :size="18" /></button>
+        <div class="admin-header-title">{{ pageTitle }}</div>
+        <div class="admin-header-actions">
+          <RouterLink to="/" class="admin-header-link"><ExternalLink :size="15" />View website</RouterLink>
+        </div>
+      </header>
+      <main class="admin-content"><router-view /></main>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import {computed, onMounted, ref, watch} from 'vue'
+import {useRouter, useRoute} from 'vue-router'
+import {useAuthStore} from '../../stores/auth'
+import {GraduationCap,LayoutDashboard,Users,UserCheck,Clock,CheckCircle2,ClipboardCheck,FileText,Award,ArrowUpCircle,Wallet,CircleDollarSign,Receipt,Settings,Megaphone,Shield,Globe,ExternalLink,LogOut,Menu,ChevronDown,ChevronRight} from '@lucide/vue'
+
+const router=useRouter(),route=useRoute(),auth=useAuthStore()
+const sidebarOpen=ref(false),openStudents=ref(route.path.startsWith('/admin/students')),openTeachers=ref(route.path.startsWith('/admin/teachers'))
+const user=computed(()=>auth.user),roles=computed(()=>auth.roles),permissions=computed(()=>auth.permissions)
+const studentsActive=computed(()=>route.path.startsWith('/admin/students')),teachersActive=computed(()=>route.path.startsWith('/admin/teachers'))
+const pageTitle=computed(()=>route.path==='/admin'?'School overview':route.path.replace('/admin/','').replaceAll('-',' '))
+
+onMounted(async()=>{
+  if(!auth.user){
+    try{ await auth.me() }catch(e){ auth.logout(); router.push('/login') }
+  }
+})
+watch(()=>route.path,(path)=>{ openStudents.value=path.startsWith('/admin/students'); openTeachers.value=path.startsWith('/admin/teachers'); closeSidebar() })
+function nav(path){ return {nav:true,active:route.path===path} }
+function can(permission){ return permissions.value.includes(permission) }
+function closeSidebar(){ sidebarOpen.value=false }
+function logout(){ auth.logout(); router.push('/login') }
+</script>
