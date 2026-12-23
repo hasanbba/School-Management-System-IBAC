@@ -35,7 +35,8 @@ class GradingScaleController extends Controller
         ]);
 
         $validator->after(function ($validator) use ($request) {
-            $rows = array_values(array_filter($request->input('scale', []), 'is_array'));
+            $scale = $request->input('scale', []);
+            $rows = is_array($scale) ? array_values(array_filter($scale, 'is_array')) : [];
             $thresholds = array_map(fn ($row) => (float) ($row['min_percent'] ?? -1), $rows);
             $grades = array_map(fn ($row) => mb_strtolower(trim((string) ($row['grade'] ?? ''))), $rows);
 
