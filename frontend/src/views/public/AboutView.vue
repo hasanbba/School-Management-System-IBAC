@@ -39,17 +39,17 @@ defineProps({setting:{type:Object,default:null}})
 .about-hero h1 { max-width: 800px; }
 .about-content { display: grid; grid-template-columns: 1.2fr .8fr; gap: 28px; align-items: start; margin-top: 26px; }
 .about-story { padding: 32px 18px 20px 8px; }
-.about-story h2 { max-width: 530px; font-family: Georgia,"Times New Roman",serif; font-size: 2.5rem; font-weight: 500; letter-spacing: -.045em; }
+.about-story h2 { max-width: 530px; font-family: var(--font-sans); font-size: 2.5rem; font-weight: 500; letter-spacing: -.045em; }
 .about-story p { max-width: 650px; color: #657873; font-size: 1rem; white-space: pre-line; }
-.about-contact h2 { font-size: 1.4rem; }
-.about-contact p { display: flex; align-items: center; gap: 9px; margin: 12px 0; color: var(--muted); font-size: .84rem; }
+.about-contact h2 { font-size: 1.25rem; }
+.about-contact p { display: flex; align-items: center; gap: 9px; margin: 12px 0; color: var(--muted); font-size: .875rem; }
 .about-contact p svg { flex: 0 0 auto; color: var(--green); }
 .about-contact .btn { margin-top: 10px; }
 .principal-quote { display: grid; grid-template-columns: 62px 1fr; gap: 14px; margin-top: 26px; padding: 29px; border: 1px solid #d8e6de; border-radius: 21px; background: #eef4ef; }
-.quote-mark { color: #a6c4b0; font-family: Georgia,serif; font-size: 5rem; line-height: .9; }
-.principal-quote blockquote { margin: 8px 0 17px; color: #405a54; font-family: Georgia,serif; font-size: 1.2rem; line-height: 1.65; }
+.quote-mark { color: #a6c4b0; font-family: var(--font-sans); font-size: 5rem; line-height: .9; }
+.principal-quote blockquote { margin: 8px 0 17px; color: #405a54; font-family: var(--font-sans); font-size: 1.25rem; line-height: 1.65; }
 .principal-quote b, .principal-quote div > span:last-child { display: block; }
-.principal-quote b { color: var(--ink-strong); font-size: .84rem; }
-.principal-quote div > span:last-child { margin-top: 4px; color: var(--muted); font-size: .75rem; }
+.principal-quote b { color: var(--ink-strong); font-size: .875rem; }
+.principal-quote div > span:last-child { margin-top: 4px; color: var(--muted); font-size: .8125rem; }
 @media (max-width: 700px) { .about-hero { padding: 28px 22px; } .about-content { grid-template-columns: 1fr; gap: 6px; } .about-story { padding: 22px 4px 8px; } .about-story h2 { font-size: 2rem; } .principal-quote { grid-template-columns: 35px 1fr; padding: 19px; } }
 </style>

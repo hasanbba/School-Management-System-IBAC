@@ -158,8 +158,8 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutside))
 </script>
 
 <style>
-.smart-select { position: relative; display: block; width: 100%; min-width: 0; font-family: Inter, "Noto Sans Bengali", "Nirmala UI", "Segoe UI", Arial, sans-serif; }
-.smart-select-trigger { display: flex; width: 100%; height: 43px; min-height: 43px; align-items: center; justify-content: space-between; gap: 10px; margin: 0; padding: 0 12px; border: 1px solid #dbe5e1 !important; border-radius: 11px; background: #fff !important; box-shadow: none !important; color: #263e3e !important; font: inherit; font-size: .84rem; font-weight: 500; text-align: left !important; cursor: pointer; transition: border-color .16s, box-shadow .16s, background .16s; }
+.smart-select { position: relative; display: block; width: 100%; min-width: 0; font-family: var(--font-sans); }
+.smart-select-trigger { display: flex; width: 100%; height: 43px; min-height: 43px; align-items: center; justify-content: space-between; gap: 10px; margin: 0; padding: 0 12px; border: 1px solid #dbe5e1 !important; border-radius: 11px; background: #fff !important; box-shadow: none !important; color: #263e3e !important; font: inherit; font-size: .875rem; font-weight: 500; text-align: left !important; cursor: pointer; transition: border-color .16s, box-shadow .16s, background .16s; }
 .smart-select-trigger:hover:not(:disabled) { transform: none; border-color: #afcfc3 !important; background: #fbfdfc !important; box-shadow: none !important; color: #263e3e !important; }
 .smart-select-trigger:focus-visible { outline: 0; border-color: #5b9f8c !important; box-shadow: 0 0 0 2px rgba(25,136,115,.1) !important; }
 .smart-select.is-open .smart-select-trigger { border-color: #5b9f8c !important; }
@@ -169,12 +169,12 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutside))
 .smart-select-chevron { flex: 0 0 auto; color: #718681; transition: transform .16s; }
 .smart-select.is-open .smart-select-chevron { transform: rotate(180deg); }
 .smart-select-menu { position: absolute; z-index: 100; top: calc(100% + 5px); right: 0; left: 0; display: grid; max-height: 250px; gap: 2px; overflow: auto; padding: 5px; border: 1px solid #d9e5e0; border-radius: 9px; background: #fff; box-shadow: 0 12px 30px rgba(30,59,51,.15); }
-.smart-select-option { display: flex; width: 100%; min-height: 36px; align-items: center; justify-content: flex-start !important; margin: 0; padding: 7px 10px; border: 0 !important; border-radius: 5px; background: #fff !important; box-shadow: none !important; color: #29433e !important; font: inherit; font-size: .82rem; font-weight: 450; line-height: 1.4; text-align: left !important; cursor: pointer; }
+.smart-select-option { display: flex; width: 100%; min-height: 36px; align-items: center; justify-content: flex-start !important; margin: 0; padding: 7px 10px; border: 0 !important; border-radius: 5px; background: #fff !important; box-shadow: none !important; color: #29433e !important; font: inherit; font-size: .875rem; font-weight: 450; line-height: 1.4; text-align: left !important; cursor: pointer; }
 .smart-select-option:hover, .smart-select-option:focus-visible { transform: none; outline: 0; background: var(--green-pale) !important; color: var(--green) !important; }
 .smart-select-option.selected { background: var(--green-pale) !important; color: var(--green) !important; font-weight: 650; }
 .smart-select-option:disabled { cursor: not-allowed; opacity: .5; }
-.smart-select-empty { padding: 10px; color: #83928d; font-size: .8rem; }
+.smart-select-empty { padding: 10px; color: #83928d; font-size: .8125rem; }
 .smart-select-native { position: absolute !important; width: 1px !important; height: 1px !important; min-height: 1px !important; overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap !important; opacity: 0 !important; pointer-events: none !important; }
-.smart-select.is-compact .smart-select-trigger { height: 41px; min-height: 41px; border-radius: 10px; font-size: .79rem; }
-.smart-select.is-small .smart-select-trigger { height: 31px; min-height: 31px; padding: 4px 8px; border-radius: 8px; font-size: .75rem; }
+.smart-select.is-compact .smart-select-trigger { height: 41px; min-height: 41px; border-radius: 10px; font-size: .8125rem; }
+.smart-select.is-small .smart-select-trigger { height: 31px; min-height: 31px; padding: 4px 8px; border-radius: 8px; font-size: .8125rem; }
 </style>

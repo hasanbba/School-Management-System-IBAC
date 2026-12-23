@@ -68,52 +68,52 @@ function logout(){ useAuthStore().logout(); router.push('/login') }
 </script>
 
 <style>
-.portal-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink-strong); font-size: .85rem; font-weight: 750; }
+.portal-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink-strong); font-size: .875rem; font-weight: 750; }
 .portal-brand .brand-mark { width: 38px; height: 38px; border-radius: 12px; }
 .portal-header > button { min-height: 37px; }
 .portal-content { display: grid; gap: 16px; }
 .portal-children { display: flex; flex-wrap: wrap; gap: 8px; }
-.portal-children button { min-height: 36px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: #405654; font-size: .8rem; font-weight: 650; }
+.portal-children button { min-height: 36px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: #405654; font-size: .8125rem; font-weight: 650; }
 .portal-children button.active { border-color: var(--green); background: var(--green-pale); color: var(--green-deep); }
 .portal-children small { color: var(--muted); font-weight: 500; }
 .portal-student-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 25px; border: 1px solid #d5e3dc; border-radius: 21px; background: linear-gradient(110deg,#e5efe8,#f5f7f1); }
 .portal-profile { display: flex; align-items: center; gap: 15px; }
-.portal-profile .teacher-avatar { width: 58px; height: 58px; flex-basis: 58px; border-radius: 18px; font-size: 1.2rem; }
+.portal-profile .teacher-avatar { width: 58px; height: 58px; flex-basis: 58px; border-radius: 18px; font-size: 1.25rem; }
 .portal-profile .section-kicker { margin-bottom: 4px; }
-.portal-profile h1 { margin: 0; font-family: Georgia,"Times New Roman",serif; font-size: 1.8rem; font-weight: 500; }
-.portal-id { display: block; margin-top: 4px; color: var(--muted); font-size: .75rem; }
-.portal-class { display: grid; justify-items: end; gap: 3px; color: var(--muted); font-size: .74rem; }
-.portal-class b { color: var(--green-deep); font-size: 1.2rem; }
+.portal-profile h1 { margin: 0; font-family: var(--font-sans); font-size: 1.75rem; font-weight: 500; }
+.portal-id { display: block; margin-top: 4px; color: var(--muted); font-size: .8125rem; }
+.portal-class { display: grid; justify-items: end; gap: 3px; color: var(--muted); font-size: .8125rem; }
+.portal-class b { color: var(--green-deep); font-size: 1.25rem; }
 .portal-stat-grid { margin: 0; }
 .portal-stat { position: relative; min-height: 132px; padding: 19px; background: #fff; box-shadow: var(--shadow-sm); }
 .portal-stat-icon { display: grid; width: 35px; height: 35px; margin-bottom: 12px; place-items: center; border-radius: 11px; background: #e8f2ee; color: var(--green); }
 .portal-stat-icon.fees { background: #f5efe2; color: #a67d3f; }
 .portal-stat-icon.results { background: #edf0f5; color: #647895; }
 .portal-stat b { display: block; color: var(--ink-strong); font-size: 1.25rem; }
-.portal-stat > span:last-child { display: block; margin-top: 3px; color: var(--muted); font-size: .75rem; }
+.portal-stat > span:last-child { display: block; margin-top: 3px; color: var(--muted); font-size: .8125rem; }
 .portal-sections { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .portal-card { min-width: 0; }
 .portal-section-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; color: var(--green); }
 .portal-section-title .section-kicker { margin: 0 0 4px; }
-.portal-section-title h2 { margin: 0; font-size: 1.1rem; }
+.portal-section-title h2 { margin: 0; font-size: 1.125rem; }
 .portal-notices { grid-column: 1 / -1; }
 .portal-notice-list { display: grid; }
 .portal-notice-list > article { padding: 12px 0; border-top: 1px solid #edf1ef; }
 .portal-notice-list header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.portal-notice-list b { color: #354c49; font-size: .84rem; }
-.portal-notice-list time { color: #738683; font-size: .72rem; white-space: nowrap; }
-.portal-notice-list p { margin: 5px 0 0; color: #5d716e; font-size: .8rem; line-height: 1.5; white-space: pre-line; }
+.portal-notice-list b { color: #354c49; font-size: .875rem; }
+.portal-notice-list time { color: #738683; font-size: .75rem; white-space: nowrap; }
+.portal-notice-list p { margin: 5px 0 0; color: #5d716e; font-size: .8125rem; line-height: 1.5; white-space: pre-line; }
 .portal-result-list { display: grid; }
 .portal-result-list > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-top: 1px solid #edf1ef; }
-.portal-result-list > div > span b, .portal-result-list strong { color: #354c49; font-size: .82rem; }
-.portal-result-list small { display: block; margin-top: 3px; color: var(--muted); font-size: .69rem; font-weight: 500; }
+.portal-result-list > div > span b, .portal-result-list strong { color: #354c49; font-size: .875rem; }
+.portal-result-list small { display: block; margin-top: 3px; color: var(--muted); font-size: .75rem; font-weight: 500; }
 .portal-result-list strong small { display: inline; }
-.portal-empty { margin: 15px 0 4px; color: var(--muted); font-size: .8rem; }
+.portal-empty { margin: 15px 0 4px; color: var(--muted); font-size: .8125rem; }
 .table-scroll { max-width: 100%; overflow-x: auto; }
 .portal-table { min-width: 520px; margin: 0; }
 .portal-loading { display: grid; justify-items: center; max-width: 500px; margin: 12vh auto; padding: 42px; text-align: center; }
 .portal-loading-mark { display: grid; width: 52px; height: 52px; margin-bottom: 15px; place-items: center; border-radius: 16px; background: var(--green-pale); color: var(--green); }
-.portal-loading h1 { margin-bottom: 4px; font-family: Georgia,"Times New Roman",serif; font-size: 1.8rem; font-weight: 500; }
-.portal-loading p { color: var(--muted); font-size: .86rem; }
+.portal-loading h1 { margin-bottom: 4px; font-family: var(--font-sans); font-size: 1.75rem; font-weight: 500; }
+.portal-loading p { color: var(--muted); font-size: .875rem; }
 @media (max-width: 700px) { .portal-student-card { align-items: flex-start; flex-direction: column; padding: 19px; } .portal-class { justify-items: start; margin-left: 73px; } .portal-sections { grid-template-columns: 1fr; } .portal-loading { margin-top: 8vh; padding: 30px 20px; } }
 </style>
