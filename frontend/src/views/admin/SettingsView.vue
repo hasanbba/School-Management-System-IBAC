@@ -63,7 +63,14 @@
 
       <div v-show="tab === 'look'" class="st-look">
         <div class="st-card">
-          <h2>Color theme</h2>
+          <h2>Design</h2>
+          <div class="st-designs">
+            <button v-for="d in DESIGNS" :key="d.key" type="button" :class="{ on: form.theme.design === d.key }" @click="form.theme.design = d.key">
+              <span :class="['mini', 'mini-' + d.key]"><i class="m-side"></i><i class="m-top"></i><i class="m-card"></i><i class="m-card b"></i></span>
+              <b>{{ d.name }}</b><small>{{ d.hint }}</small>
+            </button>
+          </div>
+          <h2 class="gap">Color theme</h2>
           <div class="st-presets">
             <button v-for="p in PRESETS" :key="p.key" type="button" :class="{ on: form.theme.preset === p.key }" @click="usePreset(p)">
               <span class="sw"><i :style="{ background: p.primary }"></i><i :style="{ background: p.accent }"></i></span>{{ p.name }}
@@ -96,7 +103,7 @@ import { onBeforeRouteLeave } from 'vue-router'
 import { Building2, Phone, ImageIcon, Palette, RotateCcw, Save, Upload, Trash2 } from '@lucide/vue'
 import api from '../../services/api'
 import SchoolLogo from '../../components/SchoolLogo.vue'
-import { PRESETS, DEFAULT_THEME, applyTheme } from '../../services/theme'
+import { PRESETS, DESIGNS, DEFAULT_THEME, applyTheme } from '../../services/theme'
 import { useSchoolSettings } from '../../services/schoolSettings'
 
 const { school, theme: liveTheme, setBranding } = useSchoolSettings()
@@ -247,10 +254,32 @@ onMounted(load)
 .st-color { display: flex; align-items: center; gap: 8px; }
 .st-color input[type=color] { width: 44px; height: 38px; padding: 2px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: #fff; cursor: pointer; }
 .st-choice { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.st-page .st-choice button { box-shadow: none !important; transform: none; background: #fff !important; color: var(--ink) !important; border: 2px solid var(--line) !important; display: grid; gap: 3px; padding: 12px; border: 2px solid var(--line); border-radius: var(--radius-sm); background: #fff; text-align: left; cursor: pointer; }
+.st-page .st-choice button { height: auto !important; min-height: 0 !important; box-shadow: none !important; transform: none; background: #fff !important; color: var(--ink) !important; border: 2px solid var(--line) !important; display: grid; gap: 3px; padding: 12px; border: 2px solid var(--line); border-radius: var(--radius-sm); background: #fff; text-align: left; cursor: pointer; }
 .st-choice b { color: var(--ink-strong); font-size:.875rem; }
 .st-choice small { color: var(--muted); font-size:.875rem; }
 .st-hint { margin: 18px 0 0; color: var(--muted); font-size:.875rem; }
 @media (max-width: 860px) { .st-layout { grid-template-columns: 1fr; } .st-tabs { position: static; flex-direction: row; overflow-x: auto; } .st-page .st-tabs button { width: auto; } }
 @media (max-width: 640px) { .st-grid, .st-choice { grid-template-columns: 1fr; } }
+.st-designs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.st-page .st-designs button { display: grid; gap: 4px; padding: 10px; border: 2px solid var(--line) !important; border-radius: 10px; background: #fff !important; color: var(--ink) !important; box-shadow: none !important; text-align: left; transform: none; height: auto !important; cursor: pointer; }
+.st-page .st-designs button.on { border-color: var(--green) !important; background: var(--green-pale) !important; }
+.st-designs b { font-size: .875rem; color: var(--ink-strong); }
+.st-designs small { color: var(--muted); font-size: .875rem; }
+.mini { position: relative; display: block; height: 86px; margin-bottom: 6px; overflow: hidden; border: 1px solid var(--line); background: #eef0f3; }
+.mini i { position: absolute; display: block; }
+.mini .m-side { top: 0; bottom: 0; left: 0; width: 26%; background: #1f2937; }
+.mini .m-top { top: 0; right: 0; left: 26%; height: 14%; background: #fff; border-bottom: 1px solid #dfe2e8; }
+.mini .m-card { top: 26%; left: 32%; width: 28%; height: 34%; background: #fff; border: 1px solid #dfe2e8; }
+.mini .m-card.b { left: 64%; width: 30%; }
+.mini-professional { border-radius: 8px; }
+.mini-professional .m-side { background: #1f2937; }
+.mini-executive { border-radius: 3px; }
+.mini-executive .m-side { background: #fff; border-right: 1px solid #dfe2e8; }
+.mini-executive .m-top { background: #1f2937; border: 0; }
+.mini-executive .m-card { border-radius: 2px; }
+.mini-modern { border-radius: 14px; background: linear-gradient(135deg, #e8eefb, #f6efe6); }
+.mini-modern .m-side { background: linear-gradient(180deg, #243b7a, #14224a); border-radius: 14px 0 0 14px; }
+.mini-modern .m-top { background: rgba(255, 255, 255, .7); }
+.mini-modern .m-card { border-radius: 8px; box-shadow: 0 4px 10px rgba(30, 40, 80, .15); border: 0; }
+@media (max-width: 640px) { .st-designs { grid-template-columns: 1fr; } }
 </style>

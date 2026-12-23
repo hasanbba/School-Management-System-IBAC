@@ -7,7 +7,21 @@ export const PRESETS = [
   { key: 'slate', name: 'Slate', primary: '#334155', accent: '#d4a24c' },
 ]
 
-export const DEFAULT_THEME = { preset: 'emerald', primary: '#147461', accent: '#c59854', sidebar: 'dark', radius: 'rounded' }
+export const DESIGNS = [
+  { key: 'professional', name: 'Professional', hint: 'Flat, calm, enterprise' },
+  { key: 'executive', name: 'Executive', hint: 'Dark title bar, sharp, dense' },
+  { key: 'modern', name: 'Modern', hint: 'Soft, glassy, gradients' },
+]
+
+export const DEFAULT_THEME = { preset: 'emerald', primary: '#147461', accent: '#c59854', sidebar: 'dark', radius: 'rounded', design: 'professional' }
+
+const CACHE_KEY = 'school_theme'
+
+/** Applies the last known theme before the first paint, so there is no flash while settings load. */
+export function applyCachedTheme() {
+  try { const raw = localStorage.getItem(CACHE_KEY); if (raw) applyTheme(JSON.parse(raw)) } catch { /* ignore a corrupt cache */ }
+  if (!document.documentElement.dataset.design) document.documentElement.dataset.design = DEFAULT_THEME.design
+}
 
 const RADII = { sharp: [4, 6, 10], rounded: [12, 18, 26], pill: [16, 24, 34] }
 const HEX = /^#[0-9a-f]{6}$/i
@@ -45,6 +59,9 @@ export function applyTheme(input) {
   set('--radius-lg', lg + 'px')
   set('--canvas', mix(theme.primary, '#ffffff', 0.955))
   set('--line', mix(theme.primary, '#ffffff', 0.86))
+  theme.design = DESIGNS.some(d => d.key === theme.design) ? theme.design : DEFAULT_THEME.design
+  document.documentElement.dataset.design = theme.design
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify(theme)) } catch { /* storage may be unavailable */ }
   const mode = ['dark', 'light', 'brand'].includes(theme.sidebar) ? theme.sidebar : 'dark'
   if (mode === 'light') {
     set('--sb-bg', '#ffffff'); set('--sb-bg2', '#ffffff'); set('--sb-ink', '#5d706c'); set('--sb-strong', '#12282b')
@@ -58,5 +75,8 @@ export function applyTheme(input) {
     set('--sb-active-bg', 'rgba(255,255,255,.16)'); set('--sb-active-ink', '#ffffff'); set('--sb-mark-bg', theme.accent); set('--sb-mark-ink', '#1b1b1b')
   }
   set('--sb-accent', theme.accent)
+  if (theme.design === 'executive') {
+    for (const k of ['bg', 'bg2', 'ink', 'strong', 'muted', 'line', 'hover', 'active-bg', 'active-ink', 'mark-bg', 'mark-ink']) root.removeProperty('--sb-' + k)
+  }
   return theme
 }

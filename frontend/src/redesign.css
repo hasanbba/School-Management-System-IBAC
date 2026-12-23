@@ -65,30 +65,30 @@ body .site-footer { margin-top: 90px; border-top: 0; background: linear-gradient
 body .site-footer b { color: #fff; }
 
 /* ===== Sign in ===== */
-body .auth-page.auth-page { background: var(--mesh); }
-body .auth-shell { border: 1px solid rgba(255, 255, 255, .25); border-radius: 32px; box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .55); }
-body .auth-art-panel { background: linear-gradient(160deg, color-mix(in srgb, var(--green-deep) 92%, #000), var(--green-deep) 55%, color-mix(in srgb, var(--green) 80%, var(--green-deep))); }
-body .auth-art-panel::before { background: radial-gradient(circle, color-mix(in srgb, var(--gold) 55%, transparent), transparent 65%); }
-body .auth-art-panel::after { border-color: rgba(255, 255, 255, .14); }
-body .auth-art-copy h1, body .auth-art-copy h1 em { color: #fff; font-weight: 800; }
-body .auth-art-copy h1 em { background: linear-gradient(90deg, #fff, var(--gold)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-body .auth-art-copy p, body .auth-kicker { color: rgba(255, 255, 255, .78); }
-body .auth-kicker span { background: var(--gold); box-shadow: 0 0 0 4px rgba(255, 255, 255, .15); }
-body .auth-back-home { border-color: rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .14); color: #fff; }
-body .auth-back-home:hover { background: rgba(255, 255, 255, .28); color: #fff; }
-body .auth-art-caption { border-color: rgba(255, 255, 255, .25); background: rgba(255, 255, 255, .12); backdrop-filter: blur(10px); }
-body .auth-art-caption b { color: #fff; }
-body .auth-art-caption small { color: rgba(255, 255, 255, .7); }
-body .auth-caption-mark { background: rgba(255, 255, 255, .2); color: #fff; }
-body .auth-illustration svg { opacity: .95; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .3)); }
-body .auth-wordmark, body .auth-heading h2 { color: var(--ink-strong); }
-body .auth-heading h2 { font-weight: 800; }
-body .auth-logo { border-color: var(--line); background: var(--green-pale); }
-body .auth-input-wrap input { border-bottom-color: var(--line) !important; }
-body .auth-input-wrap input:focus { border-bottom-color: var(--green) !important; box-shadow: 0 1px 0 var(--green) !important; }
-body .auth-forgot a, body .auth-password-toggle:hover { color: var(--green) !important; }
-body .auth-form-panel .auth-form .auth-submit { border-radius: 14px; background: linear-gradient(135deg, var(--green), var(--green-deep)); box-shadow: 0 16px 30px -14px var(--green); }
-body .auth-form-panel .auth-form .auth-submit:hover:not(:disabled) { box-shadow: 0 20px 34px -14px var(--green); }
+html[data-design="modern"] body .auth-page.auth-page { background: var(--mesh); }
+html[data-design="modern"] body .auth-shell { border: 1px solid rgba(255, 255, 255, .25); border-radius: 32px; box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .55); }
+html[data-design="modern"] body .auth-art-panel { background: linear-gradient(160deg, color-mix(in srgb, var(--green-deep) 92%, #000), var(--green-deep) 55%, color-mix(in srgb, var(--green) 80%, var(--green-deep))); }
+html[data-design="modern"] body .auth-art-panel::before { background: radial-gradient(circle, color-mix(in srgb, var(--gold) 55%, transparent), transparent 65%); }
+html[data-design="modern"] body .auth-art-panel::after { border-color: rgba(255, 255, 255, .14); }
+html[data-design="modern"] body .auth-art-copy h1, html[data-design="modern"] body .auth-art-copy h1 em { color: #fff; font-weight: 800; }
+html[data-design="modern"] body .auth-art-copy h1 em { background: linear-gradient(90deg, #fff, var(--gold)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+html[data-design="modern"] body .auth-art-copy p, html[data-design="modern"] body .auth-kicker { color: rgba(255, 255, 255, .78); }
+html[data-design="modern"] body .auth-kicker span { background: var(--gold); box-shadow: 0 0 0 4px rgba(255, 255, 255, .15); }
+html[data-design="modern"] body .auth-back-home { border-color: rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .14); color: #fff; }
+html[data-design="modern"] body .auth-back-home:hover { background: rgba(255, 255, 255, .28); color: #fff; }
+html[data-design="modern"] body .auth-art-caption { border-color: rgba(255, 255, 255, .25); background: rgba(255, 255, 255, .12); backdrop-filter: blur(10px); }
+html[data-design="modern"] body .auth-art-caption b { color: #fff; }
+html[data-design="modern"] body .auth-art-caption small { color: rgba(255, 255, 255, .7); }
+html[data-design="modern"] body .auth-caption-mark { background: rgba(255, 255, 255, .2); color: #fff; }
+html[data-design="modern"] body .auth-illustration svg { opacity: .95; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .3)); }
+html[data-design="modern"] body .auth-wordmark, html[data-design="modern"] body .auth-heading h2 { color: var(--ink-strong); }
+html[data-design="modern"] body .auth-heading h2 { font-weight: 800; }
+html[data-design="modern"] body .auth-logo { border-color: var(--line); background: var(--green-pale); }
+html[data-design="modern"] body .auth-input-wrap input { border-bottom-color: var(--line) !important; }
+html[data-design="modern"] body .auth-input-wrap input:focus { border-bottom-color: var(--green) !important; box-shadow: 0 1px 0 var(--green) !important; }
+html[data-design="modern"] body .auth-forgot a, html[data-design="modern"] body .auth-password-toggle:hover { color: var(--green) !important; }
+html[data-design="modern"] body .auth-form-panel .auth-form .auth-submit { border-radius: 14px; background: linear-gradient(135deg, var(--green), var(--green-deep)); box-shadow: 0 16px 30px -14px var(--green); }
+html[data-design="modern"] body .auth-form-panel .auth-form .auth-submit:hover:not(:disabled) { box-shadow: 0 20px 34px -14px var(--green); }
 
 /* ===== Portals ===== */
 body .portal-page { background: transparent; }
@@ -100,11 +100,11 @@ body .portal-stat { border-radius: 20px; border-color: var(--glass-line); backgr
 body .portal-stat:hover { transform: translateY(-3px); }
 
 /* ===== Admin: richer surfaces ===== */
-.admin-content .card { border-color: var(--glass-line); border-radius: var(--radius-md); background: rgba(255, 255, 255, .9); box-shadow: 0 14px 34px -26px rgba(10, 30, 50, .45); }
-.admin-content .card:hover { box-shadow: 0 22px 44px -24px rgba(10, 30, 50, .5); }
-button.btn:not(.btn-secondary), .admin-content button:not([type="button"]):not(.icon-btn) { border-radius: 12px; background: linear-gradient(135deg, var(--green), var(--green-deep)) !important; box-shadow: 0 10px 20px -10px var(--green) !important; }
-.admin-content table thead th { background: var(--green-pale) !important; color: var(--green-deep) !important; }
-.admin-header { border-radius: 0 0 20px 20px; }
+html[data-design="modern"] .admin-content .card { border-color: var(--glass-line); border-radius: var(--radius-md); background: rgba(255, 255, 255, .9); box-shadow: 0 14px 34px -26px rgba(10, 30, 50, .45); }
+html[data-design="modern"] .admin-content .card:hover { box-shadow: 0 22px 44px -24px rgba(10, 30, 50, .5); }
+html[data-design="modern"] button.btn:not(.btn-secondary), html[data-design="modern"] .admin-content button:not([type="button"]):not(.icon-btn) { border-radius: 12px; background: linear-gradient(135deg, var(--green), var(--green-deep)) !important; box-shadow: 0 10px 20px -10px var(--green) !important; }
+html[data-design="modern"] .admin-content table thead th { background: var(--green-pale) !important; color: var(--green-deep) !important; }
+html[data-design="modern"] .admin-header { border-radius: 0 0 20px 20px; }
 
 /* ===== Scroll reveal (progressive enhancement, CSS only) ===== */
 @supports (animation-timeline: view()) {

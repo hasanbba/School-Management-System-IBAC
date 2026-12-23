@@ -1,0 +1,78 @@
+/* Design: Professional. Flat, restrained, enterprise. No gradients, glow or glass.
+   Scoped to html[data-design="professional"]; theme colors still apply as the accent. */
+html[data-design="professional"] {
+  --canvas: #f4f5f7; --line: #e2e5ea; --paper: #fff;
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, .05); --shadow-md: 0 4px 12px rgba(16, 24, 40, .08);
+  --sb-bg2: var(--sb-bg);
+}
+html[data-design="professional"] body { background: var(--canvas); }
+html[data-design="professional"] .admin-shell { background: var(--canvas); }
+
+/* Sidebar: solid, calm. Active item = tinted row + accent bar, no icon tiles. */
+html[data-design="professional"] .admin-sidebar { width: 256px; flex-basis: 256px; background: var(--sb-bg); box-shadow: none; }
+html[data-design="professional"] .admin-brand { min-height: 68px; padding: 14px 18px; }
+html[data-design="professional"] .admin-brand::after { display: none; }
+html[data-design="professional"] .admin-brand-mark { width: 38px; height: 38px; flex-basis: 38px; border-radius: 8px; box-shadow: none; }
+html[data-design="professional"] .admin-brand:hover .admin-brand-mark { transform: none; }
+html[data-design="professional"] .admin-nav a.nav, html[data-design="professional"] .admin-nav button.nav-group { min-height: 38px; border-radius: 6px; font-weight: 550; }
+html[data-design="professional"] .admin-nav a.nav svg, html[data-design="professional"] .admin-nav button.nav-group svg { padding: 0; background: transparent; box-sizing: border-box; animation: none; transform: none !important; }
+html[data-design="professional"] .admin-nav a.nav.active svg, html[data-design="professional"] .admin-nav button.nav-group.active svg { background: transparent; color: var(--sb-active-ink) !important; }
+html[data-design="professional"] .admin-nav a.nav:hover { padding-left: 12px; }
+html[data-design="professional"] .admin-nav a.nav.active::before, html[data-design="professional"] .admin-nav button.nav-group.active::before { left: -12px; width: 3px; animation: none; background: var(--green); }
+html[data-design="professional"] .admin-nav .sec::after { display: none; }
+html[data-design="professional"] .admin-user { border-radius: 8px; }
+html[data-design="professional"] .admin-user-avatar { border-radius: 8px; box-shadow: none; }
+
+/* Top bar: plain white with a hairline. */
+html[data-design="professional"] .admin-header { min-height: 60px; border-radius: 0; border-bottom: 1px solid var(--line); background: #fff; box-shadow: none; backdrop-filter: none; }
+html[data-design="professional"] .admin-header-link { border-radius: 8px; box-shadow: none; }
+html[data-design="professional"] .admin-header-link:hover { transform: none; box-shadow: none; }
+html[data-design="professional"] .admin-content { padding-top: 24px; }
+
+/* Typography */
+html[data-design="professional"] .admin-content h1 { font-size: 1.5rem; font-weight: 650; letter-spacing: -.01em; color: var(--ink-strong); }
+html[data-design="professional"] .admin-content h2 { font-size: 1.125rem; font-weight: 650; letter-spacing: 0; }
+
+/* Surfaces */
+html[data-design="professional"] .admin-content .card,
+html[data-design="professional"] .admin-content [class$="-panel"],
+html[data-design="professional"] .metric-card { border: 1px solid var(--line); border-radius: 10px; background: #fff; box-shadow: var(--shadow-sm); animation: none; }
+html[data-design="professional"] .admin-content .card:hover, html[data-design="professional"] .metric-card:hover { transform: none; border-color: var(--line); box-shadow: var(--shadow-sm); }
+html[data-design="professional"] .admin-content * { animation: none !important; }
+html[data-design="professional"] .page-enter-active { transition: opacity .15s ease; }
+html[data-design="professional"] .page-enter-from { transform: none; }
+
+/* Buttons */
+html[data-design="professional"] .admin-content button:not(.icon-btn):not([type="button"]), html[data-design="professional"] button.btn:not(.btn-secondary), html[data-design="professional"] .admin-content a.btn:not(.btn-secondary) { border-radius: 8px; background: var(--green) !important; background-image: none !important; box-shadow: none !important; font-weight: 600; }
+html[data-design="professional"] .admin-content button:not(.icon-btn):not([type="button"]):hover, html[data-design="professional"] button.btn:not(.btn-secondary):hover { background: var(--green-deep) !important; transform: none; box-shadow: none !important; }
+html[data-design="professional"] button[type="button"], html[data-design="professional"] .btn-secondary { border-radius: 8px; }
+html[data-design="professional"] button:hover { transform: none; }
+html[data-design="professional"] input, html[data-design="professional"] select, html[data-design="professional"] textarea { border-radius: 8px; border-color: #d5d9e0; }
+html[data-design="professional"] input:focus, html[data-design="professional"] select:focus, html[data-design="professional"] textarea:focus { border-color: var(--green); box-shadow: 0 0 0 3px var(--ring); }
+
+/* Tables */
+html[data-design="professional"] .admin-content table thead th { background: #f7f8fa !important; color: #475467 !important; font-weight: 600; border-bottom: 1px solid var(--line); }
+html[data-design="professional"] table tbody tr:hover td { background: #f9fafb !important; }
+
+/* Dashboard banner becomes a flat, solid strip */
+html[data-design="professional"] .dashboard-hero { min-height: 0; padding: 24px 28px; border: 0; border-radius: 10px; background: var(--green-deep); box-shadow: none; }
+html[data-design="professional"] .dashboard-hero::after, html[data-design="professional"] .dashboard-hero-art { display: none; }
+html[data-design="professional"] .admin-content .dashboard-hero h1 { color: #fff; font-size: 1.5rem; letter-spacing: -.01em; }
+
+/* Sign in: calm split screen, no art gloss */
+html[data-design="professional"] .auth-page.auth-page { background: #eef0f3; }
+html[data-design="professional"] .auth-shell { border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 40px -16px rgba(16, 24, 40, .25); }
+html[data-design="professional"] .auth-art-panel { background: var(--green-deep); }
+html[data-design="professional"] .auth-art-panel::before, html[data-design="professional"] .auth-art-panel::after, html[data-design="professional"] .auth-illustration { display: none; }
+html[data-design="professional"] .auth-art-copy { margin-top: auto; margin-bottom: auto; }
+html[data-design="professional"] .auth-art-copy h1, html[data-design="professional"] .auth-art-copy h1 em { color: #fff; font-weight: 700; letter-spacing: -.02em; }
+html[data-design="professional"] .auth-art-copy p, html[data-design="professional"] .auth-kicker { color: rgba(255, 255, 255, .78); }
+html[data-design="professional"] .auth-kicker span { background: #fff; box-shadow: none; }
+html[data-design="professional"] .auth-back-home { border-color: rgba(255, 255, 255, .3); background: transparent; color: #fff; }
+html[data-design="professional"] .auth-art-caption { border-color: rgba(255, 255, 255, .22); background: transparent; }
+html[data-design="professional"] .auth-art-caption b { color: #fff; }
+html[data-design="professional"] .auth-art-caption small { color: rgba(255, 255, 255, .7); }
+html[data-design="professional"] .auth-caption-mark { background: rgba(255, 255, 255, .15); color: #fff; }
+html[data-design="professional"] .auth-form-panel .auth-form .auth-submit { border-radius: 8px; background: var(--green); box-shadow: none; }
+html[data-design="professional"] .auth-form-panel .auth-form .auth-submit:hover:not(:disabled) { background: var(--green-deep); box-shadow: none; transform: none; filter: none; }
+html[data-design="professional"] .auth-heading h2 { font-weight: 700; }

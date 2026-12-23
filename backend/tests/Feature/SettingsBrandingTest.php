@@ -50,6 +50,7 @@ class SettingsBrandingTest extends TestCase
             'logo' => UploadedFile::fake()->image('logo.png', 200, 200),
         ], ['Accept' => 'application/json'])->assertOk()
             ->assertJsonPath('theme.sidebar', 'light')
+            ->assertJsonPath('theme.design', 'professional')
             ->assertJsonPath('theme.accent', '#c59854');
 
         $setting = SchoolSetting::current();
@@ -61,12 +62,21 @@ class SettingsBrandingTest extends TestCase
             ->assertJsonPath('setting.logo', $setting->logo);
     }
 
+    public function test_a_design_can_be_chosen(): void
+    {
+        $this->admin();
+
+        $this->postJson('/api/settings', ['theme' => ['design' => 'executive']])->assertOk()->assertJsonPath('theme.design', 'executive');
+        $this->getJson('/api/settings')->assertJsonPath('theme.design', 'executive');
+    }
+
     public function test_invalid_colors_and_urls_are_rejected(): void
     {
         $this->admin();
 
         $this->postJson('/api/settings', ['theme' => ['primary' => 'red']])->assertUnprocessable()->assertJsonValidationErrors('theme.primary');
         $this->postJson('/api/settings', ['theme' => ['sidebar' => 'neon']])->assertUnprocessable();
+        $this->postJson('/api/settings', ['theme' => ['design' => 'flashy']])->assertUnprocessable();
         $this->postJson('/api/settings', ['website_url' => 'javascript:alert(1)'])->assertUnprocessable();
         $this->postJson('/api/settings', ['established_year' => '98'])->assertUnprocessable();
     }

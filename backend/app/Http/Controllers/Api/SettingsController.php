@@ -16,6 +16,7 @@ class SettingsController extends Controller
         'accent' => '#c59854',
         'sidebar' => 'dark',
         'radius' => 'rounded',
+        'design' => 'professional',
     ];
 
     public function show(): JsonResponse
@@ -48,6 +49,7 @@ class SettingsController extends Controller
             'theme.accent' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'theme.sidebar' => 'nullable|in:dark,light,brand',
             'theme.radius' => 'nullable|in:sharp,rounded,pill',
+            'theme.design' => 'nullable|in:professional,executive,modern',
         ]);
 
         $setting = SchoolSetting::current();

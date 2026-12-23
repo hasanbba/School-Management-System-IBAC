@@ -5,7 +5,11 @@ import App from './App.vue'
 import SmartSelect from './components/SmartSelect.vue'
 import './style.css'
 import './redesign.css'
+import './design-professional.css'
+import './design-executive.css'
 import { loadSchoolSettings } from './services/schoolSettings'
+import { applyCachedTheme } from './services/theme'
+applyCachedTheme()
 loadSchoolSettings().catch(() => false)
 const app = createApp(App)
 app.component('SmartSelect', SmartSelect)
