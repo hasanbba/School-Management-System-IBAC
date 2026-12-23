@@ -17,7 +17,8 @@ Production seeding does not create them; see [DEPLOY.md](DEPLOY.md).
 ## Tests
 
 Every push to `main` and every pull request runs the suite on GitHub Actions (`.github/workflows/tests.yml`):
-backend on SQLite, backend on MySQL 8, and a frontend build. Check the *Actions* tab for the result.
+backend on SQLite, backend on MySQL 8, a frontend build, and a check that `backend/public` was rebuilt whenever the
+frontend sources changed. Check the *Actions* tab for the result.
 ```
 cd backend && php artisan test --compact
 ```
