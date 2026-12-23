@@ -7,6 +7,9 @@
       </header>
 
       <div v-if="data.student" class="portal-content">
+        <nav v-if="data.children?.length > 1" class="portal-children" aria-label="Choose a child">
+          <button v-for="child in data.children" :key="child.id" type="button" :class="{ active: child.id === data.student.id }" :aria-pressed="child.id === data.student.id" @click="load(child.id)">{{ child.name }}<small v-if="child.class_name"> · {{ child.class_name }}</small></button>
+        </nav>
         <section class="portal-student-card">
           <div class="portal-profile">
             <span class="teacher-avatar">{{ data.student.name?.[0] || 'S' }}</span>
@@ -59,7 +62,8 @@ import {KeyRound,GraduationCap,LogOut,CheckCircle2,Wallet,Award,Clock,Megaphone}
 const data=ref({}),msg=ref('Loading...'),router=useRouter()
 const totalFees=computed(()=>data.value.fees?.reduce((total,fee)=>total+Number(fee.paid_amount||0),0)||0)
 function money(value){ return Number(value||0).toLocaleString('en-BD',{maximumFractionDigits:0}) }
-onMounted(async()=>{ try{ const r=await api.get('/portal/me'); data.value=r.data }catch(e){ msg.value=e.response?.data?.error||'Please contact the school office for assistance.' } })
+async function load(id){ try{ const r=await api.get('/portal/me',{params:id?{student_id:id}:{}}); data.value=r.data }catch(e){ msg.value=e.response?.data?.error||'Please contact the school office for assistance.' } }
+onMounted(()=>load())
 function logout(){ useAuthStore().logout(); router.push('/login') }
 </script>
 
@@ -68,6 +72,10 @@ function logout(){ useAuthStore().logout(); router.push('/login') }
 .portal-brand .brand-mark { width: 38px; height: 38px; border-radius: 12px; }
 .portal-header > button { min-height: 37px; }
 .portal-content { display: grid; gap: 16px; }
+.portal-children { display: flex; flex-wrap: wrap; gap: 8px; }
+.portal-children button { min-height: 36px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: #405654; font-size: .8rem; font-weight: 650; }
+.portal-children button.active { border-color: var(--green); background: var(--green-pale); color: var(--green-deep); }
+.portal-children small { color: var(--muted); font-weight: 500; }
 .portal-student-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 25px; border: 1px solid #d5e3dc; border-radius: 21px; background: linear-gradient(110deg,#e5efe8,#f5f7f1); }
 .portal-profile { display: flex; align-items: center; gap: 15px; }
 .portal-profile .teacher-avatar { width: 58px; height: 58px; flex-basis: 58px; border-radius: 18px; font-size: 1.2rem; }

@@ -59,7 +59,9 @@ A teacher is matched to a login by `user_id`, otherwise by the same email addres
 Teachers with only `view-routine` see only their own periods.
 
 **Guardian logins**: *Students → create portal login* (12+ characters). Creating one again for the same
-student replaces the existing login instead of adding a second user.
+student replaces the existing login instead of adding a second user. For siblings, create the login for the
+first child, then use *Link an existing guardian login* (chain icon) on the other children with the same email;
+the portal then shows a button per child. Promotion keeps the link and the new year's record replaces the old one.
 
 **Security rules**
 - Everyone can change their own password (`/account/password`, 12+ characters); other devices are signed out.
@@ -83,8 +85,8 @@ student replaces the existing login instead of adding a second user.
 ## Known limitations
 - No "forgot password" email reset (needs mail configuration); an admin sets a new password from the form.
 - Backups run daily (`php artisan school:backup`, needs the scheduler; see DEPLOY.md) but stay on the same server until you copy them elsewhere. No SMS or email notifications.
-- One guardian login covers one student (record per academic year); siblings need separate logins.
-- The guardian portal shows the child's latest academic-year record only.
+- The guardian portal shows each child's latest academic-year record only (earlier years are not browsable).
+- There is no screen to unlink a guardian login from a student.
 - Rollover does not copy routines, exams or students.
 - Teacher portal is read-only; attendance and marks are entered in the admin pages.
 - The frontend is one large bundle and has no automated browser tests.

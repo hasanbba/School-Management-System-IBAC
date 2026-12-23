@@ -62,6 +62,7 @@
                   <RouterLink :to="`/admin/students/edit/${student.id}`" class="student-row-icon" :aria-label="`Edit ${student.name}`" title="Edit"><Pencil :size="15" /></RouterLink>
                   <button type="button" class="student-row-icon student-danger-icon" :aria-label="`Move ${student.name} to trash`" title="Move to trash" @click="deleteStudent(student)"><Trash2 :size="15" /></button>
                   <button type="button" class="student-row-icon" :aria-label="`Create portal for ${student.name}`" title="Create guardian portal" @click="createPortal(student)"><UserPlus :size="15" /></button>
+                  <button type="button" class="student-row-icon" :aria-label="`Link an existing guardian login to ${student.name}`" title="Link an existing guardian login (for siblings)" @click="linkPortal(student)"><Link2 :size="15" /></button>
                 </template>
                 <button v-else type="button" class="student-row-icon student-restore-icon" :aria-label="`Restore ${student.name}`" title="Restore student" @click="restoreStudent(student)"><RotateCcw :size="15" /></button>
               </div></td>
@@ -90,7 +91,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import api from '../../services/api'
 import { useSchoolSettings } from '../../services/schoolSettings'
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Columns3, Download, Eye, FileDown, FileUp, Pencil, Plus, RotateCcw, Search, Trash2, UserPlus, UsersRound } from '@lucide/vue'
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Columns3, Download, Eye, FileDown, FileUp, Link2, Pencil, Plus, RotateCcw, Search, Trash2, UserPlus, UsersRound } from '@lucide/vue'
 
 const columns = [{ key: 'name', label: 'Student' }, { key: 'class_id', label: 'Class' }, { key: 'academic_year_id', label: 'Session' }, { key: 'guardian', label: 'Guardian' }, { key: 'status', label: 'Status' }]
 
@@ -287,6 +288,17 @@ async function restoreSelected() {
   }
 }
 const PORTAL_PASSWORD_MIN_LENGTH = 12
+async function linkPortal(student) {
+  const email = window.prompt(`Email of the existing guardian login to link to ${student.name}:`)
+  if (!email) return
+  try {
+    const response = await api.post(`/portal/students/${student.id}/link-user`, { email })
+    showMessage(`${student.name} is now linked to ${response.data.user.email}.`)
+  } catch (error) {
+    const errors = Object.values(error.response?.data?.errors || {}).flat()
+    showMessage(errors.length ? errors.join(' ') : error.response?.data?.message || 'The guardian login could not be linked.', true)
+  }
+}
 async function createPortal(student) {
   const email = window.prompt(`Guardian email for ${student.name}:`)
   if (!email) return

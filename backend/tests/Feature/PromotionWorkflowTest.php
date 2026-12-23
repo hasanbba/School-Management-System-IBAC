@@ -111,6 +111,28 @@ class PromotionWorkflowTest extends TestCase
             ->assertJsonPath('student.academic_year_id', $this->toYear->id);
     }
 
+    public function test_siblings_stay_separate_children_while_a_promoted_record_replaces_its_predecessor(): void
+    {
+        $this->authenticateWithStudentPermission();
+        [$from] = $this->classesForBothYears(['1', '2']);
+        $guardian = User::factory()->create();
+        $one = Student::query()->create(['name' => 'Aaa', 'class_id' => $from['1']->id, 'academic_year_id' => $this->fromYear->id, 'user_id' => $guardian->id]);
+        $two = Student::query()->create(['name' => 'Bbb', 'class_id' => $from['1']->id, 'academic_year_id' => $this->fromYear->id, 'user_id' => $guardian->id]);
+        $this->postJson('/api/promote', array_merge($this->payload(), ['class_id' => $from['1']->id]))->assertOk()->assertJsonPath('promoted', 2);
+
+        $promotedOne = Student::query()->where('promoted_from_id', $one->id)->firstOrFail();
+        $this->assertSame($guardian->id, $promotedOne->user_id);
+
+        Sanctum::actingAs($guardian, ['*']);
+        $children = $this->getJson('/api/portal/me')->assertOk()->assertJsonCount(2, 'children')->json('children');
+        $this->assertSame(['Aaa', 'Bbb'], array_column($children, 'name'));
+        $this->assertEqualsCanonicalizing(
+            [$promotedOne->id, Student::query()->where('promoted_from_id', $two->id)->value('id')],
+            array_column($children, 'id'),
+        );
+        $this->getJson("/api/portal/me?student_id=$one->id")->assertNotFound();
+    }
+
     public function test_section_is_matched_by_name_in_the_target_class(): void
     {
         $this->authenticateWithStudentPermission();

@@ -75,6 +75,7 @@ class PromotionController extends Controller
                 $data['section_id'] = $targetSection?->id;
                 $data['roll_no'] = null;
                 $data['user_id'] = $student->user_id;
+                $data['promoted_from_id'] = $student->id;
                 $newStudent = Student::create($data);
 
                 if ($student->guardian) {

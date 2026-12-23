@@ -533,7 +533,7 @@ class GenericController extends Controller
             $request->validate(['photo' => 'image|mimes:jpg,jpeg,png,webp|max:5120']);
         }
         if (in_array($resource, ['students', 'teachers'], true)) {
-            unset($data['user_id']);
+            unset($data['user_id'], $data['promoted_from_id']);
         }
         if ($resource === 'fee-collections' && empty($data['receipt_no'])) {
             $data['receipt_no'] = 'RCP-'.date('Ymd').'-'.rand(1000, 9999);
@@ -711,7 +711,7 @@ class GenericController extends Controller
             $request->validate(['photo' => 'image|mimes:jpg,jpeg,png,webp|max:5120']);
         }
         if (in_array($resource, ['students', 'teachers'], true)) {
-            unset($data['user_id']);
+            unset($data['user_id'], $data['promoted_from_id']);
         }
         if (isset($data['student_id']) && empty($data['student_id'])) {
             unset($data['student_id']);

@@ -106,6 +106,7 @@ Route::middleware(['auth:sanctum', EnsureLoginIsActive::class])->group(function 
     });
     Route::post('/academic-years/rollover', [YearRolloverController::class, 'store'])->middleware('can:manage-academic');
     Route::post('/promote', [PromotionController::class, 'promote'])->middleware('can:manage-students');
+    Route::post('/portal/students/{studentId}/link-user', [StudentPortalController::class, 'linkUser'])->middleware('can:manage-students');
     Route::post('/portal/students/{studentId}/user', [StudentPortalController::class, 'createUser'])->middleware('can:manage-students');
     Route::middleware('can:manage-teachers')->group(function () {
         Route::get('/teachers', [TeacherManagementController::class, 'index']);

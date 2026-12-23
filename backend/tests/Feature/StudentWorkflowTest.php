@@ -331,6 +331,43 @@ class StudentWorkflowTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrors('email');
     }
 
+    public function test_one_guardian_login_can_open_several_children(): void
+    {
+        $staff = $this->authenticateWithStudentPermission();
+        Role::query()->create(['name' => 'Guardian', 'guard_name' => 'web']);
+        $class = SchoolClass::query()->create(['name' => 'Class 1']);
+        $elder = Student::query()->create(['name' => 'Elder', 'class_id' => $class->id]);
+        $younger = Student::query()->create(['name' => 'Younger', 'class_id' => $class->id]);
+        $stranger = Student::query()->create(['name' => 'Stranger', 'class_id' => $class->id]);
+        FeeCollection::query()->create(['student_id' => $younger->id, 'month' => 'May', 'year' => 2026, 'paid_amount' => 300, 'payment_date' => '2026-05-05', 'receipt_no' => 'RCP-Y-1']);
+        $this->postJson("/api/portal/students/$elder->id/user", ['email' => 'family@example.com', 'password' => 'a-long-private-password'])->assertOk();
+        $guardian = User::query()->where('email', 'family@example.com')->firstOrFail();
+
+        $this->postJson("/api/portal/students/$younger->id/link-user", ['email' => 'family@example.com'])->assertOk();
+        $this->assertSame($guardian->id, $younger->fresh()->user_id);
+        $this->postJson("/api/portal/students/$younger->id/link-user", ['email' => 'nobody@example.com'])->assertUnprocessable()->assertJsonValidationErrors('email');
+        $this->postJson("/api/portal/students/$younger->id/link-user", ['email' => $staff->email])->assertUnprocessable()->assertJsonValidationErrors('email');
+        $other = User::factory()->create();
+        $other->assignRole('Guardian');
+        $stranger->update(['user_id' => $other->id]);
+        $this->postJson("/api/portal/students/$stranger->id/link-user", ['email' => 'family@example.com'])->assertUnprocessable()->assertJsonValidationErrors('email');
+
+        Sanctum::actingAs($guardian, ['*']);
+        $default = $this->getJson('/api/portal/me')->assertOk()
+            ->assertJsonPath('student.name', 'Elder')
+            ->assertJsonCount(2, 'children');
+        $this->assertSame(['Elder', 'Younger'], collect($default->json('children'))->pluck('name')->all());
+        $this->getJson("/api/portal/me?student_id=$younger->id")->assertOk()
+            ->assertJsonPath('student.name', 'Younger')
+            ->assertJsonCount(1, 'fees')
+            ->assertJsonPath('fees.0.receipt_no', 'RCP-Y-1');
+        $this->getJson("/api/portal/me?student_id=$stranger->id")->assertNotFound();
+
+        $younger->update(['status' => 'inactive']);
+        $this->getJson('/api/portal/me')->assertOk()->assertJsonCount(1, 'children');
+        $this->getJson("/api/portal/me?student_id=$younger->id")->assertNotFound();
+    }
+
     public function test_guardian_portal_shows_current_notices_for_everyone_and_students_only(): void
     {
         Carbon::setTestNow('2026-12-15 10:00:00');
