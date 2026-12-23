@@ -32,12 +32,12 @@ onMounted(async()=>{ try{ const r=await api.get('/website/gallery'); images.valu
 .gallery-page-item { overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: #fff; box-shadow: var(--shadow-sm); }
 .gallery-page-item img { display: block; width: 100%; height: 225px; object-fit: cover; background: #e8f0e9; }
 .gallery-page-item > div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 14px 16px; }
-.gallery-page-item b { color: var(--ink-strong); font-size: .875rem; }
-.gallery-page-item span { color: var(--muted); font-size: .75rem; }
+.gallery-page-item b { color: var(--ink-strong); font-size:.875rem; }
+.gallery-page-item span { color: var(--muted); font-size:.875rem; }
 .gallery-empty { display: grid; justify-items: center; margin-top: 25px; padding: 58px 20px; border: 1px dashed #cbd9d1; border-radius: 20px; background: #f7faf7; text-align: center; }
 .gallery-empty-mark { display: grid; width: 50px; height: 50px; place-items: center; border-radius: 16px; background: #e8f1eb; color: var(--green); }
 .gallery-empty h2 { margin: 15px 0 4px; font-size: 1.125rem; }
-.gallery-empty p { margin: 0; color: var(--muted); font-size: .875rem; }
+.gallery-empty p { margin: 0; color: var(--muted); font-size:.875rem; }
 @media (max-width: 800px) { .gallery-page-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 520px) { .gallery-page-grid { grid-template-columns: 1fr; } .gallery-page-item img { height: 240px; } }
 </style>

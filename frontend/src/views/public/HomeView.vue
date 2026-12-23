@@ -130,12 +130,12 @@ async function submit(){
 <style>
 .hero-note-dot { width: 7px; height: 7px; border-radius: 50%; background: #4d9873; }
 .principal-signature { display: grid; gap: 4px; margin-top: 22px; }
-.principal-signature b { color: var(--ink-strong); font-size: .875rem; }
-.principal-signature span { color: var(--muted); font-size: .8125rem; }
+.principal-signature b { color: var(--ink-strong); font-size:.875rem; }
+.principal-signature span { color: var(--muted); font-size:.875rem; }
 .home-panel-heading { display: flex; align-items: center; justify-content: space-between; }
 .home-panel-heading h2 { margin: 0; font-size: 1.25rem; }
 .panel-icon { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 13px; background: #edf4f0; color: var(--green); }
-.muted-empty { margin: 22px 0 0; color: var(--muted); font-size: .875rem; }
+.muted-empty { margin: 22px 0 0; color: var(--muted); font-size:.875rem; }
 .admission-band .section-kicker { color: #c3d9cb; }
 .admission-band h2 { max-width: 440px; margin: 0 0 12px; }
 .admission-band form .form-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }

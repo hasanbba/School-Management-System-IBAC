@@ -50,8 +50,8 @@ onMounted(async()=>{ try{ const r=await api.get('/website'); setting.value=r.dat
 .public-site { min-height: 100vh; background: #fbfcfa; }
 .brand-mark img { width: 27px; height: 27px; object-fit: contain; }
 .site-login { display: inline-flex; align-items: center; gap: 6px; }
-.footer-tagline { margin-top: 5px; color: #71827d; font-size: .8125rem; }
-.footer-contact { display: flex; flex-wrap: wrap; gap: 9px 18px; color: #657873; font-size: .8125rem; }
+.footer-tagline { margin-top: 5px; color: #71827d; font-size:.875rem; }
+.footer-contact { display: flex; flex-wrap: wrap; gap: 9px 18px; color: #657873; font-size:.875rem; }
 .footer-contact a { color: #55716a; }
-.footer-copy { color: #82918d; font-size: .75rem; }
+.footer-copy { color: #82918d; font-size:.875rem; }
 </style>

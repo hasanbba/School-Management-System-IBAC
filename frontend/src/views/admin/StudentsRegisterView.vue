@@ -231,28 +231,28 @@ onMounted(load)
 <style scoped>
 .student-register-page { width: 100%; margin: 0; padding-bottom: 32px; }
 .register-page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 22px; margin: 0 0 22px; }
-.register-eyebrow { margin: 0 0 7px; color: var(--green); font-size: .75rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+.register-eyebrow { margin: 0 0 7px; color: var(--green); font-size:.875rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
 .register-page-heading h1 { margin: 0; color: var(--ink-strong); font-size: clamp(1.55rem, 3vw, 2rem); letter-spacing: -.045em; }
-.register-intro { margin: 7px 0 0; color: var(--muted); font-size: .875rem; }
-.register-status { padding: 8px 12px; border: 1px solid #d8e8df; border-radius: 999px; background: var(--green-pale); color: var(--green-deep); font-size: .75rem; font-weight: 750; white-space: nowrap; }
+.register-intro { margin: 7px 0 0; color: var(--muted); font-size:.875rem; }
+.register-status { padding: 8px 12px; border: 1px solid #d8e8df; border-radius: 999px; background: var(--green-pale); color: var(--green-deep); font-size:.875rem; font-weight: 750; white-space: nowrap; }
 .student-register-form { display: grid; gap: 15px; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
 .register-section { min-width: 0; padding: 23px 25px 25px; border: 1px solid var(--line); border-radius: 19px; background: #fff; box-shadow: var(--shadow-sm); }
 .register-section-heading { display: flex; align-items: center; gap: 14px; margin: 0 0 21px; padding-bottom: 16px; border-bottom: 1px solid #edf1ef; }
-.register-section-index { display: grid; width: 39px; height: 39px; flex: 0 0 39px; place-items: center; border: 1px solid #d8e8df; border-radius: 12px; background: var(--green-pale); color: var(--green-deep); font-size: .75rem; font-weight: 800; letter-spacing: .03em; }
+.register-section-index { display: grid; width: 39px; height: 39px; flex: 0 0 39px; place-items: center; border: 1px solid #d8e8df; border-radius: 12px; background: var(--green-pale); color: var(--green-deep); font-size:.875rem; font-weight: 800; letter-spacing: .03em; }
 .register-section-heading h2 { margin: 0; color: var(--ink-strong); font-size: 1rem; font-weight: 750; letter-spacing: -.02em; }
-.register-section-heading p { margin: 4px 0 0; color: var(--muted); font-size: .8125rem; }
+.register-section-heading p { margin: 4px 0 0; color: var(--muted); font-size:.875rem; }
 .register-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px 18px; }
 .register-fields-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.register-fields label { position: relative; display: grid; min-width: 0; gap: 7px; color: #405654; font-size: .8125rem; font-weight: 700; }
+.register-fields label { position: relative; display: grid; min-width: 0; gap: 7px; color: #405654; font-size:.875rem; font-weight: 700; }
 .register-fields input, .register-fields .smart-select { width: 100%; min-width: 0; min-height: 43px; }
 .register-fields input[type="file"] { min-height: 43px; padding: 7px; background: #f8faf9; }
-.register-loading-note { margin: -7px 0 12px; color: var(--muted); font-size: .8125rem; }
-.field-hint { color: var(--muted); font-size: .75rem; font-weight: 450; }
-.required-mark { position: absolute; top: 0; right: 0; width: max-content; margin: 0; padding: 2px 7px; border-radius: 999px; background: var(--green-pale); color: var(--green-deep); font-size: .75rem; font-weight: 750; text-transform: uppercase; }
+.register-loading-note { margin: -7px 0 12px; color: var(--muted); font-size:.875rem; }
+.field-hint { color: var(--muted); font-size:.875rem; font-weight: 450; }
+.required-mark { position: absolute; top: 0; right: 0; width: max-content; margin: 0; padding: 2px 7px; border-radius: 999px; background: var(--green-pale); color: var(--green-deep); font-size:.875rem; font-weight: 750; text-transform: uppercase; }
 .register-state { padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: #fff; color: var(--muted); }
 .register-state-error, .register-message-error { color: #a33b35; }
 .register-form-footer { display: flex; min-height: 62px; align-items: center; justify-content: space-between; gap: 16px; padding: 7px 3px 0; }
-.register-message { margin: 0; font-size: .875rem; font-weight: 650; }
+.register-message { margin: 0; font-size:.875rem; font-weight: 650; }
 .register-message-success { color: var(--green-deep); }
 .register-form-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
 .register-form-actions button { min-height: 43px; padding-inline: 20px; }

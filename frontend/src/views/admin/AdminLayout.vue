@@ -78,7 +78,7 @@
           <RouterLink to="/" class="admin-header-link"><ExternalLink :size="15" />View website</RouterLink>
         </div>
       </header>
-      <main class="admin-content"><router-view /></main>
+      <main class="admin-content"><router-view v-slot="{ Component, route: r }"><Transition name="page" mode="out-in"><component :is="Component" :key="r.path" /></Transition></router-view></main>
     </div>
   </div>
 </template>

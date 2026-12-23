@@ -51,8 +51,8 @@ async function save() {
 <style>
 .change-password-card { display: grid; gap: 14px; max-width: 460px; margin: 6vh auto; padding: 28px; }
 .change-password-card h1 { margin: 0; font-family: var(--font-sans); font-size: 1.75rem; font-weight: 500; }
-.change-password-card label { display: grid; gap: 6px; font-size: .8125rem; font-weight: 650; }
-.change-password-note { margin: 0; color: var(--muted); font-size: .8125rem; }
-.change-password-error { margin: 0; color: #a33b35; font-size: .8125rem; }
-.change-password-done { margin: 0; color: var(--green); font-size: .8125rem; font-weight: 650; }
+.change-password-card label { display: grid; gap: 6px; font-size:.875rem; font-weight: 650; }
+.change-password-note { margin: 0; color: var(--muted); font-size:.875rem; }
+.change-password-error { margin: 0; color: #a33b35; font-size:.875rem; }
+.change-password-done { margin: 0; color: var(--green); font-size:.875rem; font-weight: 650; }
 </style>

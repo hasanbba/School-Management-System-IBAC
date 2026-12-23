@@ -183,28 +183,28 @@ async function save() {
 <style scoped>
 .student-edit-page { width: 100%; margin: 0; padding-bottom: 32px; }
 .edit-page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 22px; margin: 0 0 22px; }
-.edit-eyebrow { margin: 0 0 7px; color: var(--green); font-size: .75rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+.edit-eyebrow { margin: 0 0 7px; color: var(--green); font-size:.875rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
 .edit-page-heading h1 { margin: 0; color: var(--ink-strong); font-size: clamp(1.55rem, 3vw, 2rem); letter-spacing: -.045em; }
-.edit-intro { margin: 7px 0 0; color: var(--muted); font-size: .875rem; }
-.edit-back, .edit-cancel { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; padding: 10px 15px; border: 1px solid var(--line); border-radius: 11px; background: #fff; color: #405654; font-size: .875rem; font-weight: 650; text-decoration: none; white-space: nowrap; }
+.edit-intro { margin: 7px 0 0; color: var(--muted); font-size:.875rem; }
+.edit-back, .edit-cancel { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; padding: 10px 15px; border: 1px solid var(--line); border-radius: 11px; background: #fff; color: #405654; font-size:.875rem; font-weight: 650; text-decoration: none; white-space: nowrap; }
 .edit-back:hover, .edit-cancel:hover { background: #f1f6f3; color: var(--green-deep); }
 .student-edit-form { display: grid; gap: 15px; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
 .edit-section { min-width: 0; padding: 23px 25px 25px; border: 1px solid var(--line); border-radius: 19px; background: #fff; box-shadow: var(--shadow-sm); }
 .edit-section-heading { display: flex; align-items: center; gap: 14px; margin: 0 0 21px; padding-bottom: 16px; border-bottom: 1px solid #edf1ef; }
-.edit-section-index { display: grid; width: 39px; height: 39px; flex: 0 0 39px; place-items: center; border: 1px solid #d8e8df; border-radius: 12px; background: var(--green-pale); color: var(--green-deep); font-size: .75rem; font-weight: 800; letter-spacing: .03em; }
+.edit-section-index { display: grid; width: 39px; height: 39px; flex: 0 0 39px; place-items: center; border: 1px solid #d8e8df; border-radius: 12px; background: var(--green-pale); color: var(--green-deep); font-size:.875rem; font-weight: 800; letter-spacing: .03em; }
 .edit-section-heading h2 { margin: 0; color: var(--ink-strong); font-size: 1rem; font-weight: 750; letter-spacing: -.02em; }
-.edit-section-heading p { margin: 4px 0 0; color: var(--muted); font-size: .8125rem; }
+.edit-section-heading p { margin: 4px 0 0; color: var(--muted); font-size:.875rem; }
 .edit-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px 18px; }
 .edit-fields-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.edit-fields label { position: relative; display: grid; min-width: 0; gap: 7px; color: #405654; font-size: .8125rem; font-weight: 700; }
+.edit-fields label { position: relative; display: grid; min-width: 0; gap: 7px; color: #405654; font-size:.875rem; font-weight: 700; }
 .edit-fields input, .edit-fields .smart-select { width: 100%; min-width: 0; min-height: 43px; }
 .edit-fields input[type="file"] { min-height: 43px; padding: 7px; background: #f8faf9; }
-.field-hint { color: var(--muted); font-size: .75rem; font-weight: 450; }
-.required-mark { position: absolute; top: 0; right: 0; width: max-content; margin: 0; padding: 2px 7px; border-radius: 999px; background: var(--green-pale); color: var(--green-deep); font-size: .75rem; font-weight: 750; text-transform: uppercase; }
+.field-hint { color: var(--muted); font-size:.875rem; font-weight: 450; }
+.required-mark { position: absolute; top: 0; right: 0; width: max-content; margin: 0; padding: 2px 7px; border-radius: 999px; background: var(--green-pale); color: var(--green-deep); font-size:.875rem; font-weight: 750; text-transform: uppercase; }
 .edit-state { padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: #fff; color: var(--muted); }
 .edit-state-error, .save-error { color: #a33b35; }
 .edit-form-footer { display: flex; min-height: 62px; align-items: center; justify-content: space-between; gap: 16px; padding: 7px 3px 0; }
-.save-error { margin: 0; font-size: .875rem; font-weight: 650; }
+.save-error { margin: 0; font-size:.875rem; font-weight: 650; }
 .edit-form-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
 .edit-form-actions button { min-height: 43px; padding-inline: 20px; }
 @media (max-width: 900px) { .edit-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

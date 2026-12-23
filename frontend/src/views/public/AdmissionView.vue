@@ -39,12 +39,12 @@ async function submit(){
 <style>
 .admission-page-hero { padding: 42px; }
 .admission-classes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 21px; }
-.admission-classes span { padding: 8px 12px; border: 1px solid #d3e2d9; border-radius: 999px; background: rgba(255,255,255,.64); color: #55716a; font-size: .8125rem; font-weight: 700; }
+.admission-classes span { padding: 8px 12px; border: 1px solid #d3e2d9; border-radius: 999px; background: rgba(255,255,255,.64); color: #55716a; font-size:.875rem; font-weight: 700; }
 .admission-form { margin-top: 23px; padding: 30px; }
 .admission-form-heading h2 { margin: 0 0 5px; font-family: var(--font-sans); font-size: 1.75rem; font-weight: 500; }
-.admission-form-heading p { margin: 0 0 22px; color: var(--muted); font-size: .875rem; }
-.admission-form label em { margin-left: 4px; color: #987448; font-size: .75rem; font-style: normal; font-weight: 650; }
+.admission-form-heading p { margin: 0 0 22px; color: var(--muted); font-size:.875rem; }
+.admission-form label em { margin-left: 4px; color: #987448; font-size:.875rem; font-style: normal; font-weight: 650; }
 .admission-form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 13px; margin-top: 8px; }
-.admission-form-actions > span { color: var(--muted); font-size: .8125rem; }
+.admission-form-actions > span { color: var(--muted); font-size:.875rem; }
 @media (max-width: 620px) { .admission-page-hero { padding: 26px 21px; } .admission-form { padding: 20px; } }
 </style>

@@ -124,30 +124,30 @@ onMounted(load)
 <style scoped>
 .teacher-form-page { width: 100%; margin: 0; padding-bottom: 32px; }
 .teacher-form-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
-.teacher-form-eyebrow { margin: 0 0 7px; color: var(--green); font-size: .75rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+.teacher-form-eyebrow { margin: 0 0 7px; color: var(--green); font-size:.875rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
 .teacher-form-heading h1 { margin: 0; color: var(--ink-strong); font-size: clamp(1.55rem, 3vw, 2rem); letter-spacing: -.045em; }
-.teacher-form-intro { margin: 7px 0 0; color: var(--muted); font-size: .875rem; }
-.teacher-back-link { display: inline-flex; min-height: 42px; align-items: center; padding: 10px 15px; border: 1px solid var(--line); border-radius: 11px; background: #fff; color: #405654; font-size: .875rem; font-weight: 650; text-decoration: none; }
+.teacher-form-intro { margin: 7px 0 0; color: var(--muted); font-size:.875rem; }
+.teacher-back-link { display: inline-flex; min-height: 42px; align-items: center; padding: 10px 15px; border: 1px solid var(--line); border-radius: 11px; background: #fff; color: #405654; font-size:.875rem; font-weight: 650; text-decoration: none; }
 .teacher-back-link:hover { background: #f1f6f3; color: var(--green-deep); }
 .teacher-form { display: grid; gap: 15px; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
 .teacher-form-section { padding: 23px 25px 25px; border: 1px solid var(--line); border-radius: 19px; background: #fff; box-shadow: var(--shadow-sm); }
 .teacher-form-section-head { display: flex; align-items: center; gap: 14px; margin: 0 0 21px; padding-bottom: 16px; border-bottom: 1px solid #edf1ef; }
-.teacher-form-index { display: grid; width: 39px; height: 39px; flex: 0 0 39px; place-items: center; border: 1px solid #d8e8df; border-radius: 12px; background: var(--green-pale); color: var(--green-deep); font-size: .75rem; font-weight: 800; }
+.teacher-form-index { display: grid; width: 39px; height: 39px; flex: 0 0 39px; place-items: center; border: 1px solid #d8e8df; border-radius: 12px; background: var(--green-pale); color: var(--green-deep); font-size:.875rem; font-weight: 800; }
 .teacher-form-section-head h2 { margin: 0; color: var(--ink-strong); font-size: 1rem; font-weight: 750; }
-.teacher-form-section-head p { margin: 4px 0 0; color: var(--muted); font-size: .8125rem; }
+.teacher-form-section-head p { margin: 4px 0 0; color: var(--muted); font-size:.875rem; }
 .teacher-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px 18px; }
-.teacher-fields label { position: relative; display: grid; min-width: 0; gap: 7px; color: #405654; font-size: .8125rem; font-weight: 700; }
+.teacher-fields label { position: relative; display: grid; min-width: 0; gap: 7px; color: #405654; font-size:.875rem; font-weight: 700; }
 .teacher-fields input, .teacher-fields .smart-select, .teacher-fields textarea { width: 100%; min-width: 0; min-height: 43px; }
 .teacher-fields input:focus, .teacher-fields textarea:focus { border-color: var(--green); outline: 0; box-shadow: 0 0 0 3px rgba(20,116,97,.11); }
 .teacher-fields input[type="file"] { min-height: 43px; padding: 7px; background: #f8faf9; }
 .teacher-fields textarea { min-height: 84px; resize: vertical; }
 .teacher-field-wide { grid-column: span 2; }
-.teacher-field-hint { color: var(--muted); font-size: .75rem; font-weight: 450; }
-.required-label { position: absolute; top: 0; right: 0; width: max-content; margin: 0; padding: 2px 7px; border-radius: 999px; background: var(--green-pale); color: var(--green-deep); font-size: .75rem; font-weight: 750; text-transform: uppercase; }
-.teacher-form-state { margin-bottom: 12px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--muted); font-size: .875rem; }
+.teacher-field-hint { color: var(--muted); font-size:.875rem; font-weight: 450; }
+.required-label { position: absolute; top: 0; right: 0; width: max-content; margin: 0; padding: 2px 7px; border-radius: 999px; background: var(--green-pale); color: var(--green-deep); font-size:.875rem; font-weight: 750; text-transform: uppercase; }
+.teacher-form-state { margin-bottom: 12px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--muted); font-size:.875rem; }
 .teacher-form-error { border-color: #f0d8d8; background: #fff8f7; color: #a33b35; }
 .teacher-form-footer { display: flex; min-height: 62px; align-items: center; justify-content: space-between; gap: 16px; padding: 7px 3px 0; }
-.teacher-form-error-text, .teacher-form-success { margin: 0; font-size: .875rem; font-weight: 650; }
+.teacher-form-error-text, .teacher-form-success { margin: 0; font-size:.875rem; font-weight: 650; }
 .teacher-form-error-text { color: #a33b35; }
 .teacher-form-success { color: var(--green-deep); }
 .teacher-form-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
