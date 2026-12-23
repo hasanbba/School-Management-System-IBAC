@@ -160,7 +160,7 @@ async function login(){
 .auth-kicker { display: flex; align-items: center; gap: 8px; color: #4e8796; font-size: .65rem; font-weight: 800; letter-spacing: .14em; }
 .auth-kicker span { width: 7px; height: 7px; border-radius: 50%; background: #55aeb2; box-shadow: 0 0 0 4px rgba(85,174,178,.12); }
 .auth-art-copy h1 { margin: 14px 0 11px; color: #244956; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(2.2rem, 4vw, 3.2rem); font-weight: 500; line-height: 1.05; letter-spacing: -.045em; }
-.auth-art-copy h1 em { color: #278b91; font-weight: 500; }
+.auth-art-copy h1 em { color: var(--green); font-weight: 500; }
 .auth-art-copy p { max-width: 380px; margin: 0; color: #6c8993; font-size: .86rem; line-height: 1.7; }
 .auth-illustration { position: relative; z-index: 1; display: grid; flex: 1; min-height: 230px; place-items: center; margin: 5px -30px 0; }
 .auth-illustration svg { display: block; width: min(100%, 520px); max-height: 310px; overflow: visible; }
@@ -174,7 +174,7 @@ async function login(){
 .auth-form-content { width: min(365px, 100%); }
 .auth-wordmark { display: inline-flex; align-items: center; gap: 10px; color: #204a56; font-size: .92rem; font-weight: 800; letter-spacing: -.025em; }
 .auth-wordmark:hover { color: #176c75; }
-.auth-logo { display: grid; width: 39px; height: 39px; place-items: center; border: 1px solid #d7ebec; border-radius: 12px; background: #eff8f7; color: #267a7d; }
+.auth-logo { display: grid; width: 39px; height: 39px; place-items: center; border: 1px solid #d7ebec; border-radius: 12px; background: var(--green-pale); color: #267a7d; }
 .auth-wordmark small { display: block; margin-top: 2px; color: #91a7a8; font-size: .52rem; font-weight: 750; letter-spacing: .12em; }
 .auth-heading { margin: 45px 0 29px; }
 .auth-mobile-kicker { display: none; color: #58939b; font-size: .61rem; font-weight: 800; letter-spacing: .14em; }
@@ -186,13 +186,13 @@ async function login(){
 .auth-input-icon { position: absolute; left: 1px; color: #87a4aa; pointer-events: none; }
 .auth-input-wrap input { width: 100%; height: 46px !important; min-height: 46px !important; margin: 0 !important; padding: 0 41px 0 31px !important; border: 0 !important; border-bottom: 1px solid #cbdadd !important; border-radius: 0 !important; outline: 0 !important; background: transparent !important; box-shadow: none !important; color: #274d56 !important; font: inherit; font-size: .83rem; transition: border-color .18s; }
 .auth-input-wrap input::placeholder { color: #a3b2b5; opacity: 1; }
-.auth-input-wrap input:focus { border-bottom-color: #268a91 !important; box-shadow: 0 1px 0 #268a91 !important; }
+.auth-input-wrap input:focus { border-bottom-color: var(--green) !important; box-shadow: 0 1px 0 var(--green) !important; }
 .auth-input-wrap input:-webkit-autofill, .auth-input-wrap input:-webkit-autofill:hover, .auth-input-wrap input:-webkit-autofill:focus { -webkit-text-fill-color: #274d56 !important; -webkit-box-shadow: 0 0 0 1000px #fff inset !important; }
 .auth-password-wrap { margin-bottom: 10px; }
 .auth-forgot { margin: 0 0 18px; text-align: right; font-size: .8rem; }
 .auth-forgot a { color: #26777e; font-weight: 650; }
 .auth-password-toggle { position: absolute; right: 0; display: grid; width: 36px; height: 36px; min-height: 36px; padding: 0; place-items: center; border: 0; border-radius: 9px; background: transparent !important; box-shadow: none !important; color: #7e999e !important; }
-.auth-password-toggle:hover { background: #f0f7f7 !important; color: #26777e !important; }
+.auth-password-toggle:hover { background: var(--green-pale) !important; color: #26777e !important; }
 .auth-form-panel .auth-form .auth-submit { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; margin: 8px 0 0; border: 0; border-radius: 8px; background: linear-gradient(100deg,#248eaa,#1684a4); box-shadow: 0 7px 16px rgba(29,132,160,.18); color: #fff; font-size: .86rem; font-weight: 750; transition: transform .18s, box-shadow .18s, filter .18s; }
 .auth-form-panel .auth-form .auth-submit:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 10px 20px rgba(29,132,160,.24); filter: brightness(1.04); }
 .auth-form-panel .auth-form .auth-submit:disabled { cursor: wait; opacity: .75; }

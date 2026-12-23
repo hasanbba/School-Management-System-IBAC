@@ -132,7 +132,7 @@ onMounted(load)
 .teacher-form { display: grid; gap: 15px; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
 .teacher-form-section { padding: 23px 25px 25px; border: 1px solid var(--line); border-radius: 19px; background: #fff; box-shadow: var(--shadow-sm); }
 .teacher-form-section-head { display: flex; align-items: center; gap: 14px; margin: 0 0 21px; padding-bottom: 16px; border-bottom: 1px solid #edf1ef; }
-.teacher-form-index { display: grid; width: 39px; height: 39px; flex: 0 0 39px; place-items: center; border: 1px solid #d8e8df; border-radius: 12px; background: #edf5f0; color: var(--green-deep); font-size: .73rem; font-weight: 800; }
+.teacher-form-index { display: grid; width: 39px; height: 39px; flex: 0 0 39px; place-items: center; border: 1px solid #d8e8df; border-radius: 12px; background: var(--green-pale); color: var(--green-deep); font-size: .73rem; font-weight: 800; }
 .teacher-form-section-head h2 { margin: 0; color: var(--ink-strong); font-size: 1rem; font-weight: 750; }
 .teacher-form-section-head p { margin: 4px 0 0; color: var(--muted); font-size: .78rem; }
 .teacher-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px 18px; }
@@ -143,7 +143,7 @@ onMounted(load)
 .teacher-fields textarea { min-height: 84px; resize: vertical; }
 .teacher-field-wide { grid-column: span 2; }
 .teacher-field-hint { color: var(--muted); font-size: .72rem; font-weight: 450; }
-.required-label { position: absolute; top: 0; right: 0; width: max-content; margin: 0; padding: 2px 7px; border-radius: 999px; background: #edf5f0; color: var(--green-deep); font-size: .62rem; font-weight: 750; text-transform: uppercase; }
+.required-label { position: absolute; top: 0; right: 0; width: max-content; margin: 0; padding: 2px 7px; border-radius: 999px; background: var(--green-pale); color: var(--green-deep); font-size: .62rem; font-weight: 750; text-transform: uppercase; }
 .teacher-form-state { margin-bottom: 12px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--muted); font-size: .82rem; }
 .teacher-form-error { border-color: #f0d8d8; background: #fff8f7; color: #a33b35; }
 .teacher-form-footer { display: flex; min-height: 62px; align-items: center; justify-content: space-between; gap: 16px; padding: 7px 3px 0; }

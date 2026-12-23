@@ -54,5 +54,5 @@ async function save() {
 .change-password-card label { display: grid; gap: 6px; font-size: .8rem; font-weight: 650; }
 .change-password-note { margin: 0; color: var(--muted); font-size: .8rem; }
 .change-password-error { margin: 0; color: #a33b35; font-size: .8rem; }
-.change-password-done { margin: 0; color: #156f61; font-size: .8rem; font-weight: 650; }
+.change-password-done { margin: 0; color: var(--green); font-size: .8rem; font-weight: 650; }
 </style>

@@ -191,7 +191,7 @@ async function save() {
 .student-edit-form { display: grid; gap: 15px; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
 .edit-section { min-width: 0; padding: 23px 25px 25px; border: 1px solid var(--line); border-radius: 19px; background: #fff; box-shadow: var(--shadow-sm); }
 .edit-section-heading { display: flex; align-items: center; gap: 14px; margin: 0 0 21px; padding-bottom: 16px; border-bottom: 1px solid #edf1ef; }
-.edit-section-index { display: grid; width: 39px; height: 39px; flex: 0 0 39px; place-items: center; border: 1px solid #d8e8df; border-radius: 12px; background: #edf5f0; color: var(--green-deep); font-size: .73rem; font-weight: 800; letter-spacing: .03em; }
+.edit-section-index { display: grid; width: 39px; height: 39px; flex: 0 0 39px; place-items: center; border: 1px solid #d8e8df; border-radius: 12px; background: var(--green-pale); color: var(--green-deep); font-size: .73rem; font-weight: 800; letter-spacing: .03em; }
 .edit-section-heading h2 { margin: 0; color: var(--ink-strong); font-size: 1rem; font-weight: 750; letter-spacing: -.02em; }
 .edit-section-heading p { margin: 4px 0 0; color: var(--muted); font-size: .78rem; }
 .edit-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px 18px; }
@@ -200,7 +200,7 @@ async function save() {
 .edit-fields input, .edit-fields .smart-select { width: 100%; min-width: 0; min-height: 43px; }
 .edit-fields input[type="file"] { min-height: 43px; padding: 7px; background: #f8faf9; }
 .field-hint { color: var(--muted); font-size: .72rem; font-weight: 450; }
-.required-mark { position: absolute; top: 0; right: 0; width: max-content; margin: 0; padding: 2px 7px; border-radius: 999px; background: #edf5f0; color: var(--green-deep); font-size: .62rem; font-weight: 750; text-transform: uppercase; }
+.required-mark { position: absolute; top: 0; right: 0; width: max-content; margin: 0; padding: 2px 7px; border-radius: 999px; background: var(--green-pale); color: var(--green-deep); font-size: .62rem; font-weight: 750; text-transform: uppercase; }
 .edit-state { padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: #fff; color: var(--muted); }
 .edit-state-error, .save-error { color: #a33b35; }
 .edit-form-footer { display: flex; min-height: 62px; align-items: center; justify-content: space-between; gap: 16px; padding: 7px 3px 0; }

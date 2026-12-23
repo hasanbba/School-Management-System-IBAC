@@ -170,8 +170,8 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutside))
 .smart-select.is-open .smart-select-chevron { transform: rotate(180deg); }
 .smart-select-menu { position: absolute; z-index: 100; top: calc(100% + 5px); right: 0; left: 0; display: grid; max-height: 250px; gap: 2px; overflow: auto; padding: 5px; border: 1px solid #d9e5e0; border-radius: 9px; background: #fff; box-shadow: 0 12px 30px rgba(30,59,51,.15); }
 .smart-select-option { display: flex; width: 100%; min-height: 36px; align-items: center; justify-content: flex-start !important; margin: 0; padding: 7px 10px; border: 0 !important; border-radius: 5px; background: #fff !important; box-shadow: none !important; color: #29433e !important; font: inherit; font-size: .82rem; font-weight: 450; line-height: 1.4; text-align: left !important; cursor: pointer; }
-.smart-select-option:hover, .smart-select-option:focus-visible { transform: none; outline: 0; background: #eff7f3 !important; color: #0c6252 !important; }
-.smart-select-option.selected { background: #e8f3ee !important; color: #0c6252 !important; font-weight: 650; }
+.smart-select-option:hover, .smart-select-option:focus-visible { transform: none; outline: 0; background: var(--green-pale) !important; color: var(--green) !important; }
+.smart-select-option.selected { background: var(--green-pale) !important; color: var(--green) !important; font-weight: 650; }
 .smart-select-option:disabled { cursor: not-allowed; opacity: .5; }
 .smart-select-empty { padding: 10px; color: #83928d; font-size: .8rem; }
 .smart-select-native { position: absolute !important; width: 1px !important; height: 1px !important; min-height: 1px !important; overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap !important; opacity: 0 !important; pointer-events: none !important; }

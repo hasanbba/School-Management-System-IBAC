@@ -203,7 +203,7 @@ onMounted(load)
 </script>
 
 <style scoped>
-.st-page { display: grid; gap: 16px; max-width: 1180px; padding-bottom: 30px; }
+.st-page { display: grid; gap: 16px; max-width: none; padding-bottom: 30px; }
 .st-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .st-head h1 { margin: 6px 0 4px; font-size: clamp(1.5rem, 3vw, 2rem); }
 .st-head p { margin: 0; color: var(--muted); font-size: .85rem; }

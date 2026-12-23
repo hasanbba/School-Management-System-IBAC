@@ -147,7 +147,7 @@ ul { padding-left: 1.15rem; }
 .site-nav { position: sticky; z-index: 20; top: 0; border-bottom: 1px solid rgba(221, 232, 226, .88); background: rgba(250, 252, 250, .91); backdrop-filter: blur(18px); }
 .site-nav-inner { display: flex; width: min(1180px, calc(100% - 48px)); min-height: 78px; align-items: center; justify-content: space-between; gap: 24px; margin: auto; }
 .site-brand { display: inline-flex; align-items: center; gap: 12px; color: var(--ink-strong); font-size: 1rem; font-weight: 800; letter-spacing: -.025em; }
-.brand-mark { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 14px; background: var(--green-deep); color: #eff8f3; }
+.brand-mark { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 14px; background: var(--green-deep); color: var(--green-pale); }
 .site-links { display: flex; align-items: center; gap: 30px; }
 .site-links a:not(.site-login) { color: #536a67; font-size: .88rem; font-weight: 620; }
 .site-links a.router-link-active:not(.site-brand) { color: var(--green-deep); }
@@ -204,7 +204,7 @@ ul { padding-left: 1.15rem; }
 .gallery-item img { display: block; width: 100%; height: 190px; object-fit: cover; transition: transform .3s ease; }
 .gallery-item:hover img { transform: scale(1.035); }
 .gallery-item p { margin: 0; padding: 13px 15px; color: var(--ink); font-size: .85rem; font-weight: 650; }
-.admission-band { display: grid; grid-template-columns: .82fr 1.18fr; gap: 30px; align-items: start; padding: 32px; border-radius: 24px; background: var(--green-deep); color: #eff7f2; }
+.admission-band { display: grid; grid-template-columns: .82fr 1.18fr; gap: 30px; align-items: start; padding: 32px; border-radius: 24px; background: var(--green-deep); color: var(--green-pale); }
 .admission-band h2 { color: #fff; font-family: Georgia, "Times New Roman", serif; font-size: 2.1rem; font-weight: 500; }
 .admission-band p { color: #c6d9d1; }
 .admission-band form { margin: 0; padding: 19px; border: 1px solid rgba(255,255,255,.2) !important; background: #fff !important; }
@@ -257,7 +257,7 @@ ul { padding-left: 1.15rem; }
 .admin-header-title { color: var(--ink-strong); font-size: .95rem; font-weight: 750; text-transform: capitalize; }
 .admin-header-actions { display: flex; align-items: center; gap: 10px; }
 .admin-header-link { display: inline-flex; min-height: 38px; align-items: center; gap: 8px; padding: 8px 13px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: #4d6460; font-size: .78rem; font-weight: 700; }
-.admin-content { width: 100%; max-width: 1500px; flex: 1; margin: 0 auto; padding: 28px 30px 44px; overflow-x: auto; }
+.admin-content { width: 100%; max-width: none; flex: 1; margin: 0; padding: 28px 30px 44px; overflow-x: auto; }
 .admin-content > #app { min-width: 0; }
 .mobile-menu-toggle, .sidebar-backdrop { display: none; }
 
@@ -391,3 +391,19 @@ button,
 .btn {
   padding-block: 5px !important;
 }
+
+/* Sidebar polish: icon tiles with light motion */
+.admin-nav a.nav svg, .admin-nav button.nav-group svg { box-sizing: content-box; padding: 5px; border-radius: 9px; background: var(--sb-hover); transition: transform .25s cubic-bezier(.34,1.56,.64,1), background .2s, color .2s; }
+.admin-nav a.nav:hover svg, .admin-nav button.nav-group:hover svg { transform: translateY(-1px) scale(1.12) rotate(-6deg); }
+.admin-nav a.nav.active svg, .admin-nav button.nav-group.active svg { background: var(--sb-accent, var(--gold)); color: var(--sb-mark-ink) !important; animation: nav-pop .45s ease; }
+.admin-nav a.nav.active::before, .admin-nav button.nav-group.active::before { animation: nav-bar .3s ease; }
+.admin-nav a.nav:hover { padding-left: 14px; }
+.admin-nav .nav-group .nav-chevron { padding: 0; background: transparent; transition: transform .2s; }
+.admin-nav .nav-group:hover .nav-chevron { transform: translateX(2px) !important; rotate: 0deg; }
+.admin-nav .nav-group-label svg { margin-right: 0; }
+.admin-brand-mark { transition: transform .3s cubic-bezier(.34,1.56,.64,1); }
+.admin-brand:hover .admin-brand-mark { transform: rotate(-6deg) scale(1.06); }
+.admin-user-avatar { box-shadow: 0 0 0 3px var(--sb-hover); }
+@keyframes nav-pop { 0% { transform: scale(.7); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes nav-bar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .admin-nav * { animation: none !important; transition: none !important; } }
