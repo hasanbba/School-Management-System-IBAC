@@ -22,6 +22,7 @@ use App\Http\Controllers\Api\TransactionCategoryController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\WebsiteController;
 use App\Http\Controllers\Api\YearRolloverController;
+use App\Http\Middleware\EnsureLoginIsActive;
 use App\Models\Notice;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -34,7 +35,7 @@ Route::get('/notices-public', function () {
 Route::get('/website', [WebsiteController::class, 'home']);
 Route::get('/website/gallery', [WebsiteController::class, 'gallery']);
 Route::post('/admission-enquiry', [WebsiteController::class, 'storeEnquiry'])->middleware('throttle:5,1');
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', EnsureLoginIsActive::class])->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::post('/change-password', [AuthController::class, 'changePassword'])->middleware('throttle:5,1');

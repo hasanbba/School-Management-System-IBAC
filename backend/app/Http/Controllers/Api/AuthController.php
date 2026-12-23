@@ -17,6 +17,9 @@ class AuthController extends Controller
         if (! $u || ! Hash::check($r['password'], $u->password)) {
             return response()->json(['message' => 'Invalid credentials'], 401);
         }
+        if ($u->isLoginDisabled()) {
+            return response()->json(['message' => 'This account has been disabled. Please contact the school office.'], 403);
+        }
         $token = $u->createToken('api')->plainTextToken;
 
         return response()->json(['user' => $u, 'token' => $token, 'roles' => $u->getRoleNames(), 'permissions' => $u->getAllPermissions()->pluck('name')]);
