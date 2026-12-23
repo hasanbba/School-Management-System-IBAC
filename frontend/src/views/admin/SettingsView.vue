@@ -10,10 +10,12 @@
 
     <p v-if="message" :class="['st-note', { err: isError }]" role="status">{{ message }}</p>
 
-    <nav class="st-tabs" aria-label="Settings sections">
+    <div class="st-layout">
+      <nav class="st-tabs" aria-label="Settings sections">
       <button v-for="t in tabs" :key="t.key" type="button" :class="{ on: tab === t.key }" @click="tab = t.key"><component :is="t.icon" :size="15" />{{ t.label }}</button>
-    </nav>
+      </nav>
 
+      <div class="st-body">
     <div v-if="loading" class="st-card">Loading…</div>
 
     <template v-else>
@@ -83,6 +85,8 @@
         </div>
       </div>
     </template>
+      </div>
+    </div>
   </section>
 </template>
 
@@ -199,7 +203,7 @@ onMounted(load)
 </script>
 
 <style scoped>
-.st-page { display: grid; gap: 16px; max-width: 980px; padding-bottom: 30px; }
+.st-page { display: grid; gap: 16px; max-width: 1180px; padding-bottom: 30px; }
 .st-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .st-head h1 { margin: 6px 0 4px; font-size: clamp(1.5rem, 3vw, 2rem); }
 .st-head p { margin: 0; color: var(--muted); font-size: .85rem; }
@@ -216,8 +220,10 @@ onMounted(load)
 .st-file { position: relative; }
 .st-note { margin: 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--green-pale); color: var(--green-deep); font-size: .82rem; font-weight: 650; }
 .st-note.err { border-color: #f0d0d0; background: #fff5f5; color: var(--danger); }
-.st-tabs { display: flex; gap: 4px; overflow-x: auto; padding: 4px; border: 1px solid var(--line); border-radius: var(--radius-md); background: #fff; }
-.st-page .st-tabs button { box-shadow: none !important; transform: none; border: 0 !important; background: transparent !important; color: var(--muted) !important; display: inline-flex; min-height: 38px; align-items: center; gap: 8px; padding: 0 14px; border-radius: var(--radius-sm); background: transparent; color: var(--muted); font-size: .8rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.st-layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); align-items: start; gap: 18px; }
+.st-body { min-width: 0; }
+.st-tabs { position: sticky; top: 90px; display: flex; flex-direction: column; gap: 4px; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius-md); background: #fff; box-shadow: var(--shadow-sm); }
+.st-page .st-tabs button { box-shadow: none !important; transform: none; border: 0 !important; background: transparent !important; color: var(--muted) !important; display: inline-flex; min-height: 42px; width: 100%; align-items: center; justify-content: flex-start; gap: 10px; padding: 0 14px; border-radius: var(--radius-sm); background: transparent; color: var(--muted); font-size: .82rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
 .st-page .st-tabs button.on { background: var(--green) !important; color: #fff !important; }
 .st-card { padding: 22px; border: 1px solid var(--line); border-radius: var(--radius-md); background: #fff; box-shadow: var(--shadow-sm); }
 .st-card h2 { margin: 0 0 16px; font-size: 1.05rem; }
@@ -245,5 +251,6 @@ onMounted(load)
 .st-choice b { color: var(--ink-strong); font-size: .82rem; }
 .st-choice small { color: var(--muted); font-size: .7rem; }
 .st-hint { margin: 18px 0 0; color: var(--muted); font-size: .78rem; }
+@media (max-width: 860px) { .st-layout { grid-template-columns: 1fr; } .st-tabs { position: static; flex-direction: row; overflow-x: auto; } .st-page .st-tabs button { width: auto; } }
 @media (max-width: 640px) { .st-grid, .st-choice { grid-template-columns: 1fr; } }
 </style>
