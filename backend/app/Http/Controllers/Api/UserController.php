@@ -99,7 +99,7 @@ class UserController extends Controller
     {
         $v = $request->validate(['name' => 'required|unique:roles', 'permissions' => 'nullable|array', 'permissions.*' => 'string|exists:permissions,name']);
         $this->ensureAssignablePermissions($request, $v['permissions'] ?? []);
-        $r = Role::create(['name' => $v['name']]);
+        $r = Role::create(['name' => $v['name'], 'guard_name' => 'web']);
         if (! empty($v['permissions'])) {
             $r->syncPermissions($v['permissions']);
         }
