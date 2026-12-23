@@ -4,6 +4,7 @@ import router from './router'
 import App from './App.vue'
 import SmartSelect from './components/SmartSelect.vue'
 import './style.css'
+import './redesign.css'
 import { loadSchoolSettings } from './services/schoolSettings'
 loadSchoolSettings().catch(() => false)
 const app = createApp(App)
