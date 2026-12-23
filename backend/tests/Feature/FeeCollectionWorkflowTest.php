@@ -62,6 +62,48 @@ class FeeCollectionWorkflowTest extends TestCase
             ->assertJsonPath('data.0.student.name', 'Fee Student');
     }
 
+    public function test_fee_collection_rejects_invalid_payments(): void
+    {
+        $this->authenticateWithFeePermission();
+        $student = Student::query()->create(['name' => 'Fee Student']);
+
+        $this->postJson('/api/fee-collections', [])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['student_id', 'month', 'year', 'paid_amount']);
+
+        $valid = ['student_id' => $student->id, 'month' => 'January', 'year' => 2026, 'total_amount' => 500, 'paid_amount' => 300];
+        $this->postJson('/api/fee-collections', [...$valid, 'paid_amount' => -5])
+            ->assertUnprocessable()->assertJsonValidationErrors('paid_amount');
+        $this->postJson('/api/fee-collections', [...$valid, 'paid_amount' => 600])
+            ->assertUnprocessable()->assertJsonValidationErrors('paid_amount');
+        $this->postJson('/api/fee-collections', [...$valid, 'student_id' => 9999])
+            ->assertUnprocessable()->assertJsonValidationErrors('student_id');
+        $this->postJson('/api/fee-collections', [...$valid, 'month' => 'Janu'])
+            ->assertUnprocessable()->assertJsonValidationErrors('month');
+
+        $this->postJson('/api/fee-collections', [...$valid, 'receipt_no' => 'DUP-1'])->assertCreated();
+        $this->postJson('/api/fee-collections', [...$valid, 'receipt_no' => 'DUP-1'])
+            ->assertUnprocessable()->assertJsonValidationErrors('receipt_no');
+        $this->assertDatabaseCount('fee_collections', 1);
+    }
+
+    public function test_fee_collection_calculates_due_on_the_server_and_records_receiver(): void
+    {
+        $user = $this->authenticateWithFeePermission();
+        $student = Student::query()->create(['name' => 'Fee Student']);
+
+        $this->postJson('/api/fee-collections', [
+            'student_id' => $student->id,
+            'month' => 'April',
+            'year' => 2026,
+            'total_amount' => 500,
+            'paid_amount' => 300,
+            'due_amount' => 0,
+        ])->assertCreated()
+            ->assertJsonPath('due_amount', 200)
+            ->assertJsonPath('received_by', $user->id);
+    }
+
     public function test_fee_collection_can_be_updated_and_deleted(): void
     {
         $this->authenticateWithFeePermission();
@@ -199,7 +241,7 @@ class FeeCollectionWorkflowTest extends TestCase
             ->assertJsonValidationErrors(['month', 'class_id', 'year']);
     }
 
-    private function authenticateWithFeePermission(): void
+    private function authenticateWithFeePermission(): User
     {
         $permission = Permission::query()->create(['name' => 'manage-fees', 'guard_name' => 'web']);
         $role = Role::query()->create(['name' => 'fee-manager', 'guard_name' => 'web']);
@@ -208,5 +250,7 @@ class FeeCollectionWorkflowTest extends TestCase
         $user->assignRole($role);
 
         Sanctum::actingAs($user, ['*']);
+
+        return $user;
     }
 }

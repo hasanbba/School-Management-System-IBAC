@@ -327,6 +327,13 @@ class GenericController extends Controller
         if (! $model) {
             return response()->json(['error' => 'not found'], 404);
         }
+        if ($resource === 'fee-collections') {
+            $data = $this->validateFeeCollectionPayload($request);
+            $data['receipt_no'] ??= 'RCP-'.date('Ymd').'-'.rand(1000, 9999);
+            $data['received_by'] = $request->user()?->id;
+
+            return response()->json(FeeCollection::query()->create($data)->load('student'), 201);
+        }
         if ($resource === 'transactions') {
             $data = $this->validateTransactionPayload($request);
 
@@ -519,6 +526,12 @@ class GenericController extends Controller
 
             return response()->json($obj->load(['schoolClass', 'subject', 'teacher']));
         }
+        if ($resource === 'fee-collections') {
+            $data = $this->validateFeeCollectionPayload($request, $obj);
+            $obj->fill($data)->save();
+
+            return response()->json($obj->load('student'));
+        }
         if ($resource === 'transactions') {
             $data = $this->validateTransactionPayload($request);
             $obj->fill($data)->save();
@@ -667,5 +680,40 @@ class GenericController extends Controller
             'date' => ['required', 'date'],
             'description' => ['nullable', 'string', 'max:2000'],
         ]);
+    }
+
+    private function validateFeeCollectionPayload(Request $request, ?FeeCollection $existing = null): array
+    {
+        $months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        $amount = ['numeric', 'min:0', 'max:9999999999.99'];
+        $required = $existing ? 'sometimes' : 'required';
+        $data = $request->validate([
+            'student_id' => [$required, 'integer', 'exists:students,id'],
+            'academic_year_id' => ['nullable', 'integer', 'exists:academic_years,id'],
+            'month' => [$required, 'string', Rule::in($months)],
+            'year' => [$required, 'integer', 'between:2000,2100'],
+            'tuition_fee' => ['nullable', ...$amount],
+            'admission_fee' => ['nullable', ...$amount],
+            'other_fee' => ['nullable', ...$amount],
+            'total_amount' => ['nullable', ...$amount],
+            'paid_amount' => [$required, ...$amount],
+            'payment_method' => ['nullable', 'string', 'max:50'],
+            'payment_date' => ['nullable', 'date'],
+            'receipt_no' => ['nullable', 'string', 'max:255', Rule::unique('fee_collections', 'receipt_no')->ignore($existing?->id)],
+        ]);
+
+        $total = $data['total_amount']
+            ?? $existing?->total_amount
+            ?? (float) ($data['tuition_fee'] ?? 0) + (float) ($data['admission_fee'] ?? 0) + (float) ($data['other_fee'] ?? 0);
+        $paid = $data['paid_amount'] ?? $existing?->paid_amount ?? 0;
+        if ((float) $paid > (float) $total && (float) $total > 0) {
+            throw ValidationException::withMessages(['paid_amount' => 'The paid amount cannot be more than the total amount.']);
+        }
+        $data['total_amount'] = max((float) $total, (float) $paid);
+        $data['due_amount'] = $data['total_amount'] - (float) $paid;
+        $data['payment_method'] ??= $existing?->payment_method ?? 'cash';
+        $data['payment_date'] ??= $existing?->payment_date ?? now()->toDateString();
+
+        return $data;
     }
 }
