@@ -1,0 +1,258 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\AcademicYear;
+use App\Models\Attendance;
+use App\Models\FeeCollection;
+use App\Models\SchoolClass;
+use App\Models\Section;
+use App\Models\Student;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Laravel\Sanctum\Sanctum;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Tests\TestCase;
+
+class StudentWorkflowTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_student_endpoints_require_authentication_and_manage_students_permission(): void
+    {
+        $this->getJson('/api/students')->assertUnauthorized();
+
+        Sanctum::actingAs(User::factory()->create(), ['*']);
+        $this->getJson('/api/students')->assertForbidden();
+        $this->postJson('/api/students', ['name' => 'No Access'])->assertForbidden();
+        $this->postJson('/api/promote', [])->assertForbidden();
+        $this->assertDatabaseCount('students', 0);
+    }
+
+    public function test_student_can_be_registered_with_guardian_and_gets_an_automatic_student_id(): void
+    {
+        $this->authenticateWithStudentPermission();
+        $class = SchoolClass::query()->create(['name' => 'Class 1']);
+
+        $created = $this->postJson('/api/students', [
+            'name' => 'Rakib Hasan',
+            'class_id' => $class->id,
+            'roll_no' => '7',
+            'gender' => 'Male',
+            'guardian' => ['father_name' => 'Abdul Hasan', 'guardian_phone' => '01700000000'],
+        ])->assertCreated()
+            ->assertJsonPath('name', 'Rakib Hasan')
+            ->assertJsonPath('school_class.name', 'Class 1')
+            ->assertJsonPath('guardian.father_name', 'Abdul Hasan');
+
+        $this->assertMatchesRegularExpression('/^\d{4}-\d{4}$/', $created->json('student_id'));
+        $this->assertDatabaseHas('guardians', ['student_id' => $created->json('id'), 'guardian_phone' => '01700000000']);
+    }
+
+    public function test_user_id_cannot_be_set_through_the_student_form(): void
+    {
+        $this->authenticateWithStudentPermission();
+        $other = User::factory()->create();
+
+        $created = $this->postJson('/api/students', ['name' => 'Mass Assign', 'user_id' => $other->id])->assertCreated();
+
+        $this->assertNull(Student::query()->findOrFail($created->json('id'))->user_id);
+    }
+
+    public function test_student_and_guardian_can_be_updated_and_viewed(): void
+    {
+        $this->authenticateWithStudentPermission();
+        $student = Student::query()->create(['name' => 'Old Name']);
+        $student->guardian()->create(['father_name' => 'Old Father']);
+
+        $this->putJson("/api/students/$student->id", [
+            'name' => 'New Name',
+            'guardian' => ['father_name' => 'New Father', 'mother_name' => 'New Mother'],
+        ])->assertOk()->assertJsonPath('name', 'New Name');
+
+        $this->getJson("/api/students/$student->id")->assertOk()->assertJsonPath('name', 'New Name');
+        $this->assertDatabaseHas('guardians', ['student_id' => $student->id, 'father_name' => 'New Father', 'mother_name' => 'New Mother']);
+        $this->assertDatabaseCount('guardians', 1);
+    }
+
+    public function test_students_can_be_searched_and_filtered(): void
+    {
+        $this->authenticateWithStudentPermission();
+        $first = SchoolClass::query()->create(['name' => 'Class 1']);
+        $second = SchoolClass::query()->create(['name' => 'Class 2']);
+        Student::query()->create(['name' => 'Alpha Student', 'student_id' => 'S-001', 'class_id' => $first->id]);
+        Student::query()->create(['name' => 'Beta Student', 'student_id' => 'S-002', 'class_id' => $second->id, 'status' => 'inactive']);
+
+        $this->getJson('/api/students')->assertOk()->assertJsonCount(2, 'data');
+        $this->getJson('/api/students?search=Alpha')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.student_id', 'S-001');
+        $this->getJson("/api/students?class_id=$second->id")->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.name', 'Beta Student');
+        $this->getJson('/api/students?status=inactive')->assertOk()->assertJsonCount(1, 'data');
+        $this->getJson('/api/students/filter-options')
+            ->assertOk()
+            ->assertJsonCount(2, 'classes');
+    }
+
+    public function test_students_can_be_trashed_listed_in_trash_and_restored(): void
+    {
+        $this->authenticateWithStudentPermission();
+        $one = Student::query()->create(['name' => 'Trash One']);
+        $two = Student::query()->create(['name' => 'Trash Two']);
+        $three = Student::query()->create(['name' => 'Trash Three']);
+
+        $this->deleteJson("/api/students/$one->id")->assertOk()->assertJsonPath('deleted', 1);
+        $this->postJson('/api/students/trash', ['ids' => [$two->id, $three->id]])->assertOk()->assertJsonPath('deleted', 2);
+        $this->assertSoftDeleted('students', ['id' => $one->id]);
+        $this->getJson('/api/students')->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson('/api/students?trash=1')->assertOk()->assertJsonCount(3, 'data');
+
+        $this->postJson("/api/students/$one->id/restore")->assertOk()->assertJsonPath('restored', 1);
+        $this->postJson('/api/students/restore', ['ids' => [$two->id, $three->id]])->assertOk()->assertJsonPath('restored', 2);
+        $this->getJson('/api/students')->assertOk()->assertJsonCount(3, 'data');
+
+        $this->postJson('/api/students/trash', ['ids' => []])->assertUnprocessable()->assertJsonValidationErrors('ids');
+        $this->deleteJson('/api/students/9999')->assertNotFound();
+    }
+
+    public function test_students_can_be_exported_to_csv_with_filters(): void
+    {
+        $this->authenticateWithStudentPermission();
+        $class = SchoolClass::query()->create(['name' => 'Class 1']);
+        $other = SchoolClass::query()->create(['name' => 'Class 2']);
+        $student = Student::query()->create(['name' => 'Export Me', 'student_id' => 'EXP-1', 'class_id' => $class->id]);
+        $student->guardian()->create(['father_name' => 'Export Father']);
+        Student::query()->create(['name' => 'Skip Me', 'student_id' => 'EXP-2', 'class_id' => $other->id]);
+
+        $csv = $this->get("/api/students/export?class_id=$class->id")->assertOk()->streamedContent();
+
+        $this->assertStringContainsString('student_id,name,name_bangla', $csv);
+        $this->assertStringContainsString('guardian__father_name', $csv);
+        $this->assertStringContainsString('Export Me', $csv);
+        $this->assertStringContainsString('Export Father', $csv);
+        $this->assertStringNotContainsString('Skip Me', $csv);
+    }
+
+    public function test_students_can_be_imported_from_csv_with_guardians(): void
+    {
+        $this->authenticateWithStudentPermission();
+        $class = SchoolClass::query()->create(['name' => 'Class 1']);
+        $csv = "name,class_id,roll_no,guardian__father_name\r\n"
+            ."Import One,$class->id,1,Father One\r\n"
+            ."Import Two,$class->id,2,\r\n";
+
+        $this->postJson('/api/students/import', ['file' => UploadedFile::fake()->createWithContent('students.csv', $csv)])
+            ->assertOk()->assertJsonPath('imported', 2);
+
+        $this->assertDatabaseHas('students', ['name' => 'Import One', 'class_id' => $class->id, 'status' => 'active']);
+        $this->assertDatabaseHas('guardians', ['father_name' => 'Father One']);
+        $this->assertDatabaseCount('guardians', 1);
+    }
+
+    public function test_csv_import_is_all_or_nothing_and_rejects_bad_files(): void
+    {
+        $this->authenticateWithStudentPermission();
+        $class = SchoolClass::query()->create(['name' => 'Class 1']);
+        Student::query()->create(['name' => 'Existing', 'student_id' => 'DUP-1']);
+
+        $badRows = "name,class_id,student_id\r\nGood Row,$class->id,\r\nBad Class,9999,\r\nDuplicate Id,$class->id,DUP-1\r\n";
+        $response = $this->postJson('/api/students/import', ['file' => UploadedFile::fake()->createWithContent('students.csv', $badRows)])
+            ->assertUnprocessable();
+        $this->assertCount(2, $response->json('errors'));
+        $this->assertSame([3, 4], array_column($response->json('errors'), 'row'));
+        $this->assertDatabaseMissing('students', ['name' => 'Good Row']);
+
+        $this->postJson('/api/students/import', ['file' => UploadedFile::fake()->createWithContent('students.csv', "name,class_id,hacker\r\nX,$class->id,1\r\n")])
+            ->assertUnprocessable()->assertJsonPath('message', 'Unsupported CSV column(s): hacker');
+        $this->postJson('/api/students/import', ['file' => UploadedFile::fake()->createWithContent('students.csv', "name\r\nOnly Name\r\n")])
+            ->assertUnprocessable()->assertJsonPath('message', 'CSV headers must include name and class_id.');
+        $this->postJson('/api/students/import', [])->assertUnprocessable()->assertJsonValidationErrors('file');
+    }
+
+    public function test_students_are_promoted_to_the_next_class_once(): void
+    {
+        $this->authenticateWithStudentPermission();
+        $from = AcademicYear::query()->create(['name' => '2026', 'start_date' => '2026-01-01', 'end_date' => '2026-12-31']);
+        $to = AcademicYear::query()->create(['name' => '2027', 'start_date' => '2027-01-01', 'end_date' => '2027-12-31']);
+        $classOne = SchoolClass::query()->create(['name' => '1', 'academic_year_id' => $from->id, 'sort_order' => 1]);
+        $classTwo = SchoolClass::query()->create(['name' => '2', 'academic_year_id' => $from->id, 'sort_order' => 2]);
+        $nextOne = SchoolClass::query()->create(['name' => '1', 'academic_year_id' => $to->id, 'sort_order' => 1]);
+        $nextTwo = SchoolClass::query()->create(['name' => '2', 'academic_year_id' => $to->id, 'sort_order' => 2]);
+        $section = Section::query()->create(['class_id' => $classOne->id, 'name' => 'A']);
+        Section::query()->create(['class_id' => $nextTwo->id, 'name' => 'A']);
+        $student = Student::query()->create(['name' => 'Promoted', 'class_id' => $classOne->id, 'section_id' => $section->id, 'academic_year_id' => $from->id, 'roll_no' => '5']);
+        $student->guardian()->create(['father_name' => 'Promoted Father']);
+
+        $payload = ['from_year_id' => $from->id, 'to_year_id' => $to->id];
+        $this->postJson('/api/promote', $payload)->assertOk()->assertJsonPath('promoted', 1)->assertJsonPath('already_promoted', 0);
+
+        $promoted = Student::query()->where('academic_year_id', $to->id)->firstOrFail();
+        $this->assertSame($nextTwo->id, $promoted->class_id);
+        $this->assertNotNull($promoted->section_id);
+        $this->assertNull($promoted->roll_no);
+        $this->assertSame('Promoted Father', $promoted->guardian->father_name);
+        $this->assertSame($classOne->id, $student->fresh()->class_id);
+
+        $this->postJson('/api/promote', $payload)->assertOk()->assertJsonPath('promoted', 0)->assertJsonPath('already_promoted', 1);
+        $this->assertDatabaseCount('students', 2);
+        $this->assertNotSame($nextOne->id, $promoted->class_id);
+        $this->assertNotSame($classTwo->id, $promoted->class_id);
+    }
+
+    public function test_promotion_validates_years(): void
+    {
+        $this->authenticateWithStudentPermission();
+        $year = AcademicYear::query()->create(['name' => '2026', 'start_date' => '2026-01-01', 'end_date' => '2026-12-31']);
+
+        $this->postJson('/api/promote', ['from_year_id' => $year->id, 'to_year_id' => $year->id])
+            ->assertUnprocessable()->assertJsonValidationErrors('to_year_id');
+        $this->postJson('/api/promote', ['from_year_id' => 9999, 'to_year_id' => $year->id])
+            ->assertUnprocessable()->assertJsonValidationErrors('from_year_id');
+    }
+
+    public function test_guardian_portal_user_sees_only_the_linked_student(): void
+    {
+        $this->authenticateWithStudentPermission();
+        Role::query()->create(['name' => 'Guardian', 'guard_name' => 'web']);
+        $class = SchoolClass::query()->create(['name' => 'Class 1']);
+        $student = Student::query()->create(['name' => 'Portal Student', 'class_id' => $class->id]);
+        $other = Student::query()->create(['name' => 'Other Student', 'class_id' => $class->id]);
+        Attendance::query()->create(['student_id' => $student->id, 'class_id' => $class->id, 'date' => '2026-11-10', 'status' => 'present']);
+        FeeCollection::query()->create(['student_id' => $student->id, 'month' => 'January', 'year' => 2026, 'paid_amount' => 400, 'payment_date' => '2026-01-05', 'receipt_no' => 'RCP-P-1']);
+        FeeCollection::query()->create(['student_id' => $other->id, 'month' => 'January', 'year' => 2026, 'paid_amount' => 900, 'payment_date' => '2026-01-05', 'receipt_no' => 'RCP-P-2']);
+
+        $this->postJson("/api/portal/students/$student->id/user", ['email' => 'guardian@example.com', 'password' => 'short'])
+            ->assertUnprocessable()->assertJsonValidationErrors('password');
+        $this->postJson("/api/portal/students/$student->id/user", ['email' => 'guardian@example.com', 'password' => 'a-long-private-password'])
+            ->assertOk();
+
+        $guardian = User::query()->where('email', 'guardian@example.com')->firstOrFail();
+        $this->assertTrue($guardian->hasRole('Guardian'));
+        $this->assertSame($guardian->id, $student->fresh()->user_id);
+
+        Sanctum::actingAs($guardian, ['*']);
+        $this->getJson('/api/portal/me')
+            ->assertOk()
+            ->assertJsonPath('student.name', 'Portal Student')
+            ->assertJsonPath('attendance.percent', 100)
+            ->assertJsonCount(1, 'fees')
+            ->assertJsonPath('fees.0.receipt_no', 'RCP-P-1');
+        $this->getJson('/api/students')->assertForbidden();
+
+        Sanctum::actingAs(User::factory()->create(), ['*']);
+        $this->getJson('/api/portal/me')->assertNotFound();
+    }
+
+    private function authenticateWithStudentPermission(): User
+    {
+        $permission = Permission::query()->create(['name' => 'manage-students', 'guard_name' => 'web']);
+        $role = Role::query()->create(['name' => 'student-manager', 'guard_name' => 'web']);
+        $role->givePermissionTo($permission);
+        $user = User::factory()->create();
+        $user->assignRole($role);
+
+        Sanctum::actingAs($user, ['*']);
+
+        return $user;
+    }
+}
