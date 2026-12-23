@@ -14,6 +14,7 @@ use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\Transaction;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
@@ -45,16 +46,16 @@ class DashboardController extends Controller
 
         $financeGrouped = Transaction::query()
             ->whereBetween('date', [$chartMonthStart, $monthEnd])
-            ->selectRaw('YEAR(date) as chart_year, MONTH(date) as chart_month, type, SUM(amount) as total')
-            ->groupBy('chart_year', 'chart_month', 'type')
+            ->selectRaw($this->yearMonthExpression('date').' as chart_month, type, SUM(amount) as total')
+            ->groupBy('chart_month', 'type')
             ->get()
-            ->groupBy(fn ($row) => $row->chart_year.'-'.str_pad((string) $row->chart_month, 2, '0', STR_PAD_LEFT));
+            ->groupBy('chart_month');
         $feesGrouped = FeeCollection::query()
             ->whereBetween('payment_date', [$chartMonthStart, $monthEnd])
-            ->selectRaw('YEAR(payment_date) as chart_year, MONTH(payment_date) as chart_month, SUM(paid_amount) as total')
-            ->groupBy('chart_year', 'chart_month')
+            ->selectRaw($this->yearMonthExpression('payment_date').' as chart_month, SUM(paid_amount) as total')
+            ->groupBy('chart_month')
             ->get()
-            ->keyBy(fn ($row) => $row->chart_year.'-'.str_pad((string) $row->chart_month, 2, '0', STR_PAD_LEFT));
+            ->keyBy('chart_month');
         $financeChart = collect(range(5, 0))->map(function (int $monthsAgo) use ($financeGrouped, $feesGrouped): array {
             $month = now()->subMonths($monthsAgo);
             $key = $month->format('Y-m');
@@ -94,5 +95,12 @@ class DashboardController extends Controller
         }
 
         return response()->json($data);
+    }
+
+    private function yearMonthExpression(string $column): string
+    {
+        return DB::connection()->getDriverName() === 'sqlite'
+            ? "strftime('%Y-%m', {$column})"
+            : "DATE_FORMAT({$column}, '%Y-%m')";
     }
 }
