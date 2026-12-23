@@ -19,7 +19,7 @@ class WebsiteController extends Controller
         return response()->json([
             'setting' => SchoolSetting::first(),
             'sliders' => Slider::where('is_active', true)->orderBy('sort_order')->get(),
-            'notices' => Notice::where('is_published', true)->latest()->take(5)->get(),
+            'notices' => Notice::currentlyVisible()->latest()->take(5)->get(),
             'gallery' => Gallery::latest()->take(12)->get(),
             'teachers' => Teacher::where('status', 'active')->take(8)->get(['id', 'name', 'designation']),
             'stats' => ['students' => Student::count(), 'teachers' => Teacher::count()],
@@ -33,7 +33,7 @@ class WebsiteController extends Controller
 
     public function notices()
     {
-        return response()->json(Notice::where('is_published', true)->latest()->paginate(20));
+        return response()->json(Notice::currentlyVisible()->latest()->paginate(20));
     }
 
     public function storeEnquiry(Request $request)

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Notice;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Laravel\Sanctum\Sanctum;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -142,6 +143,52 @@ class NoticeWorkflowTest extends TestCase
         $this->assertNotContains('Draft', $titles->all());
     }
 
+    public function test_expired_and_scheduled_notices_are_hidden_from_the_public_site(): void
+    {
+        Carbon::setTestNow('2026-12-15 10:00:00');
+        $this->notice('No dates');
+        $this->notice('Started yesterday', publishDate: '2026-12-14');
+        $this->notice('Starts today', publishDate: '2026-12-15');
+        $this->notice('Expires today', expiryDate: '2026-12-15');
+        $this->notice('Expires in future', publishDate: '2026-12-01', expiryDate: '2026-12-31');
+        $this->notice('Expired yesterday', expiryDate: '2026-12-14');
+        $this->notice('Long expired', publishDate: '2026-01-01', expiryDate: '2026-01-31');
+        $this->notice('Starts tomorrow', publishDate: '2026-12-16');
+        $this->notice('Draft with valid dates', publishDate: '2026-12-01', expiryDate: '2026-12-31', published: false);
+
+        $visible = ['No dates', 'Started yesterday', 'Starts today', 'Expires today', 'Expires in future'];
+        $listed = collect($this->getJson('/api/notices-public')->assertOk()->json('data'))->pluck('title')->all();
+        $home = collect($this->getJson('/api/website')->assertOk()->json('notices'))->pluck('title')->all();
+
+        $this->assertEqualsCanonicalizing($visible, $listed);
+        $this->assertEqualsCanonicalizing($visible, $home);
+        $this->getJson('/api/notices-public')->assertJsonPath('total', 5);
+        Carbon::setTestNow();
+    }
+
+    public function test_a_notice_disappears_after_its_expiry_date_and_appears_on_its_publish_date(): void
+    {
+        $this->notice('Scheduled', publishDate: '2026-12-10', expiryDate: '2026-12-12');
+
+        foreach (['2026-12-09' => 0, '2026-12-10' => 1, '2026-12-12' => 1, '2026-12-13' => 0] as $day => $expected) {
+            Carbon::setTestNow("$day 12:00:00");
+            $this->getJson('/api/notices-public')->assertOk()->assertJsonCount($expected, 'data');
+        }
+        Carbon::setTestNow();
+    }
+
+    public function test_expired_notices_stay_in_the_admin_list_so_they_can_be_managed(): void
+    {
+        $this->authenticateWithNoticePermission();
+        Carbon::setTestNow('2026-12-15 10:00:00');
+        $this->notice('Expired yesterday', expiryDate: '2026-12-14');
+        $this->notice('Scheduled', publishDate: '2026-12-20');
+
+        $this->getJson('/api/notices')->assertOk()->assertJsonCount(2, 'data');
+        $this->getJson('/api/notices-public')->assertOk()->assertJsonCount(0, 'data');
+        Carbon::setTestNow();
+    }
+
     public function test_unpublishing_a_notice_removes_it_from_the_public_site(): void
     {
         $this->authenticateWithNoticePermission();
@@ -152,6 +199,17 @@ class NoticeWorkflowTest extends TestCase
 
         $this->getJson('/api/notices-public')->assertOk()->assertJsonCount(0, 'data');
         $this->getJson('/api/notices')->assertOk()->assertJsonCount(1, 'data');
+    }
+
+    private function notice(string $title, ?string $publishDate = null, ?string $expiryDate = null, bool $published = true): Notice
+    {
+        return Notice::query()->create([
+            'title' => $title,
+            'body' => 'Body',
+            'publish_date' => $publishDate,
+            'expiry_date' => $expiryDate,
+            'is_published' => $published,
+        ]);
     }
 
     private function authenticateWithNoticePermission(): User
