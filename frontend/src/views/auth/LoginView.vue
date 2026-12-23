@@ -112,6 +112,7 @@
               </button>
             </div>
 
+            <p class="auth-forgot"><RouterLink to="/forgot-password">Forgot your password?</RouterLink></p>
             <button class="auth-submit" type="submit" :disabled="submitting">
               <span>{{ submitting ? 'Signing in…' : 'Sign in' }}</span>
               <ArrowRight :size="18" />
@@ -184,7 +185,9 @@ async function login(){
 .auth-input-wrap input::placeholder { color: #a3b2b5; opacity: 1; }
 .auth-input-wrap input:focus { border-bottom-color: #268a91 !important; box-shadow: 0 1px 0 #268a91 !important; }
 .auth-input-wrap input:-webkit-autofill, .auth-input-wrap input:-webkit-autofill:hover, .auth-input-wrap input:-webkit-autofill:focus { -webkit-text-fill-color: #274d56 !important; -webkit-box-shadow: 0 0 0 1000px #fff inset !important; }
-.auth-password-wrap { margin-bottom: 26px; }
+.auth-password-wrap { margin-bottom: 10px; }
+.auth-forgot { margin: 0 0 18px; text-align: right; font-size: .8rem; }
+.auth-forgot a { color: #26777e; font-weight: 650; }
 .auth-password-toggle { position: absolute; right: 0; display: grid; width: 36px; height: 36px; min-height: 36px; padding: 0; place-items: center; border: 0; border-radius: 9px; background: transparent !important; box-shadow: none !important; color: #7e999e !important; }
 .auth-password-toggle:hover { background: #f0f7f7 !important; color: #26777e !important; }
 .auth-form-panel .auth-form .auth-submit { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; margin: 8px 0 0; border: 0; border-radius: 8px; background: linear-gradient(100deg,#248eaa,#1684a4); box-shadow: 0 7px 16px rgba(29,132,160,.18); color: #fff; font-size: .86rem; font-weight: 750; transition: transform .18s, box-shadow .18s, filter .18s; }

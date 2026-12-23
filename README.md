@@ -72,6 +72,8 @@ the portal then shows a button per child. Promotion keeps the link and the new y
 
 **Security rules**
 - Everyone can change their own password (`/account/password`, 12+ characters); other devices are signed out.
+- *Forgot your password?* on the login page emails a one-hour link (`/reset-password`). The answer never reveals
+  whether an email has an account, disabled accounts get no link, a link works once, and a reset signs the user out everywhere.
 - A login is refused, and its tokens revoked, when its teacher is inactive or removed, or when all of its
   students are inactive or removed.
 - An admin can switch any login off by hand (*Users and roles*, power icon). It signs the user out at once, is
@@ -81,7 +83,7 @@ the portal then shows a button per child. Promotion keeps the link and the new y
 
 ## API (all under `/api`, Sanctum bearer token)
 - Public: `GET /health`, `POST /login`, `GET /website`, `GET /notices-public`, `POST /admission-enquiry`
-- Account: `GET /me`, `POST /logout`, `POST /change-password`
+- Account: `GET /me`, `POST /logout`, `POST /change-password`, `POST /forgot-password`, `POST /reset-password`
 - Portals: `GET /portal/me` (guardian), `GET /teacher-portal/me` (teacher), `POST /portal/students/{id}/user`
 - Resources (index, show, create, update, delete; permission in brackets):
   `academic-years`, `classes`, `sections`, `subjects` (`manage-academic`), `students`, `guardians` (`manage-students`),
@@ -92,7 +94,7 @@ the portal then shows a button per child. Promotion keeps the link and the new y
   `GET /results`, `GET /admit-cards/*`, `GET /fee-due`, `GET /activity-logs`, `/roles`, `/permissions`
 
 ## Known limitations
-- No "forgot password" email reset (needs mail configuration); an admin sets a new password from the form.
+- "Forgot your password?" emails a reset link, but only works once mail is configured (see DEPLOY.md); until then an admin sets a new password from the form.
 - Backups run daily (`php artisan school:backup`, needs the scheduler; see DEPLOY.md) but stay on the same server until you copy them elsewhere. No SMS or email notifications.
 - The guardian portal shows each child's latest academic-year record only (earlier years are not browsable).
 - There is no screen to unlink a guardian login from a student.

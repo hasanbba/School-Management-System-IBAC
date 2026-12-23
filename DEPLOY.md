@@ -40,7 +40,11 @@ Remove the old `assets` folder first, otherwise old bundles pile up. Commit the 
 - `APP_URL=https://your-school-domain.com`
 - `DB_CONNECTION=mysql` and the `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` values (strong password)
 - `SANCTUM_EXPIRATION_MINUTES` — login lifetime in minutes (default 10080 = 7 days)
-- Mail is not used by the application today (`MAIL_MAILER=log`); there is no password-reset email.
+- **Mail** is used only for password-reset links. With the default `MAIL_MAILER=log` nothing is sent (the link is
+  written to `storage/logs/laravel.log`). To enable it set `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`,
+  `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SCHEME` (`smtps` for port 465) and `MAIL_FROM_ADDRESS`/`MAIL_FROM_NAME`.
+  `APP_URL` must be the public address, because the emailed link is built from it. Then try *Forgot your password?*
+  with a real account and check the email arrives (and is not in spam).
 - CORS only allows the Vite dev servers (`config/cors.php`). That is fine while the SPA and API are served from
   the same domain. If the frontend is hosted on a different domain, add it there.
 

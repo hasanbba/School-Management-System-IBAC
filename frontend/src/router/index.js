@@ -25,6 +25,8 @@ import FeeDueView from '../views/admin/FeeDueView.vue'
 import TeacherAttendanceView from '../views/admin/TeacherAttendanceView.vue'
 import PromotionView from '../views/admin/PromotionView.vue'
 import PortalView from '../views/portal/PortalView.vue'
+import ForgotPasswordView from '../views/auth/ForgotPasswordView.vue'
+import ResetPasswordView from '../views/auth/ResetPasswordView.vue'
 import ChangePasswordView from '../views/auth/ChangePasswordView.vue'
 import TeacherPortalView from '../views/portal/TeacherPortalView.vue'
 import StudentsRegisterView from '../views/admin/StudentsRegisterView.vue'
@@ -38,6 +40,8 @@ import {useAuthStore} from '../stores/auth'
 const routes=[
  {path:'/',component:PublicLayout,children:[{path:'',component:HomeView},{path:'about',component:AboutView},{path:'admission',component:AdmissionView},{path:'gallery',component:GalleryView}]},
  {path:'/login',component:LoginView},
+ {path:'/forgot-password',component:ForgotPasswordView},
+ {path:'/reset-password',component:ResetPasswordView},
  {path:'/portal',component:PortalView,meta:{auth:true}},
  {path:'/account/password',component:ChangePasswordView,meta:{auth:true}},
  {path:'/teacher',component:TeacherPortalView,meta:{auth:true}},
