@@ -3,11 +3,13 @@
 namespace Tests\Feature;
 
 use App\Models\AcademicYear;
+use App\Models\ActivityLog;
 use App\Models\SchoolClass;
 use App\Models\Section;
 use App\Models\Subject;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -151,6 +153,72 @@ class SchoolSetupWorkflowTest extends TestCase
         $this->putJson("/api/sections/$section->id", ['class_id' => $otherClass->id])->assertUnprocessable()->assertJsonValidationErrors('name');
 
         $this->assertDatabaseHas('sections', ['id' => $section->id, 'class_id' => $class->id, 'name' => 'A']);
+    }
+
+    public function test_only_one_academic_year_can_be_current(): void
+    {
+        $this->authenticateWithAcademicPermission();
+        $first = AcademicYear::query()->create(['name' => '2026', 'is_current' => true]);
+
+        $second = $this->postJson('/api/academic-years', ['name' => '2027', 'is_current' => true])->assertCreated()->json('id');
+
+        $this->assertFalse($first->fresh()->is_current);
+        $this->assertTrue(AcademicYear::query()->findOrFail($second)->is_current);
+
+        $this->putJson("/api/academic-years/$first->id", ['is_current' => true])->assertOk();
+        $this->assertTrue($first->fresh()->is_current);
+        $this->assertFalse(AcademicYear::query()->findOrFail($second)->is_current);
+        $this->assertSame(1, AcademicYear::query()->where('is_current', true)->count());
+    }
+
+    public function test_adding_or_editing_a_non_current_year_leaves_the_current_year_alone(): void
+    {
+        $this->authenticateWithAcademicPermission();
+        $current = AcademicYear::query()->create(['name' => '2026', 'is_current' => true]);
+
+        $other = $this->postJson('/api/academic-years', ['name' => '2027', 'is_current' => false])->assertCreated()->json('id');
+        $this->putJson("/api/academic-years/$other", ['name' => '2027-28'])->assertOk();
+        $this->postJson('/api/academic-years', ['name' => '2028'])->assertCreated();
+
+        $this->assertTrue($current->fresh()->is_current);
+        $this->assertSame(1, AcademicYear::query()->where('is_current', true)->count());
+    }
+
+    public function test_clearing_the_current_flag_does_not_promote_another_year(): void
+    {
+        $this->authenticateWithAcademicPermission();
+        $current = AcademicYear::query()->create(['name' => '2026', 'is_current' => true]);
+        AcademicYear::query()->create(['name' => '2027']);
+
+        $this->putJson("/api/academic-years/$current->id", ['is_current' => false])->assertOk();
+
+        $this->assertSame(0, AcademicYear::query()->where('is_current', true)->count());
+    }
+
+    public function test_switching_the_current_year_is_recorded_in_the_activity_log(): void
+    {
+        $this->authenticateWithAcademicPermission();
+        $first = AcademicYear::query()->create(['name' => '2026', 'is_current' => true]);
+        $second = AcademicYear::query()->create(['name' => '2027']);
+        ActivityLog::query()->delete();
+
+        $this->putJson("/api/academic-years/$second->id", ['is_current' => true])->assertOk();
+
+        $this->assertDatabaseHas('activity_logs', ['action' => 'updated', 'subject_type' => 'AcademicYear', 'subject_id' => (string) $first->id]);
+        $this->assertDatabaseHas('activity_logs', ['action' => 'updated', 'subject_type' => 'AcademicYear', 'subject_id' => (string) $second->id]);
+    }
+
+    public function test_migration_cleans_up_years_that_were_all_marked_current(): void
+    {
+        foreach (['2025', '2026', '2027'] as $name) {
+            DB::table('academic_years')->insert(['name' => $name, 'is_current' => true, 'created_at' => now(), 'updated_at' => now()]);
+        }
+        DB::table('academic_years')->insert(['name' => '2028', 'is_current' => false, 'created_at' => now(), 'updated_at' => now()]);
+
+        (require database_path('migrations/2026_12_24_000000_keep_one_current_academic_year.php'))->up();
+
+        $this->assertSame(['2027'], DB::table('academic_years')->where('is_current', true)->pluck('name')->all());
+        $this->assertDatabaseCount('academic_years', 4);
     }
 
     public function test_deleting_an_academic_year_keeps_its_classes_unlinked(): void
