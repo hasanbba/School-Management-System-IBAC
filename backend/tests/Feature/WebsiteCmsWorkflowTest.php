@@ -141,6 +141,32 @@ class WebsiteCmsWorkflowTest extends TestCase
         $this->assertNotContains('Hidden', collect($response->json('sliders'))->pluck('title')->all());
     }
 
+    public function test_public_website_never_exposes_private_teacher_details(): void
+    {
+        Teacher::query()->create([
+            'name' => 'Public Teacher',
+            'designation' => 'Head Teacher',
+            'email' => 'private@example.com',
+            'phone' => '01799999999',
+            'nid' => '1234567890',
+            'address' => 'Private address',
+            'qualification' => 'MSc',
+            'salary' => 45000,
+            'joining_date' => '2020-01-01',
+            'photo' => 'photos/private.jpg',
+        ]);
+
+        $response = $this->getJson('/api/website')->assertOk();
+
+        $teacher = $response->json('teachers.0');
+        $this->assertSame(['designation', 'id', 'name'], collect($teacher)->keys()->sort()->values()->all());
+        $this->assertSame('Public Teacher', $teacher['name']);
+        $this->assertSame('Head Teacher', $teacher['designation']);
+        foreach (['private@example.com', '01799999999', '1234567890', 'Private address', '45000'] as $secret) {
+            $this->assertStringNotContainsString($secret, $response->getContent());
+        }
+    }
+
     public function test_public_gallery_is_paginated_by_twenty_four(): void
     {
         foreach (range(1, 26) as $number) {
