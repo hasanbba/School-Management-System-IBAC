@@ -22,6 +22,11 @@
         </section>
 
         <section class="portal-sections">
+          <article class="card portal-card portal-notices">
+            <div class="portal-section-title"><span><span class="section-kicker">From the school</span><h2>Notices</h2></span><Megaphone :size="19" /></div>
+            <div v-if="data.notices?.length" class="portal-notice-list"><article v-for="notice in data.notices" :key="notice.id"><header><b>{{ notice.title }}</b><time v-if="notice.publish_date">{{ String(notice.publish_date).slice(0, 10) }}</time></header><p>{{ notice.body }}</p></article></div>
+            <p v-else class="portal-empty">There are no notices right now.</p>
+          </article>
           <article class="card portal-card">
             <div class="portal-section-title"><span><span class="section-kicker">Learning progress</span><h2>Recent results</h2></span><Award :size="19" /></div>
             <div v-if="data.results?.length" class="portal-result-list"><div v-for="result in data.results" :key="result.exam.id"><span><b>{{ result.exam.name }}</b><small>{{ result.exam.start_date || 'Exam' }}</small></span><strong>{{ result.total }} <small>/ {{ result.full }}</small></strong></div></div>
@@ -49,7 +54,7 @@ import {computed,onMounted,ref} from 'vue'
 import api from '../../services/api'
 import {useAuthStore} from '../../stores/auth'
 import {useRouter,RouterLink} from 'vue-router'
-import {GraduationCap,LogOut,CheckCircle2,Wallet,Award,Clock} from '@lucide/vue'
+import {GraduationCap,LogOut,CheckCircle2,Wallet,Award,Clock,Megaphone} from '@lucide/vue'
 
 const data=ref({}),msg=ref('Loading...'),router=useRouter()
 const totalFees=computed(()=>data.value.fees?.reduce((total,fee)=>total+Number(fee.paid_amount||0),0)||0)
@@ -83,6 +88,13 @@ function logout(){ useAuthStore().logout(); router.push('/login') }
 .portal-section-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; color: var(--green); }
 .portal-section-title .section-kicker { margin: 0 0 4px; }
 .portal-section-title h2 { margin: 0; font-size: 1.1rem; }
+.portal-notices { grid-column: 1 / -1; }
+.portal-notice-list { display: grid; }
+.portal-notice-list > article { padding: 12px 0; border-top: 1px solid #edf1ef; }
+.portal-notice-list header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.portal-notice-list b { color: #354c49; font-size: .84rem; }
+.portal-notice-list time { color: #738683; font-size: .72rem; white-space: nowrap; }
+.portal-notice-list p { margin: 5px 0 0; color: #5d716e; font-size: .8rem; line-height: 1.5; white-space: pre-line; }
 .portal-result-list { display: grid; }
 .portal-result-list > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-top: 1px solid #edf1ef; }
 .portal-result-list > div > span b, .portal-result-list strong { color: #354c49; font-size: .82rem; }

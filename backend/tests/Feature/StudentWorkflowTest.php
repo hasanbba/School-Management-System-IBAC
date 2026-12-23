@@ -5,12 +5,14 @@ namespace Tests\Feature;
 use App\Models\AcademicYear;
 use App\Models\Attendance;
 use App\Models\FeeCollection;
+use App\Models\Notice;
 use App\Models\SchoolClass;
 use App\Models\Section;
 use App\Models\Student;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Laravel\Sanctum\Sanctum;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -295,6 +297,47 @@ class StudentWorkflowTest extends TestCase
         $this->getJson('/api/portal/me')->assertNotFound();
     }
 
+    public function test_guardian_portal_shows_current_notices_for_everyone_and_students_only(): void
+    {
+        Carbon::setTestNow('2026-12-15 10:00:00');
+        $this->authenticateWithStudentPermission();
+        Role::query()->create(['name' => 'Guardian', 'guard_name' => 'web']);
+        $student = Student::query()->create(['name' => 'Portal Student']);
+        $this->postJson("/api/portal/students/$student->id/user", ['email' => 'guardian@example.com', 'password' => 'a-long-private-password'])->assertOk();
+        $this->portalNotice('For everyone');
+        $this->portalNotice('For students', target: 'students');
+        $this->portalNotice('For teachers', target: 'teachers');
+        $this->portalNotice('Expired', expiryDate: '2026-12-14');
+        $this->portalNotice('Scheduled', publishDate: '2026-12-20');
+        $this->portalNotice('Draft', published: false);
+
+        Sanctum::actingAs(User::query()->where('email', 'guardian@example.com')->firstOrFail(), ['*']);
+        $response = $this->getJson('/api/portal/me')->assertOk()->assertJsonCount(2, 'notices');
+
+        $this->assertEqualsCanonicalizing(['For everyone', 'For students'], collect($response->json('notices'))->pluck('title')->all());
+        $this->assertSame(['id', 'title', 'body', 'publish_date', 'expiry_date'], array_keys($response->json('notices.0')));
+        $this->assertStringNotContainsString('For teachers', $response->getContent());
+        Carbon::setTestNow();
+    }
+
+    public function test_guardian_portal_lists_only_the_ten_latest_notices(): void
+    {
+        $this->authenticateWithStudentPermission();
+        Role::query()->create(['name' => 'Guardian', 'guard_name' => 'web']);
+        $student = Student::query()->create(['name' => 'Portal Student']);
+        $this->postJson("/api/portal/students/$student->id/user", ['email' => 'guardian@example.com', 'password' => 'a-long-private-password'])->assertOk();
+        foreach (range(1, 12) as $number) {
+            $notice = $this->portalNotice("Notice $number");
+            $notice->created_at = now()->addMinutes($number);
+            $notice->save();
+        }
+
+        Sanctum::actingAs(User::query()->where('email', 'guardian@example.com')->firstOrFail(), ['*']);
+        $response = $this->getJson('/api/portal/me')->assertOk()->assertJsonCount(10, 'notices');
+
+        $this->assertSame('Notice 12', $response->json('notices.0.title'));
+    }
+
     public function test_portal_password_must_be_at_least_twelve_characters(): void
     {
         $this->authenticateWithStudentPermission();
@@ -338,6 +381,18 @@ class StudentWorkflowTest extends TestCase
         Sanctum::actingAs(User::factory()->create(), ['*']);
         $this->postJson("/api/portal/students/$student->id/user", ['email' => 'a@example.com', 'password' => 'a-long-private-password'])->assertForbidden();
         $this->assertDatabaseMissing('users', ['email' => 'a@example.com']);
+    }
+
+    private function portalNotice(string $title, ?string $publishDate = null, ?string $expiryDate = null, bool $published = true, string $target = 'all'): Notice
+    {
+        return Notice::query()->create([
+            'title' => $title,
+            'body' => "$title body",
+            'publish_date' => $publishDate,
+            'expiry_date' => $expiryDate,
+            'is_published' => $published,
+            'target' => $target,
+        ]);
     }
 
     private function authenticateWithStudentPermission(): User

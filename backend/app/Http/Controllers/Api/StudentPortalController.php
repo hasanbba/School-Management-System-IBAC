@@ -8,6 +8,7 @@ use App\Models\ClassRoutine;
 use App\Models\Exam;
 use App\Models\FeeCollection;
 use App\Models\Mark;
+use App\Models\Notice;
 use App\Models\Student;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -46,7 +47,8 @@ class StudentPortalController extends Controller
             }
         }
         $routines = ClassRoutine::with(['subject', 'teacher'])->where('class_id', $st->class_id)->get();
+        $notices = Notice::currentlyVisible(['all', 'students'])->latest()->take(10)->get(['id', 'title', 'body', 'publish_date', 'expiry_date']);
 
-        return response()->json(['student' => $st, 'attendance' => ['total' => $total, 'present' => $present, 'percent' => $attendPct], 'fees' => $fees, 'results' => $results, 'routines' => $routines]);
+        return response()->json(['student' => $st, 'attendance' => ['total' => $total, 'present' => $present, 'percent' => $attendPct], 'fees' => $fees, 'results' => $results, 'routines' => $routines, 'notices' => $notices]);
     }
 }
