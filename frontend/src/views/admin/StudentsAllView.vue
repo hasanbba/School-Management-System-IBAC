@@ -286,16 +286,22 @@ async function restoreSelected() {
     showMessage(error.response?.data?.message || 'Selected students could not be restored.', true)
   }
 }
+const PORTAL_PASSWORD_MIN_LENGTH = 12
 async function createPortal(student) {
   const email = window.prompt(`Guardian email for ${student.name}:`)
   if (!email) return
-  const password = window.prompt('Password (minimum 6 characters):', '123456')
+  const password = window.prompt(`Choose a private password (at least ${PORTAL_PASSWORD_MIN_LENGTH} characters):`)
   if (!password) return
+  if (password.length < PORTAL_PASSWORD_MIN_LENGTH) {
+    showMessage(`The portal password must be at least ${PORTAL_PASSWORD_MIN_LENGTH} characters long.`, true)
+    return
+  }
   try {
     const response = await api.post(`/portal/students/${student.id}/user`, { email, password })
     showMessage(`Portal created for ${response.data.user.email}.`)
   } catch (error) {
-    showMessage(error.response?.data?.message || 'Student portal could not be created.', true)
+    const errors = Object.values(error.response?.data?.errors || {}).flat()
+    showMessage(errors.length ? errors.join(' ') : error.response?.data?.message || 'Student portal could not be created.', true)
   }
 }
 

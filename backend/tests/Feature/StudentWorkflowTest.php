@@ -295,6 +295,51 @@ class StudentWorkflowTest extends TestCase
         $this->getJson('/api/portal/me')->assertNotFound();
     }
 
+    public function test_portal_password_must_be_at_least_twelve_characters(): void
+    {
+        $this->authenticateWithStudentPermission();
+        Role::query()->create(['name' => 'Guardian', 'guard_name' => 'web']);
+        $student = Student::query()->create(['name' => 'Portal Student']);
+        $url = "/api/portal/students/$student->id/user";
+
+        $this->postJson($url, ['email' => 'guardian@example.com', 'password' => '123456'])
+            ->assertUnprocessable()->assertJsonValidationErrors('password');
+        $this->postJson($url, ['email' => 'guardian@example.com', 'password' => str_repeat('a', 11)])
+            ->assertUnprocessable()->assertJsonValidationErrors('password');
+        $this->assertDatabaseMissing('users', ['email' => 'guardian@example.com']);
+        $this->assertNull($student->fresh()->user_id);
+
+        $this->postJson($url, ['email' => 'guardian@example.com', 'password' => str_repeat('a', 12)])->assertOk();
+        $this->assertNotNull($student->fresh()->user_id);
+    }
+
+    public function test_portal_user_needs_a_unique_valid_email_and_an_existing_student(): void
+    {
+        $this->authenticateWithStudentPermission();
+        Role::query()->create(['name' => 'Guardian', 'guard_name' => 'web']);
+        User::factory()->create(['email' => 'taken@example.com']);
+        $student = Student::query()->create(['name' => 'Portal Student']);
+        $url = "/api/portal/students/$student->id/user";
+        $password = 'a-long-private-password';
+
+        $this->postJson($url, ['password' => $password])->assertUnprocessable()->assertJsonValidationErrors('email');
+        $this->postJson($url, ['email' => 'not-an-email', 'password' => $password])->assertUnprocessable()->assertJsonValidationErrors('email');
+        $this->postJson($url, ['email' => 'taken@example.com', 'password' => $password])->assertUnprocessable()->assertJsonValidationErrors('email');
+        $this->postJson('/api/portal/students/9999/user', ['email' => 'new@example.com', 'password' => $password])->assertNotFound();
+        $this->assertNull($student->fresh()->user_id);
+    }
+
+    public function test_only_users_who_manage_students_can_create_portal_logins(): void
+    {
+        $student = Student::query()->create(['name' => 'Portal Student']);
+
+        $this->postJson("/api/portal/students/$student->id/user", ['email' => 'a@example.com', 'password' => 'a-long-private-password'])->assertUnauthorized();
+
+        Sanctum::actingAs(User::factory()->create(), ['*']);
+        $this->postJson("/api/portal/students/$student->id/user", ['email' => 'a@example.com', 'password' => 'a-long-private-password'])->assertForbidden();
+        $this->assertDatabaseMissing('users', ['email' => 'a@example.com']);
+    }
+
     private function authenticateWithStudentPermission(): User
     {
         $permission = Permission::query()->create(['name' => 'manage-students', 'guard_name' => 'web']);
