@@ -1,150 +1,179 @@
 <template>
   <main class="student-detail-page">
-    <header class="detail-page-heading">
+    <header class="sheet-toolbar">
       <div>
-        <p class="detail-eyebrow">Student records</p>
-        <h1>Student profile</h1>
-        <p class="detail-intro">Admission and family information for this student.</p>
+        <p class="sheet-eyebrow">Student records</p>
+        <h1>Admission form</h1>
       </div>
-      <div class="detail-heading-actions">
-        <RouterLink to="/admin/students/all" class="detail-secondary-action">All students</RouterLink>
-        <RouterLink v-if="data" :to="`/admin/students/edit/${data.id}`" class="detail-primary-action">Edit profile</RouterLink>
+      <div class="sheet-actions">
+        <RouterLink to="/admin/students/all" class="sheet-btn">All students</RouterLink>
+        <RouterLink v-if="data" :to="`/admin/students/edit/${data.id}`" class="sheet-btn">Edit</RouterLink>
+        <button v-if="data" type="button" class="sheet-btn primary" @click="printForm"><Printer :size="16" /> Print A4</button>
       </div>
     </header>
 
-    <div v-if="loading" class="detail-state" role="status">Loading student profile…</div>
-    <div v-else-if="loadError" class="detail-state detail-state-error" role="alert">
+    <div v-if="loading" class="sheet-state" role="status">Loading student profile…</div>
+    <div v-else-if="loadError" class="sheet-state sheet-state-error" role="alert">
       <h2>Student profile unavailable</h2>
       <p>{{ loadError }}</p>
-      <RouterLink to="/admin/students/all" class="detail-secondary-action">Back to all students</RouterLink>
+      <RouterLink to="/admin/students/all" class="sheet-btn">Back to all students</RouterLink>
     </div>
 
-    <template v-else-if="data">
-      <section class="detail-profile-card">
-        <div class="detail-avatar" aria-hidden="true">
+    <article v-else-if="data" class="admission-sheet">
+      <header class="sheet-letterhead">
+        <SchoolLogo class="sheet-logo" :size="83" />
+        <div class="sheet-school">
+          <h2>{{ school.school_name || 'School name' }}</h2>
+          <p v-if="school.tagline" class="sheet-tagline">{{ school.tagline }}</p>
+          <p v-if="school.address" class="sheet-contact">{{ school.address }}</p>
+          <p v-if="contactLine" class="sheet-contact">{{ contactLine }}</p>
+        </div>
+        <div class="sheet-photo">
           <img v-if="photoVisible" :src="mediaUrl(data.photo)" :alt="`${data.name} photo`" @error="photoVisible = false">
-          <span v-else>{{ initials(data.name) }}</span>
+          <span v-else>Passport size<br>photo</span>
         </div>
-        <div class="detail-profile-copy">
-          <p class="detail-profile-kicker">{{ data.student_id || 'Student record' }}</p>
-          <h2>{{ value(data.name) }}</h2>
-          <p v-if="data.name_bangla" class="detail-bangla-name">{{ data.name_bangla }}</p>
-          <div class="detail-profile-meta">
-            <span>{{ data.school_class?.name || 'Class not assigned' }}</span>
-            <span v-if="sectionEnabled && data.section?.name">Section {{ data.section.name }}</span>
-            <span v-if="data.roll_no">Roll {{ data.roll_no }}</span>
-          </div>
-        </div>
-        <span class="detail-status" :class="`detail-status-${String(data.status || 'unknown').toLowerCase()}`">{{ value(data.status) }}</span>
-      </section>
+      </header>
 
-      <section class="detail-section">
-        <div class="detail-section-heading"><span class="detail-section-index">01</span><div><h2>Student information</h2><p>Personal details and academic placement</p></div></div>
-        <dl class="detail-fields">
-          <div><dt>Student name (Bangla)</dt><dd>{{ value(data.name_bangla) }}</dd></div>
-          <div><dt>Student name (English)</dt><dd>{{ value(data.name) }}</dd></div>
+      <div class="sheet-title">
+        <span>Admission form</span>
+      </div>
+
+      <div class="sheet-meta">
+        <div><b>Student ID</b><span>{{ value(data.student_id) }}</span></div>
+        <div><b>Session</b><span>{{ value(yearName) }}</span></div>
+        <div><b>Class</b><span>{{ value(data.school_class?.name) }}</span></div>
+        <div v-if="sectionEnabled"><b>Section</b><span>{{ value(data.section?.name) }}</span></div>
+        <div><b>Roll</b><span>{{ value(data.roll_no) }}</span></div>
+        <div><b>Admission date</b><span>{{ dateValue(data.admission_date) }}</span></div>
+      </div>
+
+      <section class="sheet-block">
+        <h3>1. Student information</h3>
+        <dl class="sheet-grid">
+          <div class="wide"><dt>Name (English)</dt><dd>{{ value(data.name) }}</dd></div>
+          <div class="wide"><dt>Name (Bangla)</dt><dd>{{ value(data.name_bangla) }}</dd></div>
           <div><dt>Gender</dt><dd>{{ value(data.gender) }}</dd></div>
           <div><dt>Date of birth</dt><dd>{{ dateValue(data.date_of_birth) }}</dd></div>
-          <div><dt>Birth registration number</dt><dd>{{ value(data.birth_certificate_no) }}</dd></div>
+          <div><dt>Birth registration no.</dt><dd>{{ value(data.birth_certificate_no) }}</dd></div>
           <div><dt>Blood group</dt><dd>{{ value(data.blood_group) }}</dd></div>
           <div><dt>Religion</dt><dd>{{ value(data.religion) }}</dd></div>
-          <div><dt>Admission date</dt><dd>{{ dateValue(data.admission_date) }}</dd></div>
-          <div><dt>Class</dt><dd>{{ value(data.school_class?.name) }}</dd></div>
-          <div v-if="sectionEnabled"><dt>Section</dt><dd>{{ value(data.section?.name) }}</dd></div>
-          <div><dt>Roll number</dt><dd>{{ value(data.roll_no) }}</dd></div>
-          <div><dt>Student status</dt><dd>{{ value(data.status) }}</dd></div>
+          <div><dt>Status</dt><dd class="cap">{{ value(data.status) }}</dd></div>
         </dl>
       </section>
 
-      <section class="detail-section">
-        <div class="detail-section-heading"><span class="detail-section-index">02</span><div><h2>Permanent address</h2><p>Student’s permanent residence</p></div></div>
-        <dl class="detail-fields">
-          <div><dt>Village</dt><dd>{{ value(data.permanent_village) }}</dd></div>
-          <div><dt>Post office</dt><dd>{{ value(data.permanent_post_office) }}</dd></div>
-          <div><dt>Thana / Upazila</dt><dd>{{ value(data.permanent_thana) }}</dd></div>
-          <div><dt>District</dt><dd>{{ value(data.permanent_district) }}</dd></div>
+      <section class="sheet-block">
+        <h3>2. Address</h3>
+        <div class="sheet-two">
+          <dl class="sheet-grid one">
+            <div class="sub"><dt>Permanent address</dt></div>
+            <div><dt>Village</dt><dd>{{ value(data.permanent_village) }}</dd></div>
+            <div><dt>Post office</dt><dd>{{ value(data.permanent_post_office) }}</dd></div>
+            <div><dt>Thana / Upazila</dt><dd>{{ value(data.permanent_thana) }}</dd></div>
+            <div><dt>District</dt><dd>{{ value(data.permanent_district) }}</dd></div>
+          </dl>
+          <dl class="sheet-grid one">
+            <div class="sub"><dt>Current address</dt></div>
+            <div><dt>House / Road</dt><dd>{{ houseRoad }}</dd></div>
+            <div><dt>Ward</dt><dd>{{ value(data.current_ward) }}</dd></div>
+            <div><dt>Thana</dt><dd>{{ value(data.current_thana) }}</dd></div>
+            <div><dt>District</dt><dd>{{ value(data.current_district) }}</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="sheet-block">
+        <h3>3. Previous school</h3>
+        <dl class="sheet-grid">
+          <div class="wide"><dt>School name and address</dt><dd>{{ value(data.previous_school) }}</dd></div>
+          <div class="wide"><dt>Previous class</dt><dd>{{ value(data.previous_class) }}</dd></div>
         </dl>
       </section>
 
-      <section class="detail-section">
-        <div class="detail-section-heading"><span class="detail-section-index">03</span><div><h2>Current address</h2><p>Student’s present residence</p></div></div>
-        <dl class="detail-fields">
-          <div><dt>House</dt><dd>{{ value(data.current_house) }}</dd></div>
-          <div><dt>Road</dt><dd>{{ value(data.current_road) }}</dd></div>
-          <div><dt>Ward number</dt><dd>{{ value(data.current_ward) }}</dd></div>
-          <div><dt>Thana</dt><dd>{{ value(data.current_thana) }}</dd></div>
-          <div><dt>District</dt><dd>{{ value(data.current_district) }}</dd></div>
-        </dl>
-      </section>
-
-      <section class="detail-section">
-        <div class="detail-section-heading"><span class="detail-section-index">04</span><div><h2>Previous school</h2><p>Most recent school information</p></div></div>
-        <dl class="detail-fields detail-fields-two">
-          <div><dt>School name and address</dt><dd>{{ value(data.previous_school) }}</dd></div>
-          <div><dt>Previous class</dt><dd>{{ value(data.previous_class) }}</dd></div>
-        </dl>
-      </section>
-
-      <section class="detail-section">
-        <div class="detail-section-heading"><span class="detail-section-index">05</span><div><h2>Parent and guardian</h2><p>Parent names and primary guardian contact</p></div></div>
-        <dl class="detail-fields">
-          <div><dt>Father’s name (Bangla)</dt><dd>{{ value(data.guardian?.father_name_bangla) }}</dd></div>
-          <div><dt>Father’s name (English)</dt><dd>{{ value(data.guardian?.father_name_english) }}</dd></div>
-          <div><dt>Mother’s name (Bangla)</dt><dd>{{ value(data.guardian?.mother_name_bangla) }}</dd></div>
-          <div><dt>Mother’s name (English)</dt><dd>{{ value(data.guardian?.mother_name_english) }}</dd></div>
+      <section class="sheet-block">
+        <h3>4. Parents and guardian</h3>
+        <dl class="sheet-grid">
+          <div class="wide"><dt>Father’s name</dt><dd>{{ pair(data.guardian?.father_name_english, data.guardian?.father_name_bangla) }}</dd></div>
+          <div class="wide"><dt>Mother’s name</dt><dd>{{ pair(data.guardian?.mother_name_english, data.guardian?.mother_name_bangla) }}</dd></div>
+          <div><dt>Father’s profession</dt><dd>{{ value(data.guardian?.father_profession) }}</dd></div>
+          <div><dt>Father’s phone</dt><dd>{{ value(data.guardian?.father_phone) }}</dd></div>
+          <div><dt>Father’s office address</dt><dd>{{ value(data.guardian?.father_office_address) }}</dd></div>
+          <div><dt>Mother’s profession</dt><dd>{{ value(data.guardian?.mother_profession) }}</dd></div>
+          <div><dt>Mother’s phone</dt><dd>{{ value(data.guardian?.mother_phone) }}</dd></div>
+          <div><dt>Mother’s office address</dt><dd>{{ value(data.guardian?.mother_office_address) }}</dd></div>
           <div><dt>Current guardian</dt><dd>{{ value(data.guardian?.guardian_name) }}</dd></div>
-          <div><dt>Relationship to student</dt><dd>{{ value(data.guardian?.relation) }}</dd></div>
+          <div><dt>Relationship</dt><dd>{{ value(data.guardian?.relation) }}</dd></div>
           <div><dt>Guardian phone</dt><dd>{{ value(data.guardian?.guardian_phone) }}</dd></div>
         </dl>
       </section>
 
-      <section class="detail-section">
-        <div class="detail-section-heading"><span class="detail-section-index">06</span><div><h2>Parent professions</h2><p>Occupation and office contact information</p></div></div>
-        <dl class="detail-fields">
-          <div><dt>Father’s profession</dt><dd>{{ value(data.guardian?.father_profession) }}</dd></div>
-          <div><dt>Father’s office address</dt><dd>{{ value(data.guardian?.father_office_address) }}</dd></div>
-          <div><dt>Father’s phone</dt><dd>{{ value(data.guardian?.father_phone) }}</dd></div>
-          <div><dt>Mother’s profession</dt><dd>{{ value(data.guardian?.mother_profession) }}</dd></div>
-          <div><dt>Mother’s office address</dt><dd>{{ value(data.guardian?.mother_office_address) }}</dd></div>
-          <div><dt>Mother’s phone</dt><dd>{{ value(data.guardian?.mother_phone) }}</dd></div>
-          <div><dt>Signature date</dt><dd>{{ dateValue(data.guardian?.signature_date) }}</dd></div>
-        </dl>
+      <section class="sheet-declaration">
+        <p><b>Declaration:</b> I declare that the information given above is true and correct. I agree to follow the rules and regulations of the school.</p>
+        <p v-if="data.guardian?.signature_date" class="sheet-signed">Date: {{ dateValue(data.guardian.signature_date) }}</p>
       </section>
-    </template>
+
+      <div class="sheet-signatures">
+        <div><i></i><span>Parent / Guardian</span></div>
+        <div><i></i><span>Class teacher</span></div>
+        <div><i></i><span>{{ school.principal_designation || 'Principal' }}<template v-if="school.principal_name"><br><small>{{ school.principal_name }}</small></template></span></div>
+      </div>
+
+      <footer class="sheet-footer">
+        <span>{{ school.footer_text || school.school_name }}</span>
+        <span>Printed on {{ printedOn }}</span>
+      </footer>
+    </article>
   </main>
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
+import { Printer } from '@lucide/vue'
 import api from '../../services/api'
 import { mediaUrl } from '../../services/media'
+import SchoolLogo from '../../components/SchoolLogo.vue'
 import { useSchoolSettings, loadSchoolSettings } from '../../services/schoolSettings'
 
 const route = useRoute()
 const data = ref(null)
+const years = ref([])
 const loading = ref(true)
 const loadError = ref('')
 const photoVisible = ref(false)
-const { sectionEnabled } = useSchoolSettings()
+const { sectionEnabled, school } = useSchoolSettings()
+
+const printedOn = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+const yearName = computed(() => years.value.find(year => String(year.id) === String(data.value?.academic_year_id))?.name || '')
+const contactLine = computed(() => [school.value.phone && `Phone: ${school.value.phone}`, school.value.email && `Email: ${school.value.email}`, school.value.website_url].filter(Boolean).join('  |  '))
+const houseRoad = computed(() => [data.value?.current_house, data.value?.current_road].filter(Boolean).join(', ') || 'Not provided')
 
 function value(input) {
-  return input === null || input === undefined || String(input).trim() === '' ? 'Not provided' : input
+  return input === null || input === undefined || String(input).trim() === '' ? '—' : input
 }
 
 function dateValue(input) {
-  return input ? String(input).slice(0, 10) : 'Not provided'
+  if (!input) return '—'
+  const date = new Date(String(input).slice(0, 10) + 'T00:00:00')
+  return Number.isNaN(date.getTime()) ? String(input).slice(0, 10) : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
-function initials(name) {
-  return String(name || 'S').trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase()
+function pair(english, bangla) {
+  return [english, bangla].filter(Boolean).join(' / ') || '—'
+}
+
+function printForm() {
+  window.print()
 }
 
 onMounted(async () => {
   try {
     await loadSchoolSettings().catch(() => false)
-    const response = await api.get('/students/' + route.params.id)
+    const [response, options] = await Promise.all([
+      api.get('/students/' + route.params.id),
+      api.get('/students/filter-options').catch(() => ({ data: {} })),
+    ])
     data.value = response.data
+    years.value = options.data.years || []
     photoVisible.value = Boolean(response.data.photo)
   } catch (error) {
     loadError.value = error.response?.data?.message || 'Student information could not be loaded. Please try again.'
@@ -156,53 +185,77 @@ onMounted(async () => {
 
 <style scoped>
 .student-detail-page { width: 100%; margin: 0; padding-bottom: 32px; }
-.detail-page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 22px; margin: 0 0 22px; }
-.detail-eyebrow { margin: 0 0 7px; color: var(--green); font-size:.875rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
-.detail-page-heading h1 { margin: 0; color: var(--ink-strong); font-size: clamp(1.55rem, 3vw, 2rem); letter-spacing: -.045em; }
-.detail-intro { margin: 7px 0 0; color: var(--muted); font-size:.875rem; }
-.detail-heading-actions { display: flex; align-items: center; gap: 9px; }
-.detail-secondary-action, .detail-primary-action { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; padding: 10px 15px; border: 1px solid var(--line); border-radius: 11px; background: #fff; color: #405654; font-size:.875rem; font-weight: 650; text-decoration: none; white-space: nowrap; }
-.detail-secondary-action:hover { background: #f1f6f3; color: var(--green-deep); }
-.detail-primary-action { border-color: var(--green); background: var(--green); color: #fff; }
-.detail-primary-action:hover { background: var(--green-deep); color: #fff; }
-.detail-profile-card { display: flex; align-items: center; gap: 18px; margin-bottom: 15px; padding: 22px 24px; border: 1px solid #d5e3dc; border-radius: 19px; background: linear-gradient(110deg, #e7f0e9, #f7f8f4); }
-.detail-avatar { display: grid; width: 72px; height: 72px; flex: 0 0 72px; overflow: hidden; place-items: center; border: 3px solid rgba(255,255,255,.9); border-radius: 21px; background: #d5e6db; color: var(--green-deep); font-size: 1.25rem; font-weight: 800; box-shadow: 0 4px 14px rgba(25, 71, 58, .1); }
-.detail-avatar img { width: 100%; height: 100%; object-fit: cover; }
-.detail-profile-copy { min-width: 0; flex: 1; }
-.detail-profile-kicker { margin: 0 0 4px; color: var(--green); font-size:.875rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
-.detail-profile-copy h2 { margin: 0; color: var(--ink-strong); font-size: clamp(1.25rem, 2.5vw, 1.65rem); letter-spacing: -.04em; }
-.detail-bangla-name { margin: 3px 0 0; color: #58706a; font-size:.875rem; }
-.detail-profile-meta { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
-.detail-profile-meta span { padding: 5px 9px; border: 1px solid #d7e3dc; border-radius: 999px; background: rgba(255,255,255,.7); color: #536a64; font-size:.875rem; font-weight: 650; }
-.detail-status { align-self: flex-start; padding: 6px 10px; border: 1px solid #d8e8df; border-radius: 999px; background: var(--green-pale); color: var(--green-deep); font-size:.875rem; font-weight: 800; text-transform: capitalize; }
-.detail-status-inactive { border-color: #f0d8d8; background: #fff3f2; color: #a33b35; }
-.detail-section { min-width: 0; margin-top: 15px; padding: 23px 25px 25px; border: 1px solid var(--line); border-radius: 19px; background: #fff; box-shadow: var(--shadow-sm); }
-.detail-section-heading { display: flex; align-items: center; gap: 14px; margin: 0 0 18px; padding-bottom: 16px; border-bottom: 1px solid #edf1ef; }
-.detail-section-index { display: grid; width: 39px; height: 39px; flex: 0 0 39px; place-items: center; border: 1px solid #d8e8df; border-radius: 12px; background: var(--green-pale); color: var(--green-deep); font-size:.875rem; font-weight: 800; }
-.detail-section-heading h2 { margin: 0; color: var(--ink-strong); font-size: 1rem; font-weight: 750; letter-spacing: -.02em; }
-.detail-section-heading p { margin: 4px 0 0; color: var(--muted); font-size:.875rem; }
-.detail-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 14px; margin: 0; }
-.detail-fields-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.detail-fields > div { min-width: 0; padding: 12px 13px; border: 1px solid #edf1ef; border-radius: 11px; background: #fbfcfb; }
-.detail-fields dt { margin: 0 0 6px; color: #738480; font-size:.875rem; font-weight: 700; letter-spacing: .025em; }
-.detail-fields dd { margin: 0; overflow-wrap: anywhere; color: var(--ink-strong); font-size:.875rem; font-weight: 600; }
-.detail-state { padding: 23px; border: 1px solid var(--line); border-radius: 16px; background: #fff; color: var(--muted); }
-.detail-state h2 { margin: 0 0 6px; color: var(--ink-strong); font-size: 1.125rem; }
-.detail-state p { margin: 0 0 16px; }
-.detail-state-error { border-color: #f0d8d8; background: #fffaf9; color: #a33b35; }
-@media (max-width: 900px) { .detail-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 600px) {
-  .detail-page-heading { align-items: flex-start; flex-direction: column; gap: 14px; }
-  .detail-profile-card { align-items: flex-start; flex-wrap: wrap; padding: 18px 16px; }
-  .detail-avatar { width: 58px; height: 58px; flex-basis: 58px; border-radius: 17px; }
-  .detail-status { margin-left: 76px; margin-top: -5px; }
-  .detail-section { padding: 18px 16px 20px; border-radius: 16px; }
-  .detail-section-heading { gap: 11px; margin-bottom: 15px; }
-  .detail-fields, .detail-fields-two { grid-template-columns: minmax(0, 1fr); }
+.sheet-toolbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin: 0 0 18px; }
+.sheet-eyebrow { margin: 0 0 6px; color: var(--green); font-size: .875rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+.sheet-toolbar h1 { margin: 0; color: var(--ink-strong); }
+.sheet-actions { display: flex; gap: 9px; }
+.sheet-btn { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 7px; padding: 0 16px; border: 1px solid var(--line); border-radius: var(--ctl-radius, 8px); background: #fff; color: var(--ink-strong); font-size: .875rem; font-weight: 700; text-decoration: none; cursor: pointer; }
+.sheet-btn:hover { border-color: var(--green); color: var(--green); }
+.sheet-btn.primary { border-color: var(--green); background: var(--green); color: #fff !important; }
+.sheet-state { padding: 23px; border: 1px solid var(--line); border-radius: 16px; background: #fff; color: var(--muted); }
+.sheet-state-error { color: #a33b35; }
+
+.admission-sheet { width: 210mm; max-width: 100%; min-height: 297mm; margin: 0 auto; padding: 14mm 14mm 10mm; border: 1px solid var(--line); border-top: 6px solid var(--green); background: #fff; box-shadow: 0 18px 50px -22px rgba(15, 30, 60, .28); color: #111; font-size: 13px; line-height: 1.35; box-sizing: border-box; }
+.sheet-letterhead { display: grid; grid-template-columns: 22mm 1fr 30mm; align-items: center; gap: 6mm; padding-bottom: 3mm; border-bottom: 2px solid #111; }
+.sheet-logo { width: 22mm; height: 22mm; }
+.sheet-school { text-align: center; }
+.sheet-school h2 { margin: 0; color: #000 !important; font-size: 24px !important; font-weight: 800; letter-spacing: .01em; text-transform: uppercase; line-height: 1.15; }
+.sheet-tagline { margin: 2px 0 0; color: var(--green); font-size: 13px; font-weight: 700; }
+.sheet-contact { margin: 2px 0 0; color: #333; font-size: 12px; }
+.sheet-photo { display: grid; width: 30mm; height: 38.5mm; place-items: center; overflow: hidden; border: 1px solid #111; color: #666; font-size: 11px; text-align: center; }
+.sheet-photo img { width: 100%; height: 100%; object-fit: cover; }
+.sheet-title { display: flex; justify-content: center; margin: 4mm 0 3mm; }
+.sheet-title span { padding: 1.5mm 10mm; border: 1.5px solid #111; border-radius: 2mm; font-size: 15px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
+.sheet-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(32mm, 1fr)); margin-bottom: 4mm; border: 1px solid #111; }
+.sheet-meta > div { display: grid; gap: 1px; padding: 1.6mm 2.4mm; border-right: 1px solid #111; }
+.sheet-meta > div:last-child { border-right: 0; }
+.sheet-meta b { color: #444; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.sheet-meta span { font-size: 13px; font-weight: 700; }
+.sheet-block { margin-top: 3mm; break-inside: avoid; }
+.sheet-block h3 { margin: 0 0 1.5mm; padding: 1mm 2.4mm; background: #eceff3; border-left: 3px solid var(--green); color: #000 !important; font-size: 13px !important; font-weight: 800 !important; letter-spacing: .04em; text-transform: uppercase; }
+.sheet-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; border-top: 1px solid #9aa3ae; border-left: 1px solid #9aa3ae; }
+.sheet-grid > div { display: grid; grid-template-columns: 42% 1fr; gap: 2mm; min-width: 0; padding: 1mm 2.4mm; border-right: 1px solid #9aa3ae; border-bottom: 1px solid #9aa3ae; }
+.sheet-grid > div.wide { grid-column: 1 / -1; }
+.sheet-grid.one { grid-template-columns: 1fr; }
+.sheet-grid > div.sub { display: block; background: #f6f7f9; }
+.sheet-grid dt { color: #444; font-size: 12px; font-weight: 700; }
+.sheet-grid > div.sub dt { color: #000; font-weight: 800; }
+.sheet-grid dd { margin: 0; overflow-wrap: anywhere; color: #000; font-size: 13px; font-weight: 600; }
+.sheet-grid dd.cap { text-transform: capitalize; }
+.sheet-two { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+.sheet-declaration { margin-top: 5mm; padding: 2.5mm 3mm; border: 1px dashed #666; font-size: 12px; break-inside: avoid; }
+.sheet-declaration p { margin: 0; }
+.sheet-signed { margin-top: 1.5mm !important; font-weight: 700; }
+.sheet-signatures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12mm; margin-top: 12mm; break-inside: avoid; }
+.sheet-signatures > div { text-align: center; }
+.sheet-signatures i { display: block; border-top: 1px solid #111; }
+.sheet-signatures span { display: block; margin-top: 1.5mm; font-size: 12px; font-weight: 700; }
+.sheet-signatures small { font-weight: 500; }
+.sheet-footer { display: flex; justify-content: space-between; gap: 8mm; margin-top: 5mm; padding-top: 2mm; border-top: 1px solid #9aa3ae; color: #555; font-size: 11px; }
+@media (max-width: 800px) {
+  .sheet-toolbar { align-items: flex-start; flex-direction: column; }
+  .admission-sheet { padding: 8mm 5mm; }
+  .sheet-letterhead { grid-template-columns: 16mm 1fr; }
+  .sheet-photo { grid-column: 1 / -1; justify-self: center; }
+  .sheet-two { grid-template-columns: 1fr; }
+  .sheet-grid { grid-template-columns: 1fr; }
 }
-</style>
-<style>
-html body :is(.register-section-index, .detail-section-index, .edit-section-index) { border-radius: 10px; background: linear-gradient(135deg, #e3edff, #eee8ff) !important; color: #5b3fd0 !important; }
-html body .detail-profile-card { border: 1px solid #e3ebfa; background: radial-gradient(420px 180px at 100% 0%, #ffe9d6, transparent 70%), linear-gradient(120deg, #eaf1ff, #f3ecff 60%, #fff1f6); }
-html body .detail-avatar { background: #fff; color: #5b3fd0; box-shadow: 0 8px 18px -10px #5b3fd0; }
+
+@media print {
+  @page { size: A4 portrait; margin: 8mm; }
+  :global(html), :global(body) { background: #fff !important; }
+  :global(body *) { visibility: hidden !important; }
+  .admission-sheet, .admission-sheet * { visibility: visible !important; }
+  .admission-sheet { position: absolute; top: 0; left: 0; width: 100%; min-height: 0; margin: 0; padding: 0; border: 0; border-top: 0; box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sheet-toolbar { display: none !important; }
+  .sheet-letterhead { padding-bottom: 3mm; }
+  .sheet-title { margin: 3mm 0 2mm; }
+  .sheet-meta { margin-bottom: 2mm; }
+  .sheet-school h2 { font-size: 22px !important; }
+  .sheet-grid dt { font-size: 11px; }
+  .sheet-grid dd { font-size: 12px; }
+  .sheet-grid > div { padding: .8mm 2.2mm; }
+  .sheet-block h3 { font-size: 12px !important; }
+  .sheet-signatures { margin-top: 10mm; }
+}
 </style>
