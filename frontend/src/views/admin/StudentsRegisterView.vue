@@ -19,7 +19,7 @@
             <button type="button" :aria-current="i === step ? 'step' : undefined" :disabled="i > step" @click="step = i"><span class="wizard-dot"><Check v-if="i < step" :size="15" /><template v-else>{{ i + 1 }}</template></span><span class="wizard-label"><b>{{ item.title }}</b><small>{{ item.note }}</small></span></button>
           </li>
         </ol>
-        <div class="wizard-bar" role="progressbar" :aria-valuenow="step + 1" aria-valuemin="1" :aria-valuemax="steps.length"><span :style="{ width: ((step + 1) / steps.length) * 100 + '%' }"></span></div>
+        <div class="wizard-bar" role="progressbar" :aria-valuenow="step + 1" aria-valuemin="1" :aria-valuemax="steps.length"><span :style="{ width: ((step + 1) / steps.length) * 100 + '%', background: steps[step].fg }"></span></div>
       </nav>
 
       <section v-show="step === 0" class="register-section">
@@ -293,7 +293,7 @@ onMounted(load)
 .wizard-steps li.current button { background: var(--t-bg) !important; border-color: var(--t-fg) !important; box-shadow: 0 6px 16px -10px var(--t-fg) !important; }
 .wizard-steps li.done .wizard-dot { background: var(--t-fg); color: #fff; }
 .wizard-bar { height: 4px; margin: 14px 0 0; overflow: hidden; border-radius: 4px; background: #eef1f6; }
-.wizard-bar span { display: block; height: 100%; background: linear-gradient(90deg, #2f6fe4, #0f9d94, #7c4dff, #d98a00); transition: width .35s ease; }
+.wizard-bar span { display: block; height: 100%; transition: width .35s ease, background .35s ease; }
 .wizard-spacer { flex: 1; }
 .register-form-actions { display: flex; align-items: center; gap: 10px; }
 .wizard-back, .wizard-next { gap: 6px; }
