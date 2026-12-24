@@ -16,7 +16,7 @@
     <section class="dashboard-metrics" aria-label="School summary">
       <article v-for="metric in visibleMetrics" :key="metric.key" class="metric-card" :class="`metric-${metric.tone}`">
         <span class="metric-icon"><component :is="metric.icon" :size="19" /></span>
-        <div class="metric-copy"><span>{{ metric.label }}</span><strong>{{ metric.money ? money(data[metric.key]) : number(data[metric.key]) }}</strong><small>{{ metric.note }}</small></div>
+        <div class="metric-copy"><span>{{ metric.label }}</span><strong><CountUp :value="data[metric.key]" :money="metric.money" /></strong><small>{{ metric.note }}</small></div>
         <span class="metric-watermark"><component :is="metric.icon" :size="62" /></span>
       </article>
     </section>
@@ -75,6 +75,7 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue'
+import CountUp from '../../components/CountUp.vue'
 import api from '../../services/api'
 import { useAuthStore } from '../../stores/auth'
 import { Activity, ArrowUpRight, BookOpen, CalendarDays, CheckCircle2, ChevronRight, ClipboardCheck, FileText, GraduationCap, Megaphone, RefreshCw, Receipt, School, Settings, TrendingUp, UserCheck, Users, Wallet, CircleDollarSign, Plus, Clock3, Pencil, RotateCcw, Trash2 } from '@lucide/vue'

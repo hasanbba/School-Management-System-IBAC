@@ -1,0 +1,36 @@
+/* One look for the repeated page chrome (eyebrow, tabs, primary actions, table frames).
+   Pages were styled one by one with their own colors and shapes; this layer makes them match,
+   in every design, using the theme variables. */
+html { --ctl-radius: 8px; --card-radius: 10px; }
+html[data-design="executive"] { --ctl-radius: 4px; --card-radius: 4px; }
+html[data-design="modern"] { --ctl-radius: 12px; --card-radius: 18px; }
+
+/* Eyebrow labels above page titles */
+html body .admin-content :is([class$="-eyebrow"], [class$="-kicker"]):not(.dashboard-kicker):not([class*="confirm"]) { display: block; margin: 0 0 4px; padding: 0; border: 0; background: none; color: var(--green); font-size: .875rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+html body .admin-content :is([class$="-eyebrow"], [class$="-kicker"])::before { display: none; }
+html body .admin-content :is([class$="-eyebrow"], [class$="-kicker"]) svg { display: none; }
+
+/* Tabs: one underline style everywhere */
+html body .admin-content :is([class$="-tabs"], .view-tabs):not(.st-tabs) { display: flex; flex-wrap: wrap; gap: 2px; width: auto; margin: 0 0 16px; padding: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
+html body .admin-content :is([class$="-tabs"], .view-tabs):not(.st-tabs) > :is(button, a) { display: inline-flex; align-items: center; gap: 7px; height: 42px !important; min-height: 42px !important; margin: 0 0 -1px; padding: 0 16px !important; border: 0 !important; border-bottom: 2px solid transparent !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; color: var(--muted) !important; font-size: .875rem; font-weight: 600; transform: none !important; white-space: nowrap; }
+html body .admin-content :is([class$="-tabs"], .view-tabs):not(.st-tabs) > :is(button, a):hover { color: var(--green-deep) !important; background: var(--green-pale) !important; }
+html body .admin-content :is([class$="-tabs"], .view-tabs):not(.st-tabs) > :is(.selected, .active, .on, [aria-selected="true"], [aria-current="page"]) { border-bottom-color: var(--green) !important; background: none !important; color: var(--green-deep) !important; font-weight: 700; }
+
+/* Primary actions: solid theme color */
+html body .admin-content :is(button, a)[class*="primary"]:not(.st-primary), html body .admin-content .button-primary { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 38px !important; min-height: 38px !important; padding: 0 16px !important; border: 0 !important; border-radius: var(--ctl-radius) !important; background: var(--green) !important; background-image: none !important; box-shadow: none !important; color: #fff !important; font-size: .875rem; font-weight: 600; text-decoration: none; transform: none !important; }
+html body .admin-content :is(button, a)[class*="primary"]:not(.st-primary):hover:not(:disabled), html body .admin-content .button-primary:hover { background: var(--green-deep) !important; }
+html body .admin-content :is(button, a)[class*="primary"]:disabled { opacity: .5; }
+
+/* Cards, table frames, inputs share radius and border */
+html body .admin-content :is([class$="-table-frame"], [class$="-table-wrap"], .table-wrap, [class$="-table-scroll"]) { border-color: var(--line); border-radius: var(--card-radius); }
+html body .admin-content :is([class$="-table-frame"], .card) { background: #fff; }
+html body .admin-content :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="file"]) { border-radius: var(--ctl-radius); }
+html body .admin-content :is(.card, .metric-card) { border-radius: var(--card-radius); }
+
+/* Status pills share one shape */
+html body .admin-content :is([class*="status-pill"], [class*="state-pill"], [class*="badge"]) { border-radius: 999px; font-size: .875rem; font-weight: 600; }
+
+/* Vue-driven reveal (see directives/reveal.js) */
+.rv { opacity: 0; transform: translateY(12px); }
+.rv.rv-in { opacity: 1; transform: none; transition: opacity .35s ease, transform .35s ease; transition-delay: var(--rv-delay, 0ms); }
+@media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; } }

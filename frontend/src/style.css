@@ -439,10 +439,6 @@ input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 4px color-mix(in s
 .page-enter-from { opacity: 0; transform: translateY(8px); }
 .page-leave-to { opacity: 0; }
 @keyframes rise-in { from { opacity: 0; transform: translateY(10px); } }
-.admin-content .card, .admin-content [class*="metric"], .admin-content [class*="stat"], .admin-content [class*="panel"] { animation: rise-in .35s ease backwards; }
-.admin-content > * > :nth-child(2) { animation-delay: .04s; }
-.admin-content > * > :nth-child(3) { animation-delay: .08s; }
-.admin-content > * > :nth-child(4) { animation-delay: .12s; }
 .admin-sidebar { box-shadow: 4px 0 28px -14px rgba(0, 0, 0, .45); }
 .admin-brand-mark { box-shadow: 0 8px 20px -6px rgba(0, 0, 0, .4), 0 0 0 1px rgba(255, 255, 255, .4) inset; }
 @media (prefers-reduced-motion: reduce) {

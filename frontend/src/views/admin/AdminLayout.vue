@@ -78,7 +78,7 @@
           <RouterLink to="/" class="admin-header-link"><ExternalLink :size="15" />View website</RouterLink>
         </div>
       </header>
-      <main class="admin-content"><router-view v-slot="{ Component, route: r }"><Transition name="page" mode="out-in"><component :is="Component" :key="r.path" /></Transition></router-view></main>
+      <main class="admin-content"><router-view v-slot="{ Component, route: r }"><Transition name="page" mode="out-in" @after-enter="onPageEnter"><component :is="Component" :key="r.path" /></Transition></router-view></main>
     </div>
   </div>
 </template>
@@ -87,12 +87,15 @@
 import {computed, onMounted, ref, watch} from 'vue'
 import {useRouter, useRoute} from 'vue-router'
 import {useAuthStore} from '../../stores/auth'
+import {revealIn} from '../../composables/useReveal'
 import SchoolLogo from '../../components/SchoolLogo.vue'
 import {useSchoolSettings} from '../../services/schoolSettings'
 import {SlidersHorizontal,KeyRound,GraduationCap,LayoutDashboard,Users,UserCheck,Clock,CheckCircle2,ClipboardCheck,FileText,Award,ArrowUpCircle,Wallet,CircleDollarSign,Receipt,Settings,Megaphone,Shield,Globe,ExternalLink,LogOut,Menu,ChevronDown,ChevronRight} from '@lucide/vue'
 
 const router=useRouter(),route=useRoute(),auth=useAuthStore()
 const sidebarOpen=ref(false),openStudents=ref(route.path.startsWith('/admin/students')),openTeachers=ref(route.path.startsWith('/admin/teachers'))
+let stopReveal=()=>{}
+function onPageEnter(el){ stopReveal(); stopReveal=revealIn(el) }
 const {school}=useSchoolSettings()
 const user=computed(()=>auth.user),roles=computed(()=>auth.roles),permissions=computed(()=>auth.permissions)
 const studentsActive=computed(()=>route.path.startsWith('/admin/students')),teachersActive=computed(()=>route.path.startsWith('/admin/teachers'))

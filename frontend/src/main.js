@@ -7,6 +7,7 @@ import './style.css'
 import './redesign.css'
 import './design-professional.css'
 import './design-executive.css'
+import './consistency.css'
 import { loadSchoolSettings } from './services/schoolSettings'
 import { applyCachedTheme } from './services/theme'
 applyCachedTheme()
