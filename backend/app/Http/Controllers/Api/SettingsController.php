@@ -17,6 +17,7 @@ class SettingsController extends Controller
         'sidebar' => 'dark',
         'radius' => 'rounded',
         'design' => 'professional',
+        'font' => 'jakarta',
     ];
 
     public function show(): JsonResponse
@@ -50,6 +51,7 @@ class SettingsController extends Controller
             'theme.sidebar' => 'nullable|in:dark,light,brand',
             'theme.radius' => 'nullable|in:sharp,rounded,pill',
             'theme.design' => 'nullable|in:professional,executive,modern',
+            'theme.font' => 'nullable|in:jakarta,inter,poppins,dmsans,nunito',
         ]);
 
         $setting = SchoolSetting::current();

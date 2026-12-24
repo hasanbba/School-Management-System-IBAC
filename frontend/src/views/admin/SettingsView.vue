@@ -70,6 +70,10 @@
               <b>{{ d.name }}</b><small>{{ d.hint }}</small>
             </button>
           </div>
+          <h2 class="gap">Font</h2>
+          <div class="st-fonts">
+            <button v-for="f in FONTS" :key="f.key" type="button" :class="{ on: form.theme.font === f.key }" :style="{ fontFamily: f.stack }" @click="form.theme.font = f.key"><b>{{ f.name }}</b><small>Aa Bb 123 · বাংলা লেখা</small></button>
+          </div>
           <h2 class="gap">Color theme</h2>
           <div class="st-presets">
             <button v-for="p in PRESETS" :key="p.key" type="button" :class="{ on: form.theme.preset === p.key }" @click="usePreset(p)">
@@ -103,7 +107,7 @@ import { onBeforeRouteLeave } from 'vue-router'
 import { Building2, Phone, ImageIcon, Palette, RotateCcw, Save, Upload, Trash2 } from '@lucide/vue'
 import api from '../../services/api'
 import SchoolLogo from '../../components/SchoolLogo.vue'
-import { PRESETS, DESIGNS, DEFAULT_THEME, applyTheme } from '../../services/theme'
+import { PRESETS, DESIGNS, FONTS, DEFAULT_THEME, applyTheme } from '../../services/theme'
 import { useSchoolSettings } from '../../services/schoolSettings'
 
 const { school, theme: liveTheme, setBranding } = useSchoolSettings()
@@ -260,6 +264,11 @@ onMounted(load)
 .st-hint { margin: 18px 0 0; color: var(--muted); font-size:.875rem; }
 @media (max-width: 860px) { .st-layout { grid-template-columns: 1fr; } .st-tabs { position: static; flex-direction: row; overflow-x: auto; } .st-page .st-tabs button { width: auto; } }
 @media (max-width: 640px) { .st-grid, .st-choice { grid-template-columns: 1fr; } }
+.st-fonts { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.st-page .st-fonts button { display: grid; gap: 2px; height: auto !important; min-height: 0 !important; padding: 10px 12px; border: 2px solid var(--line) !important; border-radius: 10px; background: #fff !important; color: var(--ink) !important; box-shadow: none !important; text-align: left; transform: none; cursor: pointer; }
+.st-page .st-fonts button.on { border-color: var(--green) !important; background: var(--green-pale) !important; }
+.st-fonts b { color: var(--ink-strong); font-size: 1rem; }
+.st-fonts small { color: var(--muted); font-size: .875rem; }
 .st-designs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .st-page .st-designs button { display: grid; gap: 4px; padding: 10px; border: 2px solid var(--line) !important; border-radius: 10px; background: #fff !important; color: var(--ink) !important; box-shadow: none !important; text-align: left; transform: none; height: auto !important; cursor: pointer; }
 .st-page .st-designs button.on { border-color: var(--green) !important; background: var(--green-pale) !important; }

@@ -1,5 +1,5 @@
 <template>
-<div style="font-family:system-ui;padding:20px">
+<div style="padding:20px">
 <h2>{{resource}}</h2>
 <a href="/admin">Back to Dashboard</a>
 <input v-model="search" placeholder="search" @input="load">

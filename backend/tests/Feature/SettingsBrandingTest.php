@@ -51,6 +51,7 @@ class SettingsBrandingTest extends TestCase
         ], ['Accept' => 'application/json'])->assertOk()
             ->assertJsonPath('theme.sidebar', 'light')
             ->assertJsonPath('theme.design', 'professional')
+            ->assertJsonPath('theme.font', 'jakarta')
             ->assertJsonPath('theme.accent', '#c59854');
 
         $setting = SchoolSetting::current();
@@ -77,6 +78,7 @@ class SettingsBrandingTest extends TestCase
         $this->postJson('/api/settings', ['theme' => ['primary' => 'red']])->assertUnprocessable()->assertJsonValidationErrors('theme.primary');
         $this->postJson('/api/settings', ['theme' => ['sidebar' => 'neon']])->assertUnprocessable();
         $this->postJson('/api/settings', ['theme' => ['design' => 'flashy']])->assertUnprocessable();
+        $this->postJson('/api/settings', ['theme' => ['font' => 'comic']])->assertUnprocessable();
         $this->postJson('/api/settings', ['website_url' => 'javascript:alert(1)'])->assertUnprocessable();
         $this->postJson('/api/settings', ['established_year' => '98'])->assertUnprocessable();
     }

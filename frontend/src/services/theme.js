@@ -13,7 +13,27 @@ export const DESIGNS = [
   { key: 'modern', name: 'Modern', hint: 'Soft, glassy, gradients' },
 ]
 
-export const DEFAULT_THEME = { preset: 'emerald', primary: '#147461', accent: '#c59854', sidebar: 'dark', radius: 'rounded', design: 'professional' }
+const BN = '"Hind Siliguri", "Nirmala UI", "Segoe UI", system-ui, -apple-system, Arial, sans-serif'
+const GF = 'https://fonts.googleapis.com/css2?family='
+export const FONTS = [
+  { key: 'jakarta', name: 'Plus Jakarta Sans', stack: `"Plus Jakarta Sans", ${BN}`, href: `${GF}Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap` },
+  { key: 'inter', name: 'Inter', stack: `Inter, "Noto Sans Bengali", ${BN}`, href: `${GF}Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap` },
+  { key: 'poppins', name: 'Poppins', stack: `Poppins, ${BN}`, href: `${GF}Poppins:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap` },
+  { key: 'dmsans', name: 'DM Sans', stack: `"DM Sans", ${BN}`, href: `${GF}DM+Sans:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap` },
+  { key: 'nunito', name: 'Nunito', stack: `Nunito, ${BN}`, href: `${GF}Nunito:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap` },
+]
+
+export const DEFAULT_THEME = { preset: 'emerald', primary: '#147461', accent: '#c59854', sidebar: 'dark', radius: 'rounded', design: 'professional', font: 'jakarta' }
+
+/** Loads the chosen web font once and points --font-sans at it, so every page and the sign-in use the same family. */
+function applyFont(key) {
+  const font = FONTS.find(f => f.key === key) || FONTS[0]
+  let link = document.getElementById('school-font')
+  if (!link) { link = document.createElement('link'); link.id = 'school-font'; link.rel = 'stylesheet'; document.head.appendChild(link) }
+  if (link.getAttribute('href') !== font.href) link.setAttribute('href', font.href)
+  document.documentElement.style.setProperty('--font-sans', font.stack)
+  return font.key
+}
 
 const CACHE_KEY = 'school_theme'
 
@@ -61,6 +81,7 @@ export function applyTheme(input) {
   set('--line', mix(theme.primary, '#ffffff', 0.86))
   theme.design = DESIGNS.some(d => d.key === theme.design) ? theme.design : DEFAULT_THEME.design
   document.documentElement.dataset.design = theme.design
+  theme.font = applyFont(theme.font)
   try { localStorage.setItem(CACHE_KEY, JSON.stringify(theme)) } catch { /* storage may be unavailable */ }
   const mode = ['dark', 'light', 'brand'].includes(theme.sidebar) ? theme.sidebar : 'dark'
   if (mode === 'light') {

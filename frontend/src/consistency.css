@@ -34,3 +34,32 @@ html body .admin-content :is([class*="status-pill"], [class*="state-pill"], [cla
 .rv { opacity: 0; transform: translateY(12px); }
 .rv.rv-in { opacity: 1; transform: none; transition: opacity .35s ease, transform .35s ease; transition-delay: var(--rv-delay, 0ms); }
 @media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; } }
+
+/* ===== Sidebar icons: each destination has its own color, so the menu reads at a glance ===== */
+.admin-nav [data-tone] { --tone: #6b7cff; }
+.admin-nav [data-tone="blue"] { --tone: #4c8dff; }
+.admin-nav [data-tone="sky"] { --tone: #2cb1f5; }
+.admin-nav [data-tone="cyan"] { --tone: #1fc0cf; }
+.admin-nav [data-tone="teal"] { --tone: #19b8a0; }
+.admin-nav [data-tone="green"] { --tone: #3fbf6a; }
+.admin-nav [data-tone="emerald"] { --tone: #22b573; }
+.admin-nav [data-tone="yellow"] { --tone: #f0b429; }
+.admin-nav [data-tone="amber"] { --tone: #f59e0b; }
+.admin-nav [data-tone="orange"] { --tone: #f97c3c; }
+.admin-nav [data-tone="red"] { --tone: #f2565f; }
+.admin-nav [data-tone="rose"] { --tone: #f0507f; }
+.admin-nav [data-tone="pink"] { --tone: #e255c1; }
+.admin-nav [data-tone="violet"] { --tone: #9a6bff; }
+.admin-nav [data-tone="indigo"] { --tone: #6f7bff; }
+
+html body .admin-nav :is(a.nav, button.nav-group)[data-tone] svg:not(.nav-chevron) { box-sizing: content-box; width: 17px; height: 17px; padding: 6px; border-radius: calc(var(--ctl-radius) + 1px); background: color-mix(in srgb, var(--tone) 20%, transparent); color: var(--tone); opacity: 1; stroke-width: 2.1; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), background .2s, color .2s, box-shadow .2s; }
+html body .admin-nav :is(a.nav, button.nav-group)[data-tone]:hover svg:not(.nav-chevron) { transform: translateY(-1px) scale(1.1) rotate(-5deg) !important; background: color-mix(in srgb, var(--tone) 32%, transparent); }
+html body .admin-nav :is(a.nav, button.nav-group)[data-tone].active svg:not(.nav-chevron) { background: var(--tone); color: #fff !important; box-shadow: 0 6px 14px -6px var(--tone); animation: nav-pop .4s ease; }
+html body .admin-nav :is(a.nav, button.nav-group)[data-tone].active::before { background: var(--tone); }
+html body .admin-nav :is(a.nav, button.nav-group)[data-tone].active { background: color-mix(in srgb, var(--tone) 14%, transparent) !important; }
+html[data-design="professional"] .admin-nav :is(a.nav, button.nav-group)[data-tone] svg:not(.nav-chevron), html[data-design="executive"] .admin-nav :is(a.nav, button.nav-group)[data-tone] svg:not(.nav-chevron) { box-sizing: content-box; padding: 6px; }
+html[data-design="executive"] .admin-nav :is(a.nav, button.nav-group)[data-tone] svg:not(.nav-chevron) { color: color-mix(in srgb, var(--tone) 80%, #000); }
+html[data-design="executive"] .admin-nav :is(a.nav, button.nav-group)[data-tone].active svg:not(.nav-chevron) { color: #fff !important; }
+@media (prefers-reduced-motion: reduce) { html body .admin-nav [data-tone] svg { animation: none !important; transition: none !important; } }
+html body .admin-nav :is(a.nav, button.nav-group) { height: auto !important; min-height: 42px !important; }
+html body .admin-nav .admin-subnav a.nav { min-height: 36px !important; }

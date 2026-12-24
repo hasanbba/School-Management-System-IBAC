@@ -469,11 +469,11 @@ onBeforeUnmount(() => { if (resolveDeletePromise) resolveDeletePromise(null) })
 .routine-delete-confirm { min-height: 40px; padding: 9px 14px; border: 1px solid #a33b35; border-radius: 10px; background: #a33b35; color: #fff; font: inherit; font-size:.875rem; font-weight: 700; cursor: pointer; }
 .routine-delete-confirm:disabled { opacity: .6; cursor: wait; }
 .routine-class-print-area { display: none; }
-.routine-print-header { margin: 0 0 5mm; padding: 0 0 3mm; border-bottom: 1.2pt solid #684f7d; color: #342644; font-family: Georgia, 'Times New Roman', serif; font-style: italic; text-align: center; }
+.routine-print-header { margin: 0 0 5mm; padding: 0 0 3mm; border-bottom: 1.2pt solid #684f7d; color: #342644; font-family: var(--font-sans); font-style: italic; text-align: center; }
 .routine-print-header h1 { margin: 0 0 2mm; color: #342644; font-size: 24pt; font-weight: 700; }
 .routine-print-header h2 { margin: 0 0 1mm; color: #514064; font-size: 17pt; font-weight: 700; }
 .routine-print-header h3 { margin: 0; color: #684f7d; font-size: 14pt; font-weight: 700; }
-.routine-print-table { width: 100%; table-layout: fixed; border: 1.2pt solid #594568; border-collapse: collapse; font-family: Georgia, 'Times New Roman', serif; }
+.routine-print-table { width: 100%; table-layout: fixed; border: 1.2pt solid #594568; border-collapse: collapse; font-family: var(--font-sans); }
 .routine-print-table th, .routine-print-table td { border: .6pt solid #8a7b93; text-align: center; }
 .routine-print-table-heading th { height: 17mm; padding: 2mm 1.5mm; background: #684f7d; color: #fff; font-size: 13pt; font-style: italic; }
 .routine-print-table-heading th b { display: block; color: #fff; font-size: 13pt; }

@@ -8,11 +8,11 @@
 
       <nav class="admin-nav">
         <div class="sec" v-if="can('view-dashboard') || can('manage-students') || can('manage-teachers') || can('manage-routine') || can('view-routine') || can('manage-attendance')">Workspace</div>
-        <RouterLink v-if="can('view-dashboard')" to="/admin" :class="nav('/admin')" @click="closeSidebar"><LayoutDashboard :size="17" />Overview</RouterLink>
+        <RouterLink v-if="can('view-dashboard')" to="/admin" :class="nav('/admin')" data-tone="blue" @click="closeSidebar"><LayoutDashboard :size="17" />Overview</RouterLink>
 
         <div v-if="can('manage-students')" class="nav-group-wrap">
-          <button class="nav-group" :class="{ active: studentsActive }" type="button" :aria-expanded="openStudents" :aria-current="studentsActive ? 'page' : undefined" @click="openStudents = !openStudents">
-            <span class="nav-group-label"><Users :size="17" />Students</span>
+          <button class="nav-group" data-tone="violet" :class="{ active: studentsActive }" type="button" :aria-expanded="openStudents" :aria-current="studentsActive ? 'page' : undefined" @click="openStudents = !openStudents">
+            <span class="nav-group-label"><GraduationCap :size="17" />Students</span>
             <ChevronDown v-if="openStudents" class="nav-chevron" :size="15" />
             <ChevronRight v-else class="nav-chevron" :size="15" />
           </button>
@@ -22,8 +22,8 @@
           </div>
         </div>
         <div v-if="can('manage-teachers')" class="nav-group-wrap">
-          <button class="nav-group" :class="{ active: teachersActive }" type="button" :aria-expanded="openTeachers" @click="openTeachers = !openTeachers">
-            <span class="nav-group-label"><UserCheck :size="17" />Teachers</span>
+          <button class="nav-group" data-tone="teal" :class="{ active: teachersActive }" type="button" :aria-expanded="openTeachers" @click="openTeachers = !openTeachers">
+            <span class="nav-group-label"><Presentation :size="17" />Teachers</span>
             <ChevronDown v-if="openTeachers" class="nav-chevron" :size="15" />
             <ChevronRight v-else class="nav-chevron" :size="15" />
           </button>
@@ -32,30 +32,30 @@
             <RouterLink to="/admin/teachers" :class="nav('/admin/teachers')" @click="closeSidebar">All Teachers</RouterLink>
           </div>
         </div>
-        <RouterLink v-if="can('manage-routine') || can('view-routine')" to="/admin/routine" :class="nav('/admin/routine')" @click="closeSidebar"><Clock :size="17" />Class routine</RouterLink>
-        <RouterLink v-if="can('manage-attendance')" to="/admin/attendance" :class="nav('/admin/attendance')" @click="closeSidebar"><CheckCircle2 :size="17" />Attendance</RouterLink>
-        <RouterLink v-if="can('manage-attendance')" to="/admin/teacher-attendance" :class="nav('/admin/teacher-attendance')" @click="closeSidebar"><ClipboardCheck :size="17" />Teacher attendance</RouterLink>
+        <RouterLink v-if="can('manage-routine') || can('view-routine')" to="/admin/routine" :class="nav('/admin/routine')" data-tone="teal" @click="closeSidebar"><CalendarClock :size="17" />Class routine</RouterLink>
+        <RouterLink v-if="can('manage-attendance')" to="/admin/attendance" :class="nav('/admin/attendance')" data-tone="green" @click="closeSidebar"><CalendarCheck :size="17" />Attendance</RouterLink>
+        <RouterLink v-if="can('manage-attendance')" to="/admin/teacher-attendance" :class="nav('/admin/teacher-attendance')" data-tone="cyan" @click="closeSidebar"><UserRoundCheck :size="17" />Teacher attendance</RouterLink>
 
         <div class="sec" v-if="can('manage-exams') || can('manage-students')">Academics</div>
-        <RouterLink v-if="can('manage-exams')" to="/admin/exams" :class="nav('/admin/exams')" @click="closeSidebar"><FileText :size="17" />Exams & marks</RouterLink>
-        <RouterLink v-if="can('manage-exams')" to="/admin/exam-schedule" :class="nav('/admin/exam-schedule')" @click="closeSidebar"><Clock :size="17" />Exam schedule</RouterLink>
-        <RouterLink v-if="can('manage-exams')" to="/admin/results" :class="nav('/admin/results')" @click="closeSidebar"><Award :size="17" />Result cards</RouterLink>
-        <RouterLink v-if="can('manage-exams')" to="/admin/admit-cards" :class="nav('/admin/admit-cards')" @click="closeSidebar"><ClipboardCheck :size="17" />Admit cards</RouterLink>
-        <RouterLink v-if="can('manage-students')" to="/admin/promotion" :class="nav('/admin/promotion')" @click="closeSidebar"><ArrowUpCircle :size="17" />Promotion</RouterLink>
+        <RouterLink v-if="can('manage-exams')" to="/admin/exams" :class="nav('/admin/exams')" data-tone="orange" @click="closeSidebar"><NotebookPen :size="17" />Exams & marks</RouterLink>
+        <RouterLink v-if="can('manage-exams')" to="/admin/exam-schedule" :class="nav('/admin/exam-schedule')" data-tone="amber" @click="closeSidebar"><CalendarRange :size="17" />Exam schedule</RouterLink>
+        <RouterLink v-if="can('manage-exams')" to="/admin/results" :class="nav('/admin/results')" data-tone="yellow" @click="closeSidebar"><Trophy :size="17" />Result cards</RouterLink>
+        <RouterLink v-if="can('manage-exams')" to="/admin/admit-cards" :class="nav('/admin/admit-cards')" data-tone="pink" @click="closeSidebar"><IdCard :size="17" />Admit cards</RouterLink>
+        <RouterLink v-if="can('manage-students')" to="/admin/promotion" :class="nav('/admin/promotion')" data-tone="green" @click="closeSidebar"><TrendingUp :size="17" />Promotion</RouterLink>
 
         <div class="sec" v-if="can('manage-fees') || can('manage-accounts')">Finance</div>
-        <RouterLink v-if="can('manage-fees')" to="/admin/fee" :class="nav('/admin/fee')" @click="closeSidebar"><Wallet :size="17" />Fee collection</RouterLink>
-        <RouterLink v-if="can('manage-fees')" to="/admin/fee-due" :class="nav('/admin/fee-due')" @click="closeSidebar"><CircleDollarSign :size="17" />Fee due</RouterLink>
-        <RouterLink v-if="can('manage-accounts')" to="/admin/accounts" :class="nav('/admin/accounts')" @click="closeSidebar"><Receipt :size="17" />Accounts</RouterLink>
+        <RouterLink v-if="can('manage-fees')" to="/admin/fee" :class="nav('/admin/fee')" data-tone="emerald" @click="closeSidebar"><HandCoins :size="17" />Fee collection</RouterLink>
+        <RouterLink v-if="can('manage-fees')" to="/admin/fee-due" :class="nav('/admin/fee-due')" data-tone="red" @click="closeSidebar"><BellRing :size="17" />Fee due</RouterLink>
+        <RouterLink v-if="can('manage-accounts')" to="/admin/accounts" :class="nav('/admin/accounts')" data-tone="indigo" @click="closeSidebar"><Landmark :size="17" />Accounts</RouterLink>
 
         <div class="sec" v-if="can('manage-academic') || can('manage-notices') || can('manage-users')">Administration</div>
-        <RouterLink v-if="can('manage-academic')" to="/admin/setup" :class="nav('/admin/setup')" @click="closeSidebar"><Settings :size="17" />School setup</RouterLink>
-        <RouterLink v-if="can('manage-notices')" to="/admin/notices" :class="nav('/admin/notices')" @click="closeSidebar"><Megaphone :size="17" />Notices</RouterLink>
-        <RouterLink v-if="can('manage-users') && can('manage-roles')" to="/admin/users" :class="nav('/admin/users')" @click="closeSidebar"><Shield :size="17" />Users & roles</RouterLink>
-        <RouterLink v-if="roles.includes('Teacher')" to="/teacher" :class="nav('/teacher')" @click="closeSidebar"><GraduationCap :size="17" />My teacher portal</RouterLink>
-        <RouterLink v-if="roles.includes('Admin')" to="/admin/activity-log" :class="nav('/admin/activity-log')" @click="closeSidebar"><ClipboardCheck :size="17" />Activity log</RouterLink>
-        <RouterLink v-if="can('manage-settings')" to="/admin/settings" :class="nav('/admin/settings')" @click="closeSidebar"><SlidersHorizontal :size="17" />Settings & branding</RouterLink>
-        <RouterLink v-if="can('manage-notices')" to="/admin/website" :class="nav('/admin/website')" @click="closeSidebar"><Globe :size="17" />Website content</RouterLink>
+        <RouterLink v-if="can('manage-academic')" to="/admin/setup" :class="nav('/admin/setup')" data-tone="blue" @click="closeSidebar"><School :size="17" />School setup</RouterLink>
+        <RouterLink v-if="can('manage-notices')" to="/admin/notices" :class="nav('/admin/notices')" data-tone="rose" @click="closeSidebar"><Megaphone :size="17" />Notices</RouterLink>
+        <RouterLink v-if="can('manage-users') && can('manage-roles')" to="/admin/users" :class="nav('/admin/users')" data-tone="violet" @click="closeSidebar"><ShieldCheck :size="17" />Users & roles</RouterLink>
+        <RouterLink v-if="roles.includes('Teacher')" to="/teacher" :class="nav('/teacher')" data-tone="teal" @click="closeSidebar"><GraduationCap :size="17" />My teacher portal</RouterLink>
+        <RouterLink v-if="roles.includes('Admin')" to="/admin/activity-log" :class="nav('/admin/activity-log')" data-tone="cyan" @click="closeSidebar"><Activity :size="17" />Activity log</RouterLink>
+        <RouterLink v-if="can('manage-settings')" to="/admin/settings" :class="nav('/admin/settings')" data-tone="pink" @click="closeSidebar"><Palette :size="17" />Settings & branding</RouterLink>
+        <RouterLink v-if="can('manage-notices')" to="/admin/website" :class="nav('/admin/website')" data-tone="sky" @click="closeSidebar"><Globe :size="17" />Website content</RouterLink>
       </nav>
 
       <div class="admin-sidebar-footer">
@@ -90,7 +90,7 @@ import {useAuthStore} from '../../stores/auth'
 import {revealIn} from '../../composables/useReveal'
 import SchoolLogo from '../../components/SchoolLogo.vue'
 import {useSchoolSettings} from '../../services/schoolSettings'
-import {SlidersHorizontal,KeyRound,GraduationCap,LayoutDashboard,Users,UserCheck,Clock,CheckCircle2,ClipboardCheck,FileText,Award,ArrowUpCircle,Wallet,CircleDollarSign,Receipt,Settings,Megaphone,Shield,Globe,ExternalLink,LogOut,Menu,ChevronDown,ChevronRight} from '@lucide/vue'
+import {Presentation,CalendarClock,CalendarCheck,UserRoundCheck,NotebookPen,CalendarRange,Trophy,IdCard,TrendingUp,HandCoins,BellRing,Landmark,School,ShieldCheck,Activity,Palette,KeyRound,GraduationCap,LayoutDashboard,Users,UserCheck,Clock,CheckCircle2,ClipboardCheck,FileText,Award,ArrowUpCircle,Wallet,CircleDollarSign,Receipt,Settings,Megaphone,Shield,Globe,ExternalLink,LogOut,Menu,ChevronDown,ChevronRight} from '@lucide/vue'
 
 const router=useRouter(),route=useRoute(),auth=useAuthStore()
 const sidebarOpen=ref(false),openStudents=ref(route.path.startsWith('/admin/students')),openTeachers=ref(route.path.startsWith('/admin/teachers'))
