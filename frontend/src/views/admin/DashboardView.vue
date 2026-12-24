@@ -7,7 +7,14 @@
         <p>Your school at a glance. People, learning and finances in one place.</p>
         <div class="dashboard-hero-meta"><span><CalendarDays :size="15" /> {{ todayLabel }}</span><i></i><span>Academic year <b>{{ data.academic_year || 'Not configured' }}</b></span></div>
       </div>
-      <div class="dashboard-hero-art" aria-hidden="true"><span class="hero-ring ring-one"></span><span class="hero-ring ring-two"></span><span class="hero-orb"><GraduationCap :size="48" stroke-width="1.35" /></span><span class="hero-spark spark-one">✦</span><span class="hero-spark spark-two">✦</span></div>
+      <div class="dashboard-hero-live" aria-live="off">
+        <div class="live-clock"><Clock3 :size="16" /><b>{{ clockLabel }}</b></div>
+        <div v-if="metricsReady" class="live-ring" :title="`${data.attendance_today || 0} attendance records marked today`">
+          <svg viewBox="0 0 80 80" role="img" :aria-label="`Attendance marked for ${attendancePercent}% of students today`"><circle cx="40" cy="40" r="34" class="ring-track" /><circle cx="40" cy="40" r="34" class="ring-value" :stroke-dasharray="ringCircumference" :stroke-dashoffset="ringOffset" /></svg>
+          <span><b>{{ attendancePercent }}%</b><small>marked</small></span>
+        </div>
+        <small v-if="updatedLabel" class="live-updated">Updated {{ updatedLabel }}</small>
+      </div>
       <button class="dashboard-refresh" type="button" :disabled="loading" aria-label="Refresh dashboard" title="Refresh dashboard" @click="loadDashboard"><RefreshCw :size="16" :class="{ spinning: loading }" /></button>
     </section>
 
@@ -74,7 +81,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import CountUp from '../../components/CountUp.vue'
 import api from '../../services/api'
 import { useAuthStore } from '../../stores/auth'
@@ -82,6 +89,18 @@ import { Activity, ArrowUpRight, BookOpen, CalendarDays, CheckCircle2, ChevronRi
 
 const auth = useAuthStore()
 const data = ref({}), loading = ref(false), error = ref('')
+const now = ref(new Date()), loadedAt = ref(null)
+let clockTimer = 0
+const clockLabel = computed(() => now.value.toLocaleTimeString('en-BD', { hour: 'numeric', minute: '2-digit' }))
+const updatedLabel = computed(() => {
+  if (!loadedAt.value) return ''
+  const minutes = Math.floor((now.value - loadedAt.value) / 60000)
+  return minutes < 1 ? 'just now' : minutes === 1 ? '1 min ago' : `${minutes} min ago`
+})
+const metricsReady = computed(() => Number(data.value.students) > 0)
+const attendancePercent = computed(() => Math.min(100, Math.round((Number(data.value.attendance_today || 0) / Math.max(1, Number(data.value.students || 0))) * 100)))
+const ringCircumference = 2 * Math.PI * 34
+const ringOffset = computed(() => ringCircumference * (1 - attendancePercent.value / 100))
 const firstName = computed(() => auth.user?.name?.trim().split(/\s+/)[0] || 'there')
 const currentHour = new Date().getHours()
 const greeting = currentHour < 12 ? 'Good morning' : currentHour < 17 ? 'Good afternoon' : 'Good evening'
@@ -170,11 +189,13 @@ async function loadDashboard() {
   try {
     const response = await api.get('/dashboard')
     data.value = { ...response.data, net_balance: Number(response.data.income || 0) - Number(response.data.expense || 0) }
+    loadedAt.value = new Date()
   } catch (exception) {
     error.value = exception.response?.data?.message || 'Dashboard information could not be loaded.'
   } finally { loading.value = false }
 }
-onMounted(loadDashboard)
+onMounted(() => { loadDashboard(); clockTimer = window.setInterval(() => { now.value = new Date() }, 30000) })
+onBeforeUnmount(() => window.clearInterval(clockTimer))
 </script>
 
 <style scoped>
@@ -185,4 +206,71 @@ onMounted(loadDashboard)
 .dashboard-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.chart-panel{padding:20px 20px 13px}.chart-panel .dashboard-section-heading{margin-bottom:9px}.chart-caption{color:#899994;font-size:.875rem;text-align:right}.chart-legend{display:flex;flex-wrap:wrap;gap:12px;margin:2px 0 4px 38px;color:#788983;font-size:.875rem}.chart-legend span{display:inline-flex;align-items:center;gap:5px}.chart-legend i{width:8px;height:8px;border-radius:3px}.legend-present,.legend-fees{background:#3d9676}.legend-absent,.legend-expense{background:#d87c72}.legend-leave{background:#d8b15e}.legend-income{background:#7294bb}.chart-canvas{width:100%;min-height:160px}.chart-canvas svg{display:block;width:100%;height:auto;overflow:visible}.chart-grid-line{stroke:#e9efeb;stroke-width:1;stroke-dasharray:3 4}.chart-axis-label{fill:#8a9993;font-family:inherit;font-size:.875rem}.chart-bar-present,.chart-bar-fees{fill:#3d9676}.chart-bar-absent,.chart-bar-expense{fill:#d87c72}.chart-bar-leave{fill:#d8b15e}.chart-bar-income{fill:#7294bb}.chart-empty{display:flex;min-height:170px;align-items:center;justify-content:center;flex-direction:column;gap:9px;color:#84948d;font-size:.875rem;text-align:center}.chart-empty svg{color:#86a194}
 @media(max-width:820px){.dashboard-charts{grid-template-columns:1fr}}
 @media(max-width:520px){.chart-panel{padding:16px 12px 10px}.chart-caption{max-width:100px}.chart-legend{gap:8px;margin-left:0;font-size:.875rem}.chart-axis-label{font-size:.875rem}}
+</style>
+
+<style>
+/* Light, colorful dashboard. Unscoped and prefixed so it wins in every design. */
+html body .dashboard-page { --d-green: #1e9e5a; --d-blue: #2f6fe4; --d-violet: #7c4dff; --d-gold: #d98a00; --d-teal: #0f9d94; --d-rose: #e0446b; --d-slate: #52617d; gap: 18px; }
+html body .dashboard-page .dashboard-hero { position: relative; min-height: 0; padding: 26px 30px; overflow: hidden; border: 1px solid #e3ecfb; border-radius: var(--card-radius, 14px); background: radial-gradient(520px 220px at 100% 0%, #ffe9d6, transparent 70%), radial-gradient(520px 260px at 0% 100%, #d9f5ec, transparent 70%), linear-gradient(120deg, #eaf1ff, #f3ecff 55%, #fff1f6); box-shadow: 0 10px 30px -22px rgba(60, 80, 160, .5); }
+html body .dashboard-page .dashboard-hero::after { display: block; top: 0; right: 0; bottom: auto; left: 0; height: 4px; background: linear-gradient(90deg, var(--d-blue), var(--d-violet), var(--d-rose), var(--d-gold), var(--d-green)); }
+html body .dashboard-page .dashboard-hero-art { display: none; }
+html body .dashboard-page .dashboard-hero h1, html body .admin-content .dashboard-page .dashboard-hero h1 { color: #1c2540; font-size: 1.75rem; letter-spacing: -.02em; -webkit-text-fill-color: #1c2540; background: none; }
+html body .dashboard-page .dashboard-hero p { color: #53607f; }
+html body .dashboard-page .dashboard-kicker { width: fit-content; padding: 4px 12px; border: 1px solid #d7e2fb; border-radius: 999px; background: #fff; color: var(--d-blue); }
+html body .dashboard-page .dashboard-kicker-dot { background: var(--d-blue); box-shadow: 0 0 0 3px #dbe7ff; }
+html body .dashboard-page .dashboard-hero-meta, html body .dashboard-page .dashboard-hero-meta b { color: #3d4a6b; }
+html body .dashboard-page .dashboard-hero-meta i { background: #aab6d6; }
+html body .dashboard-page .dashboard-refresh { border: 1px solid #d7e2fb !important; background: #fff !important; color: var(--d-blue) !important; box-shadow: none !important; }
+.dashboard-hero-live { position: relative; z-index: 2; display: flex; align-items: center; gap: 16px; margin-left: auto; padding-right: 52px; }
+.live-clock { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border: 1px solid #d7e2fb; border-radius: 999px; background: #fff; color: var(--d-blue); font-size: .875rem; }
+.live-clock b { color: #1c2540; font-variant-numeric: tabular-nums; }
+.live-ring { position: relative; display: grid; width: 100px; height: 100px; place-items: center; }
+.live-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.live-ring .ring-track { fill: #fff; stroke: #e3e9f7; stroke-width: 8; }
+.live-ring .ring-value { fill: none; stroke: var(--d-green); stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset .9s cubic-bezier(.4, 0, .2, 1); }
+.live-ring span { position: relative; display: grid; text-align: center; line-height: 1.1; }
+.live-ring b { color: #1c2540; font-size: 1.125rem; }
+.live-ring small { color: #53607f; font-size: .875rem; }
+.live-updated { position: absolute; right: 52px; bottom: -18px; color: #6b7798; font-size: .875rem; white-space: nowrap; }
+@media (max-width: 820px) { .dashboard-hero-live { display: none; } }
+
+html body .dashboard-page .metric-card { --t-bg: #eaeef5; --t-fg: var(--d-slate); border: 1px solid color-mix(in srgb, var(--t-fg) 16%, #fff); border-radius: var(--card-radius, 14px); background: linear-gradient(145deg, var(--t-bg), #fff 130%); box-shadow: 0 10px 24px -20px var(--t-fg); transition: transform .2s ease, box-shadow .2s ease; }
+html body .dashboard-page .metric-card:hover { transform: translateY(-3px); box-shadow: 0 18px 30px -20px var(--t-fg); }
+html body .dashboard-page .metric-green { --t-bg: #e3f7ec; --t-fg: var(--d-green); }
+html body .dashboard-page .metric-blue { --t-bg: #e3edff; --t-fg: var(--d-blue); }
+html body .dashboard-page .metric-violet { --t-bg: #eee8ff; --t-fg: var(--d-violet); }
+html body .dashboard-page .metric-gold { --t-bg: #fff2d6; --t-fg: var(--d-gold); }
+html body .dashboard-page .metric-teal { --t-bg: #dcf6f3; --t-fg: var(--d-teal); }
+html body .dashboard-page .metric-rose { --t-bg: #ffe5ec; --t-fg: var(--d-rose); }
+html body .dashboard-page .metric-slate { --t-bg: #e8edf6; --t-fg: var(--d-slate); }
+html body .dashboard-page .metric-icon { background: #fff !important; color: var(--t-fg) !important; box-shadow: 0 6px 14px -8px var(--t-fg); }
+html body .dashboard-page .metric-copy strong { color: var(--t-fg); }
+html body .dashboard-page .metric-watermark { color: var(--t-fg); opacity: .12; }
+
+html body .dashboard-page .dashboard-panel { border: 1px solid #e6ecf7; border-radius: var(--card-radius, 14px); background: #fff; box-shadow: 0 10px 26px -22px rgba(50, 70, 140, .5); }
+html body .dashboard-page .dashboard-section-kicker { color: var(--d-violet); }
+html body .dashboard-page .chart-bar-present, html body .dashboard-page .chart-bar-fees { fill: #3ec28f; }
+html body .dashboard-page .chart-bar-absent, html body .dashboard-page .chart-bar-expense { fill: #ff7a8a; }
+html body .dashboard-page .chart-bar-leave { fill: #ffc24b; }
+html body .dashboard-page .chart-bar-income { fill: #6c9bff; }
+html body .dashboard-page .legend-present, html body .dashboard-page .legend-fees { background: #3ec28f; }
+html body .dashboard-page .legend-absent, html body .dashboard-page .legend-expense { background: #ff7a8a; }
+html body .dashboard-page .legend-leave { background: #ffc24b; }
+html body .dashboard-page .legend-income { background: #6c9bff; }
+
+html body .dashboard-page .dashboard-shortcut { --t-bg: #eaeef5; --t-fg: var(--d-slate); border: 1px solid color-mix(in srgb, var(--t-fg) 14%, #fff); border-radius: var(--card-radius, 12px); background: var(--t-bg); transition: transform .2s ease, box-shadow .2s ease; }
+html body .dashboard-page .dashboard-shortcut:hover { transform: translateY(-3px); box-shadow: 0 14px 24px -18px var(--t-fg); }
+html body .dashboard-page .shortcut-green { --t-bg: #e3f7ec; --t-fg: var(--d-green); }
+html body .dashboard-page .shortcut-blue { --t-bg: #e3edff; --t-fg: var(--d-blue); }
+html body .dashboard-page .shortcut-violet { --t-bg: #eee8ff; --t-fg: var(--d-violet); }
+html body .dashboard-page .shortcut-gold { --t-bg: #fff2d6; --t-fg: var(--d-gold); }
+html body .dashboard-page .shortcut-teal { --t-bg: #dcf6f3; --t-fg: var(--d-teal); }
+html body .dashboard-page .shortcut-rose { --t-bg: #ffe5ec; --t-fg: var(--d-rose); }
+html body .dashboard-page .shortcut-slate { --t-bg: #e8edf6; --t-fg: var(--d-slate); }
+html body .dashboard-page .shortcut-icon { background: #fff !important; color: var(--t-fg) !important; }
+html body .dashboard-page .shortcut-copy b { color: #1c2540; }
+html body .dashboard-page .shortcut-arrow { color: var(--t-fg); }
+html body .dashboard-page .notice-icon { background: #fff2d6; color: var(--d-gold); }
+html body .dashboard-page .dashboard-notice:hover { background: #fffaf0; }
+@media (prefers-reduced-motion: reduce) { html body .dashboard-page .metric-card, html body .dashboard-page .dashboard-shortcut { transition: none; } .live-ring .ring-value { transition: none; } }
 </style>
