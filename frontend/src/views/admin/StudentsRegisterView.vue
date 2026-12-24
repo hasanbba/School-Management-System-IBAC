@@ -23,7 +23,8 @@
       </nav>
 
       <section v-show="step === 0" class="register-section">
-        <div class="register-fields">
+        <div class="register-split">
+        <div class="register-fields register-fields-two">
           <label>Student name (Bangla)<input v-model="form.name_bangla" placeholder="বাংলায় নাম লিখুন"></label>
           <label><span>Student name (English)<span class="required-mark" title="Required" aria-label="required">*</span></span><input v-model="form.name" placeholder="Full name in English" required></label>
           <label>Gender<SmartSelect v-model="form.gender" :options="['Male', 'Female', 'Other']" /></label>
@@ -37,7 +38,13 @@
           <label>Academic session<SmartSelect v-model="form.academic_year_id" :options="years" value-key="id" label-key="name" :empty-label="loading ? 'Loading sessions…' : 'Select session'" :disabled="loading || !!loadError" /></label>
           <label>Roll number<input v-model="form.roll_no" placeholder="Roll number"></label>
           <label>Enrollment status<SmartSelect v-model="form.status" :options="['active', 'inactive']" /></label>
-          <label class="register-field-wide">Student photo<span class="photo-pick"><span class="photo-preview"><img v-if="photoPreview" :src="photoPreview" alt="Selected photo preview"><span v-else>No photo</span></span><input ref="photoInput" type="file" accept="image/*" @change="onPhoto"></span><span class="field-hint">Upload a recent photo. Supported formats depend on your school setup.</span></label>
+        </div>
+        <aside class="photo-card">
+          <h3>Student photo</h3>
+          <span class="photo-preview"><img v-if="photoPreview" :src="photoPreview" alt="Selected photo preview"><span v-else>No photo selected</span></span>
+          <label class="photo-upload">Choose photo<input ref="photoInput" type="file" accept="image/*" @change="onPhoto"></label>
+          <span class="field-hint">Upload a recent photo. JPG or PNG.</span>
+        </aside>
         </div>
       </section>
 
@@ -358,4 +365,11 @@ onMounted(load)
 .photo-preview { display: grid; width: 96px; height: 96px; flex: 0 0 96px; place-items: center; overflow: hidden; border: 1px dashed var(--line); border-radius: 12px; background: #f4f7fb; color: var(--muted); font-size: .875rem; font-weight: 500; }
 .photo-preview img { width: 100%; height: 100%; object-fit: cover; }
 .photo-pick input[type="file"] { flex: 1; min-width: 0; }
+.register-split { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 24px; align-items: start; }
+.photo-card { display: grid; justify-items: center; gap: 12px; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: #f8faff; text-align: center; }
+.photo-card h3 { margin: 0; }
+.photo-card .photo-preview { width: 160px; height: 200px; flex: none; }
+.photo-upload { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 16px; border-radius: 8px; background: var(--green); color: #fff; font-size: .875rem; font-weight: 700; cursor: pointer; overflow: hidden; }
+.photo-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+@media (max-width: 900px) { .register-split { grid-template-columns: minmax(0, 1fr); } }
 </style>
