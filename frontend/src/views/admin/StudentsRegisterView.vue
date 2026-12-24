@@ -365,10 +365,13 @@ onMounted(load)
 .photo-preview { display: grid; width: 96px; height: 96px; flex: 0 0 96px; place-items: center; overflow: hidden; border: 1px dashed var(--line); border-radius: 12px; background: #f4f7fb; color: var(--muted); font-size: .875rem; font-weight: 500; }
 .photo-preview img { width: 100%; height: 100%; object-fit: cover; }
 .photo-pick input[type="file"] { flex: 1; min-width: 0; }
-.register-split { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 24px; align-items: start; }
-.photo-card { display: grid; justify-items: center; gap: 12px; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: #f8faff; text-align: center; }
+.register-split { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 24px; align-items: start; }
+.photo-card { display: grid; justify-items: center; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: #fff; text-align: center; }
 .photo-card h3 { margin: 0; }
-.photo-card .photo-preview { width: 160px; height: 200px; flex: none; }
+.photo-card h3 { font-size: 1rem !important; }
+.photo-card .photo-preview { width: 100%; height: auto; aspect-ratio: 35 / 45; border-radius: 8px; }
+.photo-card .photo-upload { width: 100%; }
+.photo-card .field-hint { font-size: .875rem; }
 .photo-upload { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 16px; border-radius: 8px; background: var(--green); color: #fff; font-size: .875rem; font-weight: 700; cursor: pointer; overflow: hidden; }
 .photo-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 @media (max-width: 900px) { .register-split { grid-template-columns: minmax(0, 1fr); } }
