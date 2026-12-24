@@ -23,10 +23,6 @@
       </nav>
 
       <section v-show="step === 0" class="register-section">
-        <div class="register-section-heading">
-          <span class="register-section-index">01</span>
-          <div><h2>Student information</h2><p>Personal details and academic placement</p></div>
-        </div>
         <div class="register-fields">
           <label>Student name (Bangla)<input v-model="form.name_bangla" placeholder="বাংলায় নাম লিখুন"></label>
           <label>Student name (English)<input v-model="form.name" placeholder="Full name in English" required></label>
@@ -46,10 +42,7 @@
       </section>
 
       <section v-show="step === 1" class="register-section">
-        <div class="register-section-heading">
-          <span class="register-section-index">02</span>
-          <div><h2>Permanent address</h2><p>Student’s permanent residence</p></div>
-        </div>
+        <h3 class="register-subhead">Permanent address</h3>
         <div class="register-fields">
           <label>Village<input v-model="form.permanent_village" placeholder="Village"></label>
           <label>Post office<input v-model="form.permanent_post_office" placeholder="Post office"></label>
@@ -59,10 +52,7 @@
       </section>
 
       <section v-show="step === 1" class="register-section">
-        <div class="register-section-heading">
-          <span class="register-section-index">03</span>
-          <div><h2>Current address</h2><p>Student’s present residence</p></div>
-        </div>
+        <h3 class="register-subhead">Current address</h3>
         <div class="register-fields">
           <label>House<input v-model="form.current_house" placeholder="House or building"></label>
           <label>Road<input v-model="form.current_road" placeholder="Road"></label>
@@ -73,10 +63,7 @@
       </section>
 
       <section v-show="step === 3" class="register-section">
-        <div class="register-section-heading">
-          <span class="register-section-index">04</span>
-          <div><h2>Previous school</h2><p>Most recent school information</p></div>
-        </div>
+        <h3 class="register-subhead">Previous school</h3>
         <div class="register-fields register-fields-two">
           <label>School name and address<input v-model="form.previous_school" placeholder="Previous school name and address"></label>
           <label>Previous class<input v-model="form.previous_class" placeholder="Previous class"></label>
@@ -84,10 +71,7 @@
       </section>
 
       <section v-show="step === 2" class="register-section">
-        <div class="register-section-heading">
-          <span class="register-section-index">05</span>
-          <div><h2>Parent and guardian</h2><p>Parent names and primary guardian contact</p></div>
-        </div>
+        <h3 class="register-subhead">Parent and guardian</h3>
         <div class="register-fields">
           <label>Father’s name (Bangla)<input v-model="form.guardian.father_name_bangla" placeholder="Father’s name in Bangla"></label>
           <label>Father’s name (English)<input v-model="form.guardian.father_name_english" placeholder="Father’s name in English"></label>
@@ -100,10 +84,7 @@
       </section>
 
       <section v-show="step === 2" class="register-section">
-        <div class="register-section-heading">
-          <span class="register-section-index">06</span>
-          <div><h2>Parent professions</h2><p>Occupation and office contact information</p></div>
-        </div>
+        <h3 class="register-subhead">Parent professions</h3>
         <div class="register-fields">
           <label>Father’s profession<input v-model="form.guardian.father_profession" placeholder="Profession"></label>
           <label>Father’s office address<input v-model="form.guardian.father_office_address" placeholder="Office address"></label>
@@ -116,10 +97,7 @@
       </section>
 
       <section v-show="step === 3" class="register-section register-review">
-        <div class="register-section-heading">
-          <span class="register-section-index"><Check :size="16" /></span>
-          <div><h2>Review and save</h2><p>Check the key details before creating the admission record</p></div>
-        </div>
+        <h3 class="register-subhead">Review and save</h3>
         <dl class="review-grid">
           <div v-for="row in reviewRows" :key="row.label"><dt>{{ row.label }}</dt><dd>{{ row.value || '—' }}</dd></div>
         </dl>
@@ -300,6 +278,7 @@ onMounted(load)
 </script>
 
 <style scoped>
+.register-subhead { margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); color: var(--ink-strong); font-size: 1rem; font-weight: 700; }
 
 .wizard-steps { margin: 0 0 18px; padding: 16px 18px 0; border: 1px solid var(--line); border-radius: var(--card-radius, 12px); background: #fff; }
 .wizard-steps ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
