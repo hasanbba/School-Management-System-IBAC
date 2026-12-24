@@ -3,10 +3,10 @@
     <header class="teachers-heading">
       <div><p class="teachers-eyebrow">Faculty records</p><h1>{{ inTrash ? 'Deleted teachers' : 'All teachers' }}</h1><p class="teachers-intro">Search, filter and manage teacher profiles.</p></div>
       <div class="teachers-heading-actions">
-        <button class="btn-secondary" type="button" @click="downloadTemplate">Download CSV template</button>
+        <button v-if="!inTrash" class="btn-secondary" type="button" @click="downloadTemplate"><FileDown :size="15" /> CSV template</button>
         <button v-if="!inTrash" type="button" @click="openImport"><FileUp :size="15" /> Import CSV</button>
         <button class="btn-secondary" type="button" :disabled="exporting || !pagination.total" @click="exportCsv"><Download :size="15" /> {{ exporting ? 'Preparing…' : 'Export CSV' }}</button>
-        <RouterLink v-if="!inTrash" to="/admin/teachers/register" class="new-teacher-link">New teacher</RouterLink>
+        <RouterLink v-if="!inTrash" to="/admin/teachers/register" class="new-teacher-link"><Plus :size="15" /> New teacher</RouterLink>
         <input ref="importInput" class="visually-hidden" type="file" accept=".csv,text/csv" @change="importCsv">
       </div>
     </header>
@@ -104,7 +104,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } 
 import api from '../../services/api'
 import CountUp from '../../components/CountUp.vue'
 import { mediaUrl } from '../../services/media'
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Columns3, Download, Eye, FileUp, Pencil, RotateCcw, Search, Trash2, UserPlus, UsersRound } from '@lucide/vue'
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Columns3, Download, Eye, FileDown, FileUp, Pencil, Plus, RotateCcw, Search, Trash2, UserPlus, UsersRound } from '@lucide/vue'
 
 const columns = [
   { key: 'name', label: 'Name' }, { key: 'email', label: 'Email' }, { key: 'phone', label: 'Phone' },
