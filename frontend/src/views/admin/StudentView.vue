@@ -254,7 +254,7 @@ onMounted(async () => {
 .sheet-signatures span { display: block; margin-top: 1.5mm; font-size: 12px; font-weight: 700; }
 .sheet-signatures small { font-weight: 500; }
 .sheet-footer { display: flex; justify-content: space-between; gap: 8mm; margin-top: 5mm; padding-top: 2mm; border-top: 1px solid #9aa3ae; color: #555; font-size: 11px; }
-@media (max-width: 800px) {
+@media screen and (max-width: 800px) {
   .sheet-toolbar { align-items: flex-start; flex-direction: column; }
   .admission-sheet { padding: 8mm 5mm; }
   .sheet-letterhead { grid-template-columns: 16mm 1fr; }
