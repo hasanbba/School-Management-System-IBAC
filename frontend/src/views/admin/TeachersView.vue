@@ -12,9 +12,16 @@
     </header>
 
     <div class="teachers-tabs" role="tablist" aria-label="Teacher records">
-      <button type="button" role="tab" :aria-selected="!inTrash" :class="{ selected: !inTrash }" @click="setView(false)">Active teachers</button>
+      <button type="button" role="tab" :aria-selected="!inTrash" :class="{ selected: !inTrash }" @click="setView(false)"><UsersRound :size="15" /> Active teachers</button>
       <button type="button" role="tab" :aria-selected="inTrash" :class="{ selected: inTrash }" :disabled="!softDeleteReady" @click="setView(true)"><Trash2 :size="15" /> Trash</button>
     </div>
+
+    <section class="stu-stats" aria-label="Teacher summary">
+      <article v-for="card in summaryCards" :key="card.label" class="stu-stat" :style="toneVars(card.tone)">
+        <span class="stu-stat-icon"><component :is="card.icon" :size="18" /></span>
+        <div><span>{{ card.label }}</span><strong><CountUp :value="card.value" /></strong></div>
+      </article>
+    </section>
 
     <p v-if="message" class="teachers-message" :class="{ 'message-error': messageIsError }" role="status">{{ message }}</p>
 
@@ -56,10 +63,10 @@
           <tr v-for="(teacher,index) in items" :key="teacher.id">
             <td class="teacher-checkbox-col"><input type="checkbox" :checked="isSelected(teacher.id)" :aria-label="`Select ${teacher.name}`" @change="toggleTeacher(teacher.id,$event.target.checked)"></td>
             <td>{{ (pagination.from || 1) + index }}</td>
-            <td v-if="columnVisible('name')"><b class="teacher-name">{{ teacher.name }}</b><small v-if="teacher.nid" class="teacher-subline">NID {{ teacher.nid }}</small></td>
+            <td v-if="columnVisible('name')"><div class="stu-cell"><span class="stu-avatar" :style="toneVars(teacher.id)"><img v-if="teacher.photo && !failedPhotos[teacher.id]" :src="mediaUrl(teacher.photo)" :alt="teacher.name" loading="lazy" @error="failedPhotos[teacher.id] = true"><template v-else>{{ initialsOf(teacher.name) }}</template></span><div><b class="teacher-name">{{ teacher.name }}</b><small v-if="teacher.nid" class="teacher-subline">NID {{ teacher.nid }}</small></div></div></td>
             <td v-if="columnVisible('email')">{{ teacher.email || '—' }}</td>
             <td v-if="columnVisible('phone')">{{ teacher.phone || '—' }}</td>
-            <td v-if="columnVisible('designation')">{{ teacher.designation || '—' }}</td>
+            <td v-if="columnVisible('designation')"><span v-if="teacher.designation" class="stu-class" :style="toneVars(hashOf(teacher.designation))">{{ teacher.designation }}</span><template v-else>—</template></td>
             <td v-if="columnVisible('qualification')">{{ teacher.qualification || '—' }}</td>
             <td v-if="columnVisible('salary')">{{ teacher.salary == null ? '—' : money(teacher.salary) }}</td>
             <td v-if="columnVisible('joining_date')">{{ dateValue(teacher.joining_date) }}</td>
@@ -95,7 +102,9 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import api from '../../services/api'
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Columns3, Download, Eye, FileUp, Pencil, RotateCcw, Search, Trash2 } from '@lucide/vue'
+import CountUp from '../../components/CountUp.vue'
+import { mediaUrl } from '../../services/media'
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Columns3, Download, Eye, FileUp, Pencil, RotateCcw, Search, Trash2, UserPlus, UsersRound } from '@lucide/vue'
 
 const columns = [
   { key: 'name', label: 'Name' }, { key: 'email', label: 'Email' }, { key: 'phone', label: 'Phone' },
@@ -113,6 +122,23 @@ const confirmDialogElement = ref(null), cancelConfirmButton = ref(null)
 const confirmDialog = ref({ open: false, kind: 'delete', title: '', description: '', confirmLabel: 'Confirm' })
 const page = ref(1), requestNumber = ref(0)
 let searchTimer, pendingConfirmation = null, previousFocusElement = null
+
+const failedPhotos = reactive({})
+const TONES = [['#e3f7ec', '#1e9e5a'], ['#e3edff', '#2f6fe4'], ['#eee8ff', '#7c4dff'], ['#fff2d6', '#d98a00'], ['#dcf6f3', '#0f9d94'], ['#ffe5ec', '#e0446b'], ['#e8edf6', '#52617d']]
+const toneVars = (key) => {
+  const tone = typeof key === 'string' ? ({ green: 0, blue: 1, violet: 2, gold: 3, teal: 4, rose: 5, slate: 6 })[key] : Math.abs(Number(key) || 0) % TONES.length
+  const [bg, fg] = TONES[tone ?? 0]
+  return { '--t-bg': bg, '--t-fg': fg }
+}
+const hashOf = (text) => [...String(text)].reduce((sum, char) => sum + char.charCodeAt(0), 0)
+const initialsOf = (name) => String(name || '?').trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase()
+const activeOnPage = computed(() => items.value.filter(teacher => String(teacher.status).toLowerCase() === 'active').length)
+const summaryCards = computed(() => [
+  { label: inTrash.value ? 'In trash' : 'Total teachers', value: pagination.total, tone: 'blue', icon: UsersRound },
+  { label: 'Shown on this page', value: items.value.length, tone: 'violet', icon: Eye },
+  { label: 'Active on this page', value: activeOnPage.value, tone: 'green', icon: UserPlus },
+  { label: 'Inactive on this page', value: items.value.length - activeOnPage.value, tone: 'rose', icon: Trash2 },
+])
 
 const visibleColumnCount = computed(() => visibleColumns.value.length)
 const tableColumnCount = computed(() => 3 + visibleColumnCount.value)
@@ -327,4 +353,35 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
 .teacher-confirm-dialog.confirm-delete .teacher-confirm-accept { border-color: #a33b35 !important; background: #a33b35 !important; color: #fff !important; }
 .teacher-confirm-dialog.confirm-restore .teacher-confirm-accept { border-color: var(--green) !important; background: var(--green) !important; color: #fff !important; }
 @media (max-width: 760px) { .teachers-heading { align-items: flex-start; flex-direction: column; } .teachers-heading-actions { justify-content: flex-start; } .teacher-table-footer { align-items: flex-start; flex-direction: column; } .teacher-pagination { flex-wrap: wrap; align-self: flex-end; } }
+</style>
+
+<style>
+/* Light, colorful teachers list (same look as the students list). */
+html body .teachers-page .stu-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 14px; }
+html body .teachers-page .stu-stat { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--t-fg) 16%, #fff); border-radius: var(--card-radius, 12px); background: linear-gradient(145deg, var(--t-bg), #fff 130%); transition: transform .2s ease, box-shadow .2s ease; }
+html body .teachers-page .stu-stat:hover { transform: translateY(-2px); box-shadow: 0 14px 24px -20px var(--t-fg); }
+.stu-stat-icon { display: grid; width: 38px; height: 38px; flex: 0 0 38px; place-items: center; border-radius: 10px; background: #fff; color: var(--t-fg); box-shadow: 0 6px 12px -8px var(--t-fg); }
+.stu-stat span:not(.stu-stat-icon) { display: block; color: #5b6784; font-size: .875rem; }
+.stu-stat strong { display: block; color: var(--t-fg); font-size: 1.5rem; line-height: 1.1; }
+.stu-cell { display: flex; align-items: center; gap: 12px; }
+.stu-avatar { display: grid; width: 38px; height: 38px; flex: 0 0 38px; place-items: center; overflow: hidden; border-radius: 50%; background: var(--t-bg); color: var(--t-fg); font-size: .875rem; font-weight: 800; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--t-fg) 22%, transparent); }
+.stu-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.stu-class { display: inline-block; padding: 3px 12px; border-radius: 999px; background: var(--t-bg); color: var(--t-fg); font-size: .875rem; font-weight: 700; }
+html body .teachers-page .teachers-tools .smart-select { width: auto; min-width: 210px; }
+html body .teachers-page .teachers-tools { border: 1px solid #e3ebfa; border-radius: var(--card-radius, 12px); background: linear-gradient(120deg, #f3f7ff, #fbf6ff); }
+html body .teachers-page .teacher-table-frame { border: 1px solid #e3ebfa; background: #fff; box-shadow: 0 12px 28px -24px rgba(50, 70, 140, .5); }
+html body .teachers-page .teacher-table-frame .teacher-table thead th { background: linear-gradient(120deg, #eaf1ff, #f3ecff) !important; color: #3b4a78 !important; border: 0 !important; }
+html body .teachers-page .teacher-table-frame .teacher-table thead th button, html body .teachers-page .teacher-table-frame .teacher-table thead th svg { color: #3b4a78 !important; }
+html body .teachers-page .teacher-table tbody tr:hover td { background: #f6f8ff !important; }
+html body .teachers-page .teacher-table tbody tr:nth-child(even) td { background: #fff; }
+html body .teachers-page .teacher-status { border-radius: 999px; font-weight: 700; }
+html body .teachers-page .teacher-status-active { border: 1px solid #bfeccf; background: #e3f7ec; color: #1e9e5a; }
+html body .teachers-page .teacher-status-inactive { border: 1px solid #ffc9d6; background: #ffe5ec; color: #e0446b; }
+html body .teachers-page .teacher-row-icon { border: 0 !important; border-radius: 10px; background: #e3edff !important; color: #2f6fe4 !important; }
+html body .teachers-page .teacher-row-icon:nth-child(2) { background: #fff2d6 !important; color: #d98a00 !important; }
+html body .teachers-page .teacher-row-icon:nth-child(3), html body .teachers-page .teacher-danger-icon { background: #ffe5ec !important; color: #e0446b !important; }
+html body .teachers-page .teacher-restore-icon { background: #dcf6f3 !important; color: #0f9d94 !important; }
+html body .teachers-page .teacher-row-icon:hover { transform: translateY(-2px); filter: brightness(.97); }
+.teachers-page .teacher-page-size .smart-select-menu { top: auto; bottom: calc(100% + 5px); min-width: 84px; }
+@media (max-width: 900px) { html body .teachers-page .stu-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
