@@ -79,6 +79,22 @@ class SettingsBrandingTest extends TestCase
         $this->postJson('/api/settings', ['theme' => ['icon_color' => '']])->assertOk()->assertJsonPath('theme.icon_color', null);
     }
 
+    public function test_text_and_icon_size_options_are_saved_and_validated(): void
+    {
+        $this->admin();
+
+        $this->postJson('/api/settings', ['theme' => ['font_size' => 'large', 'icon_size' => 'small', 'text_color' => '#222222', 'sidebar_text' => '#eeeeee']])->assertOk()
+            ->assertJsonPath('theme.font_size', 'large')
+            ->assertJsonPath('theme.icon_size', 'small')
+            ->assertJsonPath('theme.text_color', '#222222')
+            ->assertJsonPath('theme.sidebar_text', '#eeeeee');
+
+        $this->postJson('/api/settings', ['theme' => ['font_size' => 'tiny']])->assertUnprocessable();
+        $this->postJson('/api/settings', ['theme' => ['icon_size' => 'huge']])->assertUnprocessable();
+        $this->postJson('/api/settings', ['theme' => ['text_color' => 'black']])->assertUnprocessable();
+        $this->postJson('/api/settings', ['theme' => ['sidebar_text' => 'white']])->assertUnprocessable();
+    }
+
     public function test_invalid_colors_and_urls_are_rejected(): void
     {
         $this->admin();

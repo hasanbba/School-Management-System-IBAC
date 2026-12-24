@@ -19,6 +19,10 @@ class SettingsController extends Controller
         'design' => 'professional',
         'font' => 'jakarta',
         'icon_color' => null,
+        'icon_size' => 'medium',
+        'font_size' => 'normal',
+        'text_color' => null,
+        'sidebar_text' => null,
     ];
 
     public function show(): JsonResponse
@@ -53,6 +57,10 @@ class SettingsController extends Controller
             'theme.radius' => 'nullable|in:sharp,rounded,pill',
             'theme.design' => 'nullable|in:professional,executive,modern',
             'theme.icon_color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'theme.icon_size' => 'nullable|in:small,medium,large',
+            'theme.font_size' => 'nullable|in:normal,large,xlarge',
+            'theme.text_color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'theme.sidebar_text' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'theme.font' => 'nullable|in:jakarta,inter,poppins,dmsans,nunito',
         ]);
 

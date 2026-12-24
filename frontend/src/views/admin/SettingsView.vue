@@ -88,6 +88,33 @@
           <div class="st-choice">
             <button v-for="s in sidebars" :key="s.key" type="button" :class="{ on: form.theme.sidebar === s.key }" @click="form.theme.sidebar = s.key"><b>{{ s.label }}</b><small>{{ s.hint }}</small></button>
           </div>
+          <h2 class="gap">Text size</h2>
+          <div class="st-choice">
+            <button v-for="o in fontSizes" :key="o.key" type="button" :class="{ on: form.theme.font_size === o.key }" @click="form.theme.font_size = o.key"><b>{{ o.label }}</b><small>{{ o.hint }}</small></button>
+          </div>
+          <h2 class="gap">Text color</h2>
+          <div class="st-grid">
+            <div>
+              <span class="st-sub">Page text</span>
+              <div class="st-icons">
+                <span class="st-color"><input type="color" :value="form.theme.text_color || '#1d3436'" aria-label="Page text color" @input="form.theme.text_color = $event.target.value"><input :value="form.theme.text_color || ''" placeholder="Default" maxlength="7" aria-label="Page text color hex" @input="form.theme.text_color = $event.target.value"></span>
+                <button v-for="c in textSwatches" :key="c" type="button" class="st-swatch" :style="{ '--sw': c }" :aria-label="'Use ' + c" :class="{ on: (form.theme.text_color || '').toLowerCase() === c }" @click="form.theme.text_color = c"></button>
+                <button type="button" class="st-ghost" :disabled="!form.theme.text_color" @click="form.theme.text_color = ''">Default</button>
+              </div>
+            </div>
+            <div>
+              <span class="st-sub">Sidebar text</span>
+              <div class="st-icons">
+                <span class="st-color"><input type="color" :value="form.theme.sidebar_text || '#ffffff'" aria-label="Sidebar text color" @input="form.theme.sidebar_text = $event.target.value"><input :value="form.theme.sidebar_text || ''" placeholder="Default" maxlength="7" aria-label="Sidebar text color hex" @input="form.theme.sidebar_text = $event.target.value"></span>
+                <button v-for="c in sidebarTextSwatches" :key="c" type="button" class="st-swatch" :style="{ '--sw': c }" :aria-label="'Use ' + c" :class="{ on: (form.theme.sidebar_text || '').toLowerCase() === c }" @click="form.theme.sidebar_text = c"></button>
+                <button type="button" class="st-ghost" :disabled="!form.theme.sidebar_text" @click="form.theme.sidebar_text = ''">Default</button>
+              </div>
+            </div>
+          </div>
+          <h2 class="gap">Sidebar icon size</h2>
+          <div class="st-choice">
+            <button v-for="o in iconSizes" :key="o.key" type="button" :class="{ on: form.theme.icon_size === o.key }" @click="form.theme.icon_size = o.key"><b>{{ o.label }}</b><small>{{ o.hint }}</small></button>
+          </div>
           <h2 class="gap">Sidebar icon color</h2>
           <div class="st-icons">
             <span class="st-color"><input type="color" :value="iconColor" aria-label="Sidebar icon color" @input="form.theme.icon_color = $event.target.value"><input :value="iconColor" maxlength="7" aria-label="Sidebar icon color hex" @input="form.theme.icon_color = $event.target.value"></span>
@@ -144,6 +171,18 @@ let savedTheme = { ...DEFAULT_THEME }
 let committed = false
 
 const snapshot = () => JSON.stringify([fields.map(k => form.value[k] ?? ''), form.value.theme, !!logoFile.value])
+const fontSizes = [
+  { key: 'normal', label: 'Standard', hint: '16px base' },
+  { key: 'large', label: 'Large', hint: '17px base' },
+  { key: 'xlarge', label: 'Extra large', hint: '18px base' },
+]
+const iconSizes = [
+  { key: 'small', label: 'Small', hint: '16px' },
+  { key: 'medium', label: 'Medium', hint: '18px' },
+  { key: 'large', label: 'Large', hint: '21px' },
+]
+const textSwatches = ['#1d3436', '#111827', '#1f2937', '#334155', '#0f3d3a', '#3b2f2f']
+const sidebarTextSwatches = ['#ffffff', '#e2e8f0', '#cbd5e1', '#fde68a', '#111827', '#334155']
 const iconSwatches = ['#f5b942', '#4c8dff', '#2cc4b0', '#ff7a59', '#e56bd0', '#ffffff']
 const iconColor = computed(() => form.value.theme.icon_color || form.value.theme.accent)
 const dirty = computed(() => !loading.value && snapshot() !== saved.value)
@@ -286,6 +325,7 @@ onMounted(() => { loadFontPreviews(); load() })
 .st-page .st-fonts button.on { border-color: var(--green) !important; background: var(--green-pale) !important; }
 .st-fonts b { color: var(--ink-strong); font-size: 1rem; }
 .st-fonts small { color: var(--muted); font-size: .875rem; }
+.st-sub { display: block; margin-bottom: 8px; color: var(--ink); font-size: .875rem; font-weight: 700; }
 .st-icons { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .st-icons .st-color input:not([type=color]) { width: 110px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
 .st-page .st-icons .st-swatch { background: var(--sw) !important; width: 28px; min-width: 28px; height: 28px !important; min-height: 28px !important; padding: 0 !important; border: 2px solid #fff !important; border-radius: 50%; box-shadow: 0 0 0 1px var(--line) !important; cursor: pointer; transform: none; }

@@ -38,7 +38,7 @@ html body .admin-content :is([class*="status-pill"], [class*="state-pill"], [cla
 /* ===== Sidebar icons: one accent color for every icon, distinct from the menu text ===== */
 .admin-nav [data-tone] { --tone: var(--sb-icon, var(--sb-accent, var(--gold))); }
 
-html body .admin-nav :is(a.nav, button.nav-group)[data-tone] svg:not(.nav-chevron) { box-sizing: content-box; width: 17px; height: 17px; padding: 3px; border-radius: 0; background: transparent !important; color: var(--tone); opacity: 1; stroke-width: 2.1; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), background .2s, color .2s, box-shadow .2s; }
+html body .admin-nav :is(a.nav, button.nav-group)[data-tone] svg:not(.nav-chevron) { box-sizing: content-box; width: var(--nav-icon, 18px); height: var(--nav-icon, 18px); padding: 3px; border-radius: 0; background: transparent !important; color: var(--tone); opacity: 1; stroke-width: 2.1; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), background .2s, color .2s, box-shadow .2s; }
 html body .admin-nav :is(a.nav, button.nav-group)[data-tone]:hover svg:not(.nav-chevron) { transform: translateY(-1px) scale(1.1) rotate(-5deg) !important; }
 html body .admin-nav :is(a.nav, button.nav-group)[data-tone].active svg:not(.nav-chevron) { background: transparent !important; color: var(--tone) !important; box-shadow: none; animation: nav-pop .4s ease; }
 html body .admin-nav :is(a.nav, button.nav-group)[data-tone].active::before { background: var(--tone); }

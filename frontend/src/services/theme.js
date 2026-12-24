@@ -23,7 +23,7 @@ export const FONTS = [
   { key: 'nunito', name: 'Nunito', stack: `Nunito, ${BN}`, href: `${GF}Nunito:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap` },
 ]
 
-export const DEFAULT_THEME = { preset: 'emerald', primary: '#147461', accent: '#c59854', sidebar: 'dark', radius: 'rounded', design: 'professional', font: 'jakarta', icon_color: '' }
+export const DEFAULT_THEME = { preset: 'emerald', primary: '#147461', accent: '#c59854', sidebar: 'dark', radius: 'rounded', design: 'professional', font: 'jakarta', icon_color: '', icon_size: 'medium', font_size: 'normal', text_color: '', sidebar_text: '' }
 
 /** Loads the chosen web font once and points --font-sans at it, so every page and the sign-in use the same family. */
 function applyFont(key) {
@@ -96,9 +96,21 @@ export function applyTheme(input) {
     set('--sb-active-bg', 'rgba(255,255,255,.16)'); set('--sb-active-ink', '#ffffff'); set('--sb-mark-bg', theme.accent); set('--sb-mark-ink', '#1b1b1b')
   }
   set('--sb-accent', theme.accent)
+  const sizes = { small: 16, medium: 18, large: 21 }
+  set('--nav-icon', (sizes[theme.icon_size] || 18) + 'px')
+  const scale = { normal: '100%', large: '106%', xlarge: '112%' }
+  document.documentElement.style.fontSize = scale[theme.font_size] || '100%'
+  if (HEX.test(theme.text_color || '')) {
+    set('--ink', theme.text_color); set('--ink-strong', mix(theme.text_color, '#000000', 0.3)); set('--muted', mix(theme.text_color, '#ffffff', 0.42))
+  } else {
+    for (const k of ['--ink', '--ink-strong', '--muted']) root.removeProperty(k)
+  }
   set('--sb-icon', HEX.test(theme.icon_color || '') ? theme.icon_color : theme.accent)
   if (theme.design === 'executive') {
     for (const k of ['bg', 'bg2', 'ink', 'strong', 'muted', 'line', 'hover', 'active-bg', 'active-ink', 'mark-bg', 'mark-ink']) root.removeProperty('--sb-' + k)
+  }
+  if (HEX.test(theme.sidebar_text || '')) {
+    set('--sb-ink', mix(theme.sidebar_text, '#808080', 0.12)); set('--sb-strong', theme.sidebar_text); set('--sb-active-ink', theme.sidebar_text)
   }
   return theme
 }
