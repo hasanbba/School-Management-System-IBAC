@@ -20,6 +20,13 @@
       <button type="button" role="tab" :aria-selected="inTrash" :class="{ selected: inTrash }" @click="setView(true)"><Trash2 :size="15" /> Trash</button>
     </div>
 
+    <section class="stu-stats" aria-label="Student summary">
+      <article v-for="card in summaryCards" :key="card.label" class="stu-stat" :style="toneVars(card.tone)">
+        <span class="stu-stat-icon"><component :is="card.icon" :size="18" /></span>
+        <div><span>{{ card.label }}</span><strong><CountUp :value="card.value" /></strong></div>
+      </article>
+    </section>
+
     <p v-if="message" class="students-message" :class="{ 'message-error': messageIsError }" role="status">{{ message }}</p>
 
     <section class="students-tools" aria-label="Search and filter students">
@@ -51,8 +58,8 @@
             <tr v-for="(student, index) in items" :key="student.id">
               <td class="student-checkbox-col"><input type="checkbox" :checked="isSelected(student.id)" :aria-label="`Select ${student.name}`" @change="toggleStudent(student.id, $event.target.checked)"></td>
               <td>{{ (pagination.from || 1) + index }}</td>
-              <td v-if="columnVisible('name')"><b class="student-name">{{ student.name }}</b><small class="student-subline">{{ student.student_id || 'No student ID' }}<template v-if="student.roll_no"> · Roll {{ student.roll_no }}</template></small></td>
-              <td v-if="columnVisible('class_id')">{{ student.school_class?.name || '—' }}<small v-if="sectionEnabled && student.section?.name" class="student-subline">Section {{ student.section.name }}</small></td>
+              <td v-if="columnVisible('name')"><div class="stu-cell"><span class="stu-avatar" :style="toneVars(student.id)">{{ initialsOf(student.name) }}</span><div><b class="student-name">{{ student.name }}</b><small class="student-subline">{{ student.student_id || 'No student ID' }}<template v-if="student.roll_no"> · Roll {{ student.roll_no }}</template></small></div></div></td>
+              <td v-if="columnVisible('class_id')"><span v-if="student.school_class?.name" class="stu-class" :style="toneVars(student.class_id)">{{ student.school_class.name }}</span><template v-else>—</template><small v-if="sectionEnabled && student.section?.name" class="student-subline">Section {{ student.section.name }}</small></td>
               <td v-if="columnVisible('academic_year_id')">{{ student.academic_year?.name || yearName(student.academic_year_id) }}</td>
               <td v-if="columnVisible('guardian')">{{ student.guardian?.father_name || student.guardian?.guardian_name || '—' }}<small v-if="student.guardian?.father_phone || student.guardian?.guardian_phone" class="student-subline">{{ student.guardian?.father_phone || student.guardian?.guardian_phone }}</small></td>
               <td v-if="columnVisible('status')"><span class="student-status" :class="`student-status-${String(student.status || 'unknown').toLowerCase()}`">{{ student.status || 'Unknown' }}</span></td>
@@ -87,6 +94,7 @@
 </template>
 
 <script setup>
+import CountUp from '../../components/CountUp.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import api from '../../services/api'
@@ -104,6 +112,20 @@ const confirmDialog = ref({ open: false, title: '', description: '', confirmLabe
 const { sectionEnabled, setSectionEnabled } = useSchoolSettings()
 const filters = ref({ class_id: '', academic_year_id: '', status: '' })
 const pagination = ref({ current_page: 1, last_page: 1, from: 0, to: 0, total: 0 })
+const TONES = [['#e3f7ec', '#1e9e5a'], ['#e3edff', '#2f6fe4'], ['#eee8ff', '#7c4dff'], ['#fff2d6', '#d98a00'], ['#dcf6f3', '#0f9d94'], ['#ffe5ec', '#e0446b'], ['#e8edf6', '#52617d']]
+const toneVars = (key) => {
+  const tone = typeof key === 'string' ? ({ green: 0, blue: 1, violet: 2, gold: 3, teal: 4, rose: 5, slate: 6 })[key] : Math.abs(Number(key) || 0) % TONES.length
+  const [bg, fg] = TONES[tone ?? 0]
+  return { '--t-bg': bg, '--t-fg': fg }
+}
+const initialsOf = (name) => String(name || '?').trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase()
+const activeOnPage = computed(() => items.value.filter(student => String(student.status).toLowerCase() === 'active').length)
+const summaryCards = computed(() => [
+  { label: inTrash.value ? 'In trash' : 'Total students', value: pagination.value.total, tone: 'blue', icon: UsersRound },
+  { label: 'Shown on this page', value: items.value.length, tone: 'violet', icon: Eye },
+  { label: 'Active on this page', value: activeOnPage.value, tone: 'green', icon: UserPlus },
+  { label: 'Inactive on this page', value: items.value.length - activeOnPage.value, tone: 'rose', icon: Trash2 },
+])
 const visibleColumns = ref(columns.map(column => column.key)), sort = ref({ field: 'id', direction: 'desc' })
 let searchTimer, pendingConfirmation = null, previousFocusElement = null
 
@@ -413,4 +435,33 @@ watch(visibleColumns, value => { try { localStorage.setItem('schoolerp.students.
 .student-confirm-actions .student-confirm-cancel { border-color: var(--line) !important; background: #fff !important; box-shadow: none !important; color: #405654 !important; }
 .student-confirm-actions .student-confirm-accept { border-color: #a33b35 !important; background: #a33b35 !important; }
 @media (max-width: 560px) { .student-confirm-dialog { padding: 21px; } .student-confirm-actions { display: grid; grid-template-columns: 1fr; } .student-confirm-actions button { width: 100%; } }
+</style>
+
+<style>
+/* Light, colorful students list. */
+html body .students-page .stu-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 14px; }
+html body .students-page .stu-stat { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--t-fg) 16%, #fff); border-radius: var(--card-radius, 12px); background: linear-gradient(145deg, var(--t-bg), #fff 130%); transition: transform .2s ease, box-shadow .2s ease; }
+html body .students-page .stu-stat:hover { transform: translateY(-2px); box-shadow: 0 14px 24px -20px var(--t-fg); }
+.stu-stat-icon { display: grid; width: 38px; height: 38px; flex: 0 0 38px; place-items: center; border-radius: 10px; background: #fff; color: var(--t-fg); box-shadow: 0 6px 12px -8px var(--t-fg); }
+.stu-stat span:not(.stu-stat-icon) { display: block; color: #5b6784; font-size: .875rem; }
+.stu-stat strong { display: block; color: var(--t-fg); font-size: 1.5rem; line-height: 1.1; }
+html body .students-page .students-tools { border: 1px solid #e3ebfa; border-radius: var(--card-radius, 12px); background: linear-gradient(120deg, #f3f7ff, #fbf6ff); }
+html body .students-page .student-table-frame { border: 1px solid #e3ebfa; background: #fff; box-shadow: 0 12px 28px -24px rgba(50, 70, 140, .5); }
+html body .students-page .student-table-frame .student-table thead th { background: linear-gradient(120deg, #eaf1ff, #f3ecff) !important; color: #3b4a78 !important; border: 0 !important; }
+html body .students-page .student-table-frame .student-table thead th button, html body .students-page .student-table-frame .student-table thead th svg { color: #3b4a78 !important; }
+html body .students-page .student-table tbody tr:hover td { background: #f6f8ff !important; }
+html body .students-page .student-table tbody tr:nth-child(even) td { background: #fff; }
+.stu-cell { display: flex; align-items: center; gap: 12px; }
+.stu-avatar { display: grid; width: 38px; height: 38px; flex: 0 0 38px; place-items: center; border-radius: 50%; background: var(--t-bg); color: var(--t-fg); font-size: .875rem; font-weight: 800; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--t-fg) 22%, transparent); }
+.stu-class { display: inline-block; padding: 3px 12px; border-radius: 999px; background: var(--t-bg); color: var(--t-fg); font-size: .875rem; font-weight: 700; }
+html body .students-page .student-status { border-radius: 999px; font-weight: 700; }
+html body .students-page .student-status-active { border: 1px solid #bfeccf; background: #e3f7ec; color: #1e9e5a; }
+html body .students-page .student-status-inactive { border: 1px solid #ffc9d6; background: #ffe5ec; color: #e0446b; }
+html body .students-page .student-row-icon { border: 0 !important; border-radius: 10px; background: #e3edff !important; color: #2f6fe4 !important; }
+html body .students-page .student-row-icon:nth-child(2) { background: #fff2d6 !important; color: #d98a00 !important; }
+html body .students-page .student-row-icon:nth-child(3) { background: #ffe5ec !important; color: #e0446b !important; }
+html body .students-page .student-row-icon:nth-child(4) { background: #eee8ff !important; color: #7c4dff !important; }
+html body .students-page .student-row-icon:nth-child(5) { background: #dcf6f3 !important; color: #0f9d94 !important; }
+html body .students-page .student-row-icon:hover { transform: translateY(-2px); filter: brightness(.97); }
+@media (max-width: 900px) { html body .students-page .stu-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>

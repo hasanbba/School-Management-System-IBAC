@@ -201,3 +201,8 @@ onMounted(async () => {
   .detail-fields, .detail-fields-two { grid-template-columns: minmax(0, 1fr); }
 }
 </style>
+<style>
+html body :is(.register-section-index, .detail-section-index, .edit-section-index) { border-radius: 10px; background: linear-gradient(135deg, #e3edff, #eee8ff) !important; color: #5b3fd0 !important; }
+html body .detail-profile-card { border: 1px solid #e3ebfa; background: radial-gradient(420px 180px at 100% 0%, #ffe9d6, transparent 70%), linear-gradient(120deg, #eaf1ff, #f3ecff 60%, #fff1f6); }
+html body .detail-avatar { background: #fff; color: #5b3fd0; box-shadow: 0 8px 18px -10px #5b3fd0; }
+</style>
