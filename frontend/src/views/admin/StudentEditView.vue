@@ -25,7 +25,7 @@
           <label>Date of birth<SmartDate v-model="form.date_of_birth" /></label>
           <label>Birth registration number<input v-model="form.birth_certificate_no" placeholder="Birth registration number"></label>
           <label>Blood group<SmartSelect v-model="form.blood_group" :options="bloodGroups" empty-label="Select blood group" /></label>
-          <label>Religion<input v-model="form.religion" placeholder="Religion"></label>
+          <label>Religion<SmartSelect v-model="form.religion" :options="religions" empty-label="Select religion" /></label>
           <label>Admission date<SmartDate v-model="form.admission_date" /></label>
           <label><span>Class<span class="required-mark" title="Required" aria-label="required">*</span></span><SmartSelect v-model="form.class_id" :options="classes" value-key="id" label-key="name" empty-label="Select class" required /></label>
           <label v-if="sectionEnabled">Section<SmartSelect v-model="form.section_id" :options="sections" value-key="id" label-key="name" empty-label="Select section" /></label>
@@ -135,6 +135,11 @@ const classes = ref([])
 const sections = ref([])
 const years = ref([])
 const photoFile = ref(null)
+const religions = computed(() => {
+  const list = ['Islam', 'Hinduism', 'Buddhism', 'Christianity', 'Other']
+  const current = form.value.religion
+  return current && !list.includes(current) ? [...list, current] : list
+})
 const bloodGroups = computed(() => {
   const list = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
   const current = form.value.blood_group
