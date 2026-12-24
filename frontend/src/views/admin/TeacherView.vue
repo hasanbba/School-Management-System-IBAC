@@ -1,95 +1,155 @@
 <template>
-  <main class="teacher-detail-page">
-    <header class="teacher-detail-heading">
+  <main class="student-detail-page">
+    <header class="sheet-toolbar">
       <div>
-        <p class="teacher-detail-eyebrow">Faculty records</p>
-        <h1>Teacher profile</h1>
-        <p class="teacher-detail-intro">Professional and contact information for this teacher.</p>
+        <p class="sheet-eyebrow">Faculty records</p>
+        <h1>Teacher information form</h1>
       </div>
-      <div class="teacher-detail-actions">
-        <RouterLink to="/admin/teachers" class="teacher-detail-secondary">All teachers</RouterLink>
-        <RouterLink v-if="data" :to="`/admin/teachers/edit/${data.id}`" class="teacher-detail-primary">Edit profile</RouterLink>
+      <div class="sheet-actions">
+        <RouterLink to="/admin/teachers" class="sheet-btn">All teachers</RouterLink>
+        <RouterLink v-if="data" :to="`/admin/teachers/edit/${data.id}`" class="sheet-btn">Edit</RouterLink>
+        <button v-if="data" type="button" class="sheet-btn primary" @click="printForm"><Printer :size="16" /> Print A4</button>
       </div>
     </header>
 
-    <div v-if="loading" class="teacher-detail-state" role="status">Loading teacher profile...</div>
-    <div v-else-if="loadError" class="teacher-detail-state teacher-detail-state-error" role="alert">
+    <div v-if="loading" class="sheet-state" role="status">Loading teacher profile…</div>
+    <div v-else-if="loadError" class="sheet-state sheet-state-error" role="alert">
       <h2>Teacher profile unavailable</h2>
       <p>{{ loadError }}</p>
-      <RouterLink to="/admin/teachers" class="teacher-detail-secondary">Back to all teachers</RouterLink>
+      <RouterLink to="/admin/teachers" class="sheet-btn">Back to all teachers</RouterLink>
     </div>
 
-    <template v-else-if="data">
-      <section class="teacher-profile-card">
-        <div class="teacher-avatar" aria-hidden="true">
+    <article v-else-if="data" ref="sheet" class="admission-sheet">
+      <div ref="fit" class="sheet-fit">
+      <div class="sheet-letterhead">
+        <SchoolLogo class="sheet-logo" :size="83" />
+        <div class="sheet-school">
+          <h2>{{ school.school_name || 'School name' }}</h2>
+          <p v-if="school.tagline" class="sheet-tagline">{{ school.tagline }}</p>
+          <p v-if="school.address" class="sheet-contact">{{ school.address }}</p>
+          <p v-if="contactLine" class="sheet-contact">{{ contactLine }}</p>
+        </div>
+        <div class="sheet-photo">
           <img v-if="photoVisible" :src="mediaUrl(data.photo)" :alt="`${data.name} photo`" @error="photoVisible = false">
-          <span v-else>{{ initials(data.name) }}</span>
+          <span v-else>Passport size<br>photo</span>
         </div>
-        <div class="teacher-profile-copy">
-          <p class="teacher-profile-kicker">Teacher record · {{ data.id }}</p>
-          <h2>{{ display(data.name) }}</h2>
-          <div class="teacher-profile-meta">
-            <span v-if="data.designation">{{ data.designation }}</span>
-            <span v-if="data.email">{{ data.email }}</span>
-            <span v-if="data.phone">{{ data.phone }}</span>
-          </div>
-        </div>
-        <span class="teacher-status" :class="`teacher-status-${String(data.status || 'unknown').toLowerCase()}`">{{ display(data.status) }}</span>
+      </div>
+
+      <div class="sheet-title">
+        <span>Teacher information form</span>
+      </div>
+
+      <div class="sheet-meta">
+        <div><b>Teacher ID</b><span>{{ teacherCode }}</span></div>
+        <div><b>Designation</b><span>{{ value(data.designation) }}</span></div>
+        <div><b>Joining date</b><span>{{ dateValue(data.joining_date) }}</span></div>
+        <div><b>Status</b><span class="cap">{{ value(data.status) }}</span></div>
+      </div>
+
+      <section class="sheet-block">
+        <h3>1. Personal information</h3>
+        <dl class="sheet-grid">
+          <div class="wide"><dt>Full name</dt><dd>{{ value(data.name) }}</dd></div>
+          <div><dt>National ID number</dt><dd>{{ value(data.nid) }}</dd></div>
+          <div><dt>Phone number</dt><dd>{{ value(data.phone) }}</dd></div>
+          <div class="wide"><dt>Email address</dt><dd>{{ value(data.email) }}</dd></div>
+          <div class="wide"><dt>Address</dt><dd>{{ value(data.address) }}</dd></div>
+        </dl>
       </section>
 
-      <section class="teacher-detail-section">
-        <div class="teacher-section-heading"><span class="teacher-section-index">01</span><div><h2>Professional information</h2><p>Role, qualifications and employment details</p></div></div>
-        <dl class="teacher-fields">
-          <div><dt>Designation</dt><dd>{{ display(data.designation) }}</dd></div>
-          <div><dt>Qualification</dt><dd>{{ display(data.qualification) }}</dd></div>
-          <div><dt>NID</dt><dd>{{ display(data.nid) }}</dd></div>
+      <section class="sheet-block">
+        <h3>2. Professional information</h3>
+        <dl class="sheet-grid">
+          <div><dt>Designation</dt><dd>{{ value(data.designation) }}</dd></div>
+          <div><dt>Qualification</dt><dd>{{ value(data.qualification) }}</dd></div>
           <div><dt>Joining date</dt><dd>{{ dateValue(data.joining_date) }}</dd></div>
-          <div><dt>Salary</dt><dd>{{ display(data.salary) }}</dd></div>
-          <div><dt>Status</dt><dd><span class="teacher-status teacher-status-inline" :class="`teacher-status-${String(data.status || 'unknown').toLowerCase()}`">{{ display(data.status) }}</span></dd></div>
+          <div><dt>Monthly salary</dt><dd>{{ salary }}</dd></div>
+          <div><dt>Employment status</dt><dd class="cap">{{ value(data.status) }}</dd></div>
+          <div><dt>Login account</dt><dd>{{ data.user_id ? 'Yes' : 'No' }}</dd></div>
         </dl>
       </section>
 
-      <section class="teacher-detail-section">
-        <div class="teacher-section-heading"><span class="teacher-section-index">02</span><div><h2>Contact information</h2><p>How to reach this teacher</p></div></div>
-        <dl class="teacher-fields teacher-fields-two">
-          <div><dt>Email address</dt><dd>{{ display(data.email) }}</dd></div>
-          <div><dt>Phone number</dt><dd>{{ display(data.phone) }}</dd></div>
-          <div class="teacher-field-wide"><dt>Address</dt><dd>{{ display(data.address) }}</dd></div>
-        </dl>
+      <section class="sheet-declaration">
+        <p><b>Declaration:</b> I declare that the information given above is true and correct. I agree to follow the rules and regulations of the school.</p>
+        
       </section>
-    </template>
+
+      <div class="sheet-signatures">
+        <div><i></i><span>Teacher</span></div>
+        <div><i></i><span>Office / Accounts</span></div>
+        <div><i></i><span>{{ school.principal_designation || 'Principal' }}<template v-if="school.principal_name"><br><small>{{ school.principal_name }}</small></template></span></div>
+      </div>
+
+      <footer class="sheet-footer">
+        <span>{{ school.footer_text || school.school_name }}</span>
+        <span>Printed on {{ printedOn }}</span>
+      </footer>
+      </div>
+    </article>
   </main>
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
+import { Printer } from '@lucide/vue'
 import api from '../../services/api'
 import { mediaUrl } from '../../services/media'
+import SchoolLogo from '../../components/SchoolLogo.vue'
+import { useSchoolSettings, loadSchoolSettings } from '../../services/schoolSettings'
 
 const route = useRoute()
 const data = ref(null)
 const loading = ref(true)
 const loadError = ref('')
 const photoVisible = ref(false)
+const { school } = useSchoolSettings()
 
-function display(input) {
-  return input === null || input === undefined || String(input).trim() === '' ? 'Not provided' : input
+const printedOn = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+const teacherCode = computed(() => 'T-' + String(data.value?.id ?? '').padStart(4, '0'))
+const salary = computed(() => (data.value?.salary || data.value?.salary === 0 ? Number(data.value.salary).toLocaleString('en-US', { minimumFractionDigits: 2 }) : '—'))
+const contactLine = computed(() => [school.value.phone && `Phone: ${school.value.phone}`, school.value.email && `Email: ${school.value.email}`, school.value.website_url].filter(Boolean).join('  |  '))
+
+function value(input) {
+  return input === null || input === undefined || String(input).trim() === '' ? '—' : input
 }
 
 function dateValue(input) {
-  return input ? String(input).slice(0, 10) : 'Not provided'
+  if (!input) return '—'
+  const date = new Date(String(input).slice(0, 10) + 'T00:00:00')
+  return Number.isNaN(date.getTime()) ? String(input).slice(0, 10) : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
-function initials(name) {
-  return String(name || 'T').trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase()
+const sheet = ref(null)
+const fit = ref(null)
+
+/** Scales the form so the whole sheet always lands on one A4 page, keeping the on-screen design. */
+function fitToPage() {
+  if (!sheet.value || !fit.value) return
+  sheet.value.style.removeProperty('--fit')
+  const pageHeight = 297 * 96 / 25.4
+  const pad = (14 + 10) * 96 / 25.4 + 6
+  const content = fit.value.offsetHeight
+  const narrow = sheet.value.clientWidth < 740
+  const ratio = narrow ? 0.8 : (pageHeight - pad - 4) / content
+  sheet.value.style.setProperty('--fit', String(Math.min(1, Math.max(0.55, ratio))))
 }
+
+async function printForm() {
+  await nextTick()
+  fitToPage()
+  window.print()
+}
+
+onBeforeUnmount(() => window.removeEventListener('beforeprint', fitToPage))
 
 onMounted(async () => {
   try {
+    await loadSchoolSettings().catch(() => false)
     const response = await api.get('/teachers/' + route.params.id)
     data.value = response.data
     photoVisible.value = Boolean(response.data.photo)
+    window.addEventListener('beforeprint', fitToPage)
   } catch (error) {
     loadError.value = error.response?.data?.message || 'Teacher information could not be loaded. Please try again.'
   } finally {
@@ -99,51 +159,75 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.teacher-detail-page { width: 100%; margin: 0; padding-bottom: 32px; }
-.teacher-detail-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 22px; margin: 0 0 22px; }
-.teacher-detail-eyebrow { margin: 0 0 7px; color: var(--green); font-size:.875rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
-.teacher-detail-heading h1 { margin: 0; color: var(--ink-strong); font-size: clamp(1.55rem, 3vw, 2rem); letter-spacing: -.045em; }
-.teacher-detail-intro { margin: 7px 0 0; color: var(--muted); font-size:.875rem; }
-.teacher-detail-actions { display: flex; align-items: center; gap: 9px; }
-.teacher-detail-secondary, .teacher-detail-primary { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; padding: 10px 15px; border: 1px solid var(--line); border-radius: 11px; background: #fff; color: #405654; font-size:.875rem; font-weight: 650; text-decoration: none; white-space: nowrap; }
-.teacher-detail-secondary:hover { background: #f1f6f3; color: var(--green-deep); }
-.teacher-detail-primary { border-color: var(--green); background: var(--green); color: #fff; }
-.teacher-detail-primary:hover { background: var(--green-deep); color: #fff; }
-.teacher-profile-card { display: flex; align-items: center; gap: 18px; margin-bottom: 15px; padding: 22px 24px; border: 1px solid #d5e3dc; border-radius: 19px; background: linear-gradient(110deg, #e7f0e9, #f7f8f4); }
-.teacher-avatar { display: grid; width: 72px; height: 72px; flex: 0 0 72px; overflow: hidden; place-items: center; border: 3px solid rgba(255,255,255,.9); border-radius: 21px; background: #d5e6db; color: var(--green-deep); font-size: 1.25rem; font-weight: 800; box-shadow: 0 4px 14px rgba(25,71,58,.1); }
-.teacher-avatar img { width: 100%; height: 100%; object-fit: cover; }
-.teacher-profile-copy { min-width: 0; flex: 1; }
-.teacher-profile-kicker { margin: 0 0 4px; color: var(--green); font-size:.875rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
-.teacher-profile-copy h2 { margin: 0; color: var(--ink-strong); font-size: clamp(1.25rem, 2.5vw, 1.65rem); letter-spacing: -.04em; }
-.teacher-profile-meta { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
-.teacher-profile-meta span { padding: 5px 9px; border: 1px solid #d7e3dc; border-radius: 999px; background: rgba(255,255,255,.7); color: #536a64; font-size:.875rem; font-weight: 650; }
-.teacher-status { align-self: flex-start; padding: 6px 10px; border: 1px solid #d8e8df; border-radius: 999px; background: var(--green-pale); color: var(--green-deep); font-size:.875rem; font-weight: 800; text-transform: capitalize; }
-.teacher-status-inactive { border-color: #f0d8d8; background: #fff3f2; color: #a33b35; }
-.teacher-detail-section { min-width: 0; margin-top: 15px; padding: 23px 25px 25px; border: 1px solid var(--line); border-radius: 19px; background: #fff; box-shadow: var(--shadow-sm); }
-.teacher-section-heading { display: flex; align-items: center; gap: 14px; margin: 0 0 18px; padding-bottom: 16px; border-bottom: 1px solid #edf1ef; }
-.teacher-section-index { display: grid; width: 39px; height: 39px; flex: 0 0 39px; place-items: center; border: 1px solid #d8e8df; border-radius: 12px; background: var(--green-pale); color: var(--green-deep); font-size:.875rem; font-weight: 800; letter-spacing: .03em; }
-.teacher-section-heading h2 { margin: 0; color: var(--ink-strong); font-size: 1rem; font-weight: 750; letter-spacing: -.02em; }
-.teacher-section-heading p { margin: 4px 0 0; color: var(--muted); font-size:.875rem; }
-.teacher-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 14px; margin: 0; }
-.teacher-fields-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.teacher-fields > div { min-width: 0; padding: 12px 13px; border: 1px solid #edf1ef; border-radius: 11px; background: #fbfcfb; }
-.teacher-fields dt { margin: 0 0 6px; color: #738480; font-size:.875rem; font-weight: 700; letter-spacing: .025em; }
-.teacher-fields dd { margin: 0; overflow-wrap: anywhere; color: var(--ink-strong); font-size:.875rem; font-weight: 600; }
-.teacher-field-wide { grid-column: 1 / -1; }
-.teacher-status-inline { text-transform: capitalize; }
-.teacher-detail-state { padding: 23px; border: 1px solid var(--line); border-radius: 16px; background: #fff; color: var(--muted); }
-.teacher-detail-state h2 { margin: 0 0 6px; color: var(--ink-strong); font-size: 1.125rem; }
-.teacher-detail-state p { margin: 0 0 16px; }
-.teacher-detail-state-error { border-color: #f0d8d8; background: #fffaf9; color: #a33b35; }
-@media (max-width: 900px) { .teacher-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 600px) {
-  .teacher-detail-heading { align-items: flex-start; flex-direction: column; gap: 14px; }
-  .teacher-profile-card { align-items: flex-start; flex-wrap: wrap; padding: 18px 16px; }
-  .teacher-avatar { width: 58px; height: 58px; flex-basis: 58px; border-radius: 17px; }
-  .teacher-status { margin-left: 76px; margin-top: -5px; }
-  .teacher-detail-section { padding: 18px 16px 20px; border-radius: 16px; }
-  .teacher-section-heading { gap: 11px; margin-bottom: 15px; }
-  .teacher-fields, .teacher-fields-two { grid-template-columns: minmax(0, 1fr); }
-  .teacher-field-wide { grid-column: auto; }
+.student-detail-page { width: 100%; margin: 0; padding-bottom: 32px; }
+.sheet-toolbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin: 0 0 18px; }
+.sheet-eyebrow { margin: 0 0 6px; color: var(--green); font-size: .875rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+.sheet-toolbar h1 { margin: 0; color: var(--ink-strong); }
+.sheet-actions { display: flex; gap: 9px; }
+.sheet-btn { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 7px; padding: 0 16px; border: 1px solid var(--line); border-radius: var(--ctl-radius, 8px); background: #fff; color: var(--ink-strong); font-size: .875rem; font-weight: 700; text-decoration: none; cursor: pointer; }
+.sheet-btn:hover { border-color: var(--green); color: var(--green); }
+.sheet-btn.primary { border-color: var(--green); background: var(--green); color: #fff !important; }
+.sheet-state { padding: 23px; border: 1px solid var(--line); border-radius: 16px; background: #fff; color: var(--muted); }
+.sheet-state-error { color: #a33b35; }
+
+.admission-sheet { width: 210mm; max-width: 100%; min-height: 297mm; margin: 0 auto; padding: 14mm 14mm 10mm; border: 1px solid var(--line); border-top: 6px solid var(--green); background: #fff; box-shadow: 0 18px 50px -22px rgba(15, 30, 60, .28); color: #111; font-size: 13px; line-height: 1.35; box-sizing: border-box; }
+.sheet-letterhead { display: grid; grid-template-columns: 22mm 1fr 30mm; align-items: center; gap: 6mm; padding-bottom: 3mm; border-bottom: 2px solid #111; }
+.sheet-logo { width: 22mm; height: 22mm; }
+.sheet-school { text-align: center; }
+.sheet-school h2 { margin: 0; color: #000 !important; font-size: 24px !important; font-weight: 800; letter-spacing: .01em; text-transform: uppercase; line-height: 1.15; }
+.sheet-tagline { margin: 2px 0 0; color: var(--green); font-size: 13px; font-weight: 700; }
+.sheet-contact { margin: 2px 0 0; color: #333; font-size: 12px; }
+.sheet-photo { display: grid; width: 30mm; height: 38.5mm; place-items: center; overflow: hidden; border: 1px solid #111; color: #666; font-size: 11px; text-align: center; }
+.sheet-photo img { width: 100%; height: 100%; object-fit: cover; }
+.sheet-title { display: flex; justify-content: center; margin: 4mm 0 3mm; }
+.sheet-title span { padding: 1.5mm 10mm; border: 1.5px solid #111; border-radius: 2mm; font-size: 15px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
+.sheet-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(32mm, 1fr)); margin-bottom: 4mm; border: 1px solid #111; }
+.sheet-meta > div { display: grid; gap: 1px; padding: 1.6mm 2.4mm; border-right: 1px solid #111; }
+.sheet-meta > div:last-child { border-right: 0; }
+.sheet-meta b { color: #444; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.sheet-meta span.cap { text-transform: capitalize; }
+.sheet-meta span { font-size: 13px; font-weight: 700; }
+.sheet-block { margin-top: 3mm; break-inside: avoid; }
+.sheet-block h3 { margin: 0 0 1.5mm; padding: 1mm 2.4mm; background: #eceff3; border-left: 3px solid var(--green); color: #000 !important; font-size: 13px !important; font-weight: 800 !important; letter-spacing: .04em; text-transform: uppercase; }
+.sheet-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; border-top: 1px solid #9aa3ae; border-left: 1px solid #9aa3ae; }
+.sheet-grid > div { display: grid; grid-template-columns: 42% 1fr; gap: 2mm; min-width: 0; padding: 1mm 2.4mm; border-right: 1px solid #9aa3ae; border-bottom: 1px solid #9aa3ae; }
+.sheet-grid > div.wide { grid-column: 1 / -1; }
+.sheet-grid.one { grid-template-columns: 1fr; }
+.sheet-grid > div.sub { display: block; background: #f6f7f9; }
+.sheet-grid dt { color: #444; font-size: 12px; font-weight: 700; }
+.sheet-grid > div.sub dt { color: #000; font-weight: 800; }
+.sheet-grid dd { margin: 0; overflow-wrap: anywhere; color: #000; font-size: 13px; font-weight: 600; }
+.sheet-grid dd.cap { text-transform: capitalize; }
+.sheet-two { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+.sheet-declaration { margin-top: 5mm; padding: 2.5mm 3mm; border: 1px dashed #666; font-size: 12px; break-inside: avoid; }
+.sheet-declaration p { margin: 0; }
+.sheet-signed { margin-top: 1.5mm !important; font-weight: 700; }
+.sheet-signatures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12mm; margin-top: 12mm; break-inside: avoid; }
+.sheet-signatures > div { text-align: center; }
+.sheet-signatures i { display: block; border-top: 1px solid #111; }
+.sheet-signatures span { display: block; margin-top: 1.5mm; font-size: 12px; font-weight: 700; }
+.sheet-signatures small { font-weight: 500; }
+.sheet-footer { display: flex; justify-content: space-between; gap: 8mm; margin-top: 5mm; padding-top: 2mm; border-top: 1px solid #9aa3ae; color: #555; font-size: 11px; }
+@media screen and (max-width: 800px) {
+  .sheet-toolbar { align-items: flex-start; flex-direction: column; }
+  .admission-sheet { padding: 8mm 5mm; }
+  .sheet-letterhead { grid-template-columns: 16mm 1fr; }
+  .sheet-photo { grid-column: 1 / -1; justify-self: center; }
+  .sheet-two { grid-template-columns: 1fr; }
+  .sheet-grid { grid-template-columns: 1fr; }
 }
+
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  :global(html), :global(body) { background: #fff !important; }
+  :global(body *) { visibility: hidden !important; }
+  .admission-sheet, .admission-sheet * { visibility: visible !important; }
+  .admission-sheet { position: absolute; top: 0; left: 0; width: 210mm; height: 297mm; min-height: 0; margin: 0; overflow: hidden; border: 0; border-top: 6px solid var(--green); box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sheet-fit { zoom: var(--fit, 1); }
+  .sheet-toolbar { display: none !important; }
+}
+</style>
+
+<style>
+@media print { .admission-sheet .school-logo, .admission-sheet .school-logo * { visibility: visible !important; } }
 </style>
