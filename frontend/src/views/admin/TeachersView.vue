@@ -66,7 +66,7 @@
             <td v-if="columnVisible('name')"><div class="stu-cell"><span class="stu-avatar" :style="toneVars(teacher.id)"><img v-if="teacher.photo && !failedPhotos[teacher.id]" :src="mediaUrl(teacher.photo)" :alt="teacher.name" loading="lazy" @error="failedPhotos[teacher.id] = true"><template v-else>{{ initialsOf(teacher.name) }}</template></span><div><b class="teacher-name">{{ teacher.name }}</b><small v-if="teacher.nid" class="teacher-subline">NID {{ teacher.nid }}</small></div></div></td>
             <td v-if="columnVisible('email')">{{ teacher.email || '—' }}</td>
             <td v-if="columnVisible('phone')">{{ teacher.phone || '—' }}</td>
-            <td v-if="columnVisible('designation')"><span v-if="teacher.designation" class="stu-class" :style="toneVars(hashOf(teacher.designation))">{{ teacher.designation }}</span><template v-else>—</template></td>
+            <td v-if="columnVisible('designation')">{{ teacher.designation || '—' }}</td>
             <td v-if="columnVisible('qualification')">{{ teacher.qualification || '—' }}</td>
             <td v-if="columnVisible('salary')">{{ teacher.salary == null ? '—' : money(teacher.salary) }}</td>
             <td v-if="columnVisible('joining_date')">{{ dateValue(teacher.joining_date) }}</td>
@@ -130,7 +130,6 @@ const toneVars = (key) => {
   const [bg, fg] = TONES[tone ?? 0]
   return { '--t-bg': bg, '--t-fg': fg }
 }
-const hashOf = (text) => [...String(text)].reduce((sum, char) => sum + char.charCodeAt(0), 0)
 const initialsOf = (name) => String(name || '?').trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase()
 const activeOnPage = computed(() => items.value.filter(teacher => String(teacher.status).toLowerCase() === 'active').length)
 const summaryCards = computed(() => [
