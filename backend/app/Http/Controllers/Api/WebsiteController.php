@@ -10,6 +10,7 @@ use App\Models\SchoolSetting;
 use App\Models\Slider;
 use App\Models\Student;
 use App\Models\Teacher;
+use App\Support\ImageStorage;
 use Illuminate\Http\Request;
 
 class WebsiteController extends Controller
@@ -61,7 +62,7 @@ class WebsiteController extends Controller
         $data = $request->all();
         if ($request->hasFile('logo')) {
             $request->validate(['logo' => 'image|mimes:jpg,jpeg,png,webp|max:5120']);
-            $data['logo'] = $request->file('logo')->store('website', 'public');
+            $data['logo'] = ImageStorage::storeAsWebp($request->file('logo'), 'website');
         }
         unset($data['logo_file']);
         $s->update($data);
@@ -79,7 +80,7 @@ class WebsiteController extends Controller
         $data = $request->all();
         if ($request->hasFile('image')) {
             $request->validate(['image' => 'image|mimes:jpg,jpeg,png,webp|max:5120']);
-            $data['image'] = $request->file('image')->store('website', 'public');
+            $data['image'] = ImageStorage::storeAsWebp($request->file('image'), 'website');
         }
 
         return response()->json(Slider::create($data), 201);
@@ -102,7 +103,7 @@ class WebsiteController extends Controller
         $data = $request->all();
         if ($request->hasFile('image')) {
             $request->validate(['image' => 'image|mimes:jpg,jpeg,png,webp|max:5120']);
-            $data['image'] = $request->file('image')->store('website', 'public');
+            $data['image'] = ImageStorage::storeAsWebp($request->file('image'), 'website');
         }
 
         return response()->json(Gallery::create($data), 201);

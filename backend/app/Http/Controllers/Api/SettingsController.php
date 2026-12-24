@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\SchoolSetting;
+use App\Support\ImageStorage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -68,7 +69,7 @@ class SettingsController extends Controller
 
         if ($request->hasFile('logo')) {
             $this->deleteLogoFile($setting);
-            $data['logo'] = $request->file('logo')->store('website', 'public');
+            $data['logo'] = ImageStorage::storeAsWebp($request->file('logo'), 'website');
         } else {
             unset($data['logo']);
         }

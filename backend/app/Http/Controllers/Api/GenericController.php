@@ -21,6 +21,7 @@ use App\Models\TeacherAttendance;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Support\ActivityLogger;
+use App\Support\ImageStorage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -53,7 +54,7 @@ class GenericController extends Controller
     private function handleUpload(Request $request, $data)
     {
         if ($request->hasFile('photo')) {
-            $data['photo'] = $request->file('photo')->store('photos', 'public');
+            $data['photo'] = ImageStorage::storeAsWebp($request->file('photo'), 'photos');
         } else {
             unset($data['photo']);
         }
