@@ -15,13 +15,20 @@
     <form class="teacher-form" @submit.prevent="save">
       <section class="teacher-form-section">
         <div class="teacher-form-section-head"><span class="teacher-form-index">01</span><div><h2>Personal information</h2><p>Teacher name and identification</p></div></div>
-        <div class="teacher-fields">
-          <label>Full name <span class="required-label">Required</span><input v-model="form.name" autocomplete="name" placeholder="Teacher’s full name" required></label>
+        <div class="teacher-split">
+        <div class="teacher-fields teacher-fields-two">
+          <label><span>Full name<span class="required-mark" title="Required" aria-label="required">*</span></span><input v-model="form.name" autocomplete="name" placeholder="Teacher’s full name" required></label>
           <label>Email address<input v-model="form.email" autocomplete="email" type="email" placeholder="name@example.com"></label>
           <label>{{ isEdit && form.user_id ? 'Reset login password' : 'Login password' }}<input v-model="form.login_password" autocomplete="new-password" type="password" minlength="12" placeholder="Optional, at least 12 characters"><span class="teacher-field-hint">Needs an email address. Creates a Teacher login so they can sign in and see their routine.</span></label>
           <label>Phone number<input v-model="form.phone" autocomplete="tel" type="tel" placeholder="Phone number"></label>
           <label>National ID number<input v-model="form.nid" placeholder="NID number"></label>
-          <label class="teacher-field-wide">Profile photo<input ref="photoInput" type="file" accept="image/*" @change="onPhoto"><span class="teacher-field-hint">Upload a recent teacher photo.</span></label>
+        </div>
+        <aside class="photo-card">
+          <h3>Profile photo</h3>
+          <span class="photo-preview"><img v-if="photoShown" :src="photoShown" alt="Teacher photo"><span v-else>No photo</span></span>
+          <label class="photo-upload">Choose photo<input ref="photoInput" type="file" accept="image/*" @change="onPhoto"></label>
+          <span class="teacher-field-hint">Upload a recent photo. JPG or PNG.</span>
+        </aside>
         </div>
       </section>
 
@@ -50,9 +57,10 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import api from '../../services/api'
+import { mediaUrl } from '../../services/media'
 
 const route = useRoute()
 const router = useRouter()
@@ -66,16 +74,29 @@ const photoFile = ref(null)
 const photoInput = ref(null)
 const empty = () => ({ id: null, name: '', email: '', phone: '', nid: '', designation: '', qualification: '', salary: '', joining_date: '', address: '', status: 'active', photo: '', login_password: '' })
 const form = ref(empty())
+const photoPreview = ref('')
+const photoShown = computed(() => photoPreview.value || (form.value.photo ? mediaUrl(form.value.photo) : ''))
 
 function resetForm() {
   form.value = empty()
   photoFile.value = null
+  setPreview(null)
   if (photoInput.value) photoInput.value.value = ''
   errorMessage.value = ''
   successMessage.value = ''
 }
 
-async function onPhoto(event) { photoFile.value = event.target.files?.[0] || null }
+function setPreview(file) {
+  if (photoPreview.value) URL.revokeObjectURL(photoPreview.value)
+  photoPreview.value = file ? URL.createObjectURL(file) : ''
+}
+
+function onPhoto(event) {
+  photoFile.value = event.target.files?.[0] || null
+  setPreview(photoFile.value)
+}
+
+onBeforeUnmount(() => setPreview(null))
 
 async function load() {
   if (!isEdit.value) return
@@ -155,4 +176,14 @@ onMounted(load)
 .teacher-form-actions .teacher-reset { border-color: var(--line) !important; background: #fff !important; box-shadow: none !important; color: #405654 !important; }
 @media (max-width: 900px) { .teacher-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .teacher-form-heading { align-items: flex-start; flex-direction: column; } .teacher-form-section { padding: 18px 16px 20px; } .teacher-fields { grid-template-columns: 1fr; } .teacher-field-wide { grid-column: auto; } .teacher-form-footer { align-items: stretch; flex-direction: column; } .teacher-form-actions { width: 100%; } .teacher-form-actions > * { flex: 1; } }
+.teacher-split { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 24px; align-items: start; }
+.teacher-fields-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.required-mark { margin-left: 3px; color: var(--danger, #d64550); font-size: 1rem; font-weight: 700; line-height: 1; }
+.photo-card { display: grid; justify-items: center; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: #fff; text-align: center; }
+.photo-card h3 { margin: 0; font-size: 1rem !important; }
+.photo-preview { display: grid; width: 100%; aspect-ratio: 35 / 45; place-items: center; overflow: hidden; border: 1px dashed var(--line); border-radius: 8px; background: #f4f7fb; color: var(--muted); font-size: .875rem; }
+.photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+.photo-upload { position: relative; display: inline-flex; width: 100%; align-items: center; justify-content: center; min-height: 40px; padding: 0 16px; overflow: hidden; border-radius: 8px; background: var(--green); color: #fff; font-size: .875rem; font-weight: 700; cursor: pointer; }
+.photo-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+@media (max-width: 900px) { .teacher-split { grid-template-columns: minmax(0, 1fr); } }
 </style>
