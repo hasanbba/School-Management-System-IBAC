@@ -26,7 +26,7 @@
 <label>Admission fee<input v-model="fc.admission_fee" type="number" min="0" step="0.01" placeholder="0.00" @input="calc"></label>
 <label>Exam / other fee<input v-model="fc.other_fee" type="number" min="0" step="0.01" placeholder="0.00" @input="calc"></label>
 <label>Amount paid<input v-model="fc.paid_amount" type="number" min="0" step="0.01" placeholder="0.00" @input="calc"></label>
-<label>Payment date<input v-model="fc.payment_date" type="date" required></label>
+<label>Payment date<SmartDate v-model="fc.payment_date" required /></label>
 </div>
 <p v-if="feeQuoteMessage" class="fee-quote-message" role="status">{{ feeQuoteMessage }}</p>
 <div class="fee-form__total"><span>Total fee <strong>&#2547; {{ Number(fc.total_amount || 0).toLocaleString() }}</strong></span><span>Due after payment <strong>&#2547; {{ Number(fc.due_amount || 0).toLocaleString() }}</strong></span></div>

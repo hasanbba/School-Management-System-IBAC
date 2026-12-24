@@ -15,9 +15,9 @@
     <section class="accounts-panel accounts-date-range" aria-label="Overview date range">
       <div class="accounts-date-range__copy"><h2>Date range</h2><p>Filter the overview totals and category breakdown.</p></div>
       <div class="accounts-date-range__controls">
-        <label>From<input v-model="dateRange.from" type="date" :max="dateRange.to || undefined"></label>
+        <label>From<SmartDate v-model="dateRange.from" :max="dateRange.to || undefined" /></label>
         <span class="accounts-date-range__separator">to</span>
-        <label>To<input v-model="dateRange.to" type="date" :min="dateRange.from || undefined"></label>
+        <label>To<SmartDate v-model="dateRange.to" :min="dateRange.from || undefined" /></label>
         <button class="accounts-clear" type="button" :disabled="!dateRange.from && !dateRange.to" @click="clearDateRange">Clear dates</button>
       </div>
       <p v-if="dateRangeInvalid" class="accounts-date-range__error" role="alert">The end date must be the same as or later than the start date.</p>
@@ -49,7 +49,7 @@
         <label>Category<SmartSelect v-model="form.category" :options="formCategories" empty-label="Select a saved category" required /><small v-if="!formCategories.length" class="accounts-field-hint">Add a category from the Categories tab first.</small></label>
         <label>Title<input v-model.trim="form.title" maxlength="255" placeholder="Short description" required></label>
         <label>Amount<input v-model.number="form.amount" type="number" min="0.01" step="0.01" placeholder="0.00" required></label>
-        <label>Date<input v-model="form.date" type="date" required></label>
+        <label>Date<SmartDate v-model="form.date" required /></label>
         <label class="accounts-form__wide">Notes<input v-model.trim="form.description" maxlength="2000" placeholder="Optional details"></label>
         <div class="accounts-form__actions"><p v-if="formMessage" class="accounts-message" :class="{ 'is-error': formError }" role="status">{{ formMessage }}</p><button class="accounts-primary" type="submit" :disabled="saving">{{ saving ? 'Saving...' : editingId ? 'Update transaction' : 'Save transaction' }}</button></div>
       </form>
@@ -108,7 +108,7 @@
         <label>Category<SmartSelect v-model="form.category" :options="formCategories" empty-label="Select a saved category" required /><small v-if="!formCategories.length" class="accounts-field-hint">Add a category from the Categories tab first.</small></label>
         <label>Title<input v-model.trim="form.title" maxlength="255" placeholder="Short description" required></label>
         <label>Amount<input v-model.number="form.amount" type="number" min="0.01" step="0.01" placeholder="0.00" required></label>
-        <label>Date<input v-model="form.date" type="date" required></label>
+        <label>Date<SmartDate v-model="form.date" required /></label>
         <label class="accounts-form__wide">Notes<input v-model.trim="form.description" maxlength="2000" placeholder="Optional details"></label>
         <p v-if="formMessage" class="accounts-message accounts-edit-form__message" :class="{ 'is-error': formError }" role="alert">{{ formMessage }}</p>
         <footer class="accounts-dialog__footer"><button type="button" class="accounts-secondary" @click="cancelEdit">Cancel</button><button class="accounts-primary" type="submit" :disabled="saving">{{ saving ? 'Saving...' : 'Update transaction' }}</button></footer>

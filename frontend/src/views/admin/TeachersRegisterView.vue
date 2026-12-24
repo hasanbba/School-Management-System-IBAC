@@ -30,7 +30,7 @@
         <div class="teacher-fields">
           <label>Designation<input v-model="form.designation" placeholder="For example, Senior Teacher"></label>
           <label>Qualification<input v-model="form.qualification" placeholder="Highest qualification"></label>
-          <label>Joining date<input v-model="form.joining_date" type="date"></label>
+          <label>Joining date<SmartDate v-model="form.joining_date" /></label>
           <label>Employment status<SmartSelect v-model="form.status" :options="[{ value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }]" /></label>
           <label>Monthly salary<input v-model="form.salary" type="number" min="0" step="0.01" placeholder="0.00"></label>
           <label class="teacher-field-wide">Address<textarea v-model="form.address" rows="3" placeholder="Current address"></textarea></label>

@@ -64,8 +64,8 @@
           <label class="notices-form__wide">Title<input v-model.trim="form.title" maxlength="255" placeholder="Notice title" required></label>
           <label class="notices-form__wide">Details<textarea v-model.trim="form.body" rows="6" placeholder="Write the notice details" required></textarea></label>
           <label>Audience<SmartSelect v-model="form.target" :options="targetOptions" aria-label="Notice audience" /></label>
-          <label>Publish date<input v-model="form.publish_date" type="date"></label>
-          <label>Expiry date<input v-model="form.expiry_date" type="date" :min="form.publish_date || undefined"></label>
+          <label>Publish date<SmartDate v-model="form.publish_date" /></label>
+          <label>Expiry date<SmartDate v-model="form.expiry_date" :min="form.publish_date || undefined" /></label>
           <label class="notices-publish-toggle"><input v-model="form.is_published" type="checkbox"><span><b>Publish now</b><small>Turn off to save this notice as a draft.</small></span></label>
           <p v-if="formError" class="notices-form-error" role="alert">{{ formError }}</p>
           <footer class="notices-dialog-actions"><button type="button" class="notices-secondary" @click="closeForm">Cancel</button><button type="submit" class="notices-primary" :disabled="saving"><Save :size="15" />{{ saving ? 'Saving...' : editingId ? 'Update notice' : 'Save notice' }}</button></footer>

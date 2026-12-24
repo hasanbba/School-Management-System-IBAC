@@ -22,11 +22,11 @@
           <label>Student name (Bangla)<input v-model="form.name_bangla" placeholder="বাংলায় নাম লিখুন"></label>
           <label><span>Student name (English)<span class="required-mark" title="Required" aria-label="required">*</span></span><input v-model="form.name" placeholder="Full name in English" required></label>
           <label>Gender<SmartSelect v-model="form.gender" :options="['Male', 'Female', 'Other']" /></label>
-          <label>Date of birth<input v-model="form.date_of_birth" type="date"></label>
+          <label>Date of birth<SmartDate v-model="form.date_of_birth" /></label>
           <label>Birth registration number<input v-model="form.birth_certificate_no" placeholder="Birth registration number"></label>
           <label>Blood group<input v-model="form.blood_group" placeholder="For example, B+"></label>
           <label>Religion<input v-model="form.religion" placeholder="Religion"></label>
-          <label>Admission date<input v-model="form.admission_date" type="date"></label>
+          <label>Admission date<SmartDate v-model="form.admission_date" /></label>
           <label><span>Class<span class="required-mark" title="Required" aria-label="required">*</span></span><SmartSelect v-model="form.class_id" :options="classes" value-key="id" label-key="name" empty-label="Select class" required /></label>
           <label v-if="sectionEnabled">Section<SmartSelect v-model="form.section_id" :options="sections" value-key="id" label-key="name" empty-label="Select section" /></label>
           <label>Academic session<SmartSelect v-model="form.academic_year_id" :options="years" value-key="id" label-key="name" empty-label="Select session" /></label>
@@ -102,7 +102,7 @@
           <label>Mother’s profession<input v-model="form.guardian.mother_profession" placeholder="Profession"></label>
           <label>Mother’s office address<input v-model="form.guardian.mother_office_address" placeholder="Office address"></label>
           <label>Mother’s phone<input v-model="form.guardian.mother_phone" type="tel" placeholder="Phone number"></label>
-          <label>Signature date<input v-model="form.guardian.signature_date" type="date"></label>
+          <label>Signature date<SmartDate v-model="form.guardian.signature_date" /></label>
         </div>
       </section>
 

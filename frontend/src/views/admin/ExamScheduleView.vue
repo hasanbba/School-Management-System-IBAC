@@ -13,7 +13,7 @@
       <label>Class<SmartSelect v-model="form.class_id" :options="classes" value-key="id" label-key="name" empty-label="Select class" required /></label>
       <label v-if="sectionsEnabled">Section<SmartSelect v-model="form.section_id" :options="formSections" value-key="id" label-key="name" empty-label="All sections" /></label>
       <label>Subject<SmartSelect v-model="form.subject_id" :options="formSubjects" value-key="id" label-key="name" empty-label="Select subject" required /></label>
-      <label>Exam date<input v-model="form.exam_date" type="date" required></label>
+      <label>Exam date<SmartDate v-model="form.exam_date" required /></label>
       <label>Start time<input v-model="form.start_time" type="time" required></label>
       <label>End time<input v-model="form.end_time" type="time" :min="form.start_time || undefined" required></label>
       <label>Room / venue<input v-model.trim="form.room" maxlength="120" placeholder="e.g. Room 3"></label>
@@ -34,7 +34,7 @@
           <div v-for="(row, index) in bulkRows" :key="row.key" class="schedule-bulk-row">
             <span class="schedule-bulk-row__number">{{ String(index + 1).padStart(2, '0') }}</span>
             <label>Subject<SmartSelect v-model="row.subject_id" :options="bulkFormSubjects" value-key="id" label-key="name" empty-label="Select subject" required /></label>
-            <label>Exam date<input v-model="row.exam_date" type="date" required></label>
+            <label>Exam date<SmartDate v-model="row.exam_date" required /></label>
             <label>Start time<input v-model="row.start_time" type="time" required></label>
             <label>End time<input v-model="row.end_time" type="time" :min="row.start_time || undefined" required></label>
             <label>Room / venue<input v-model.trim="row.room" maxlength="120" placeholder="Optional"></label>

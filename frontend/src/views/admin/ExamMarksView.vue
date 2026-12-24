@@ -18,8 +18,8 @@
       <div class="panel-heading"><div><p class="eyebrow">Exam setup</p><h2>{{ examEditId ? 'Edit exam' : 'Create an exam' }}</h2></div><button v-if="examEditId" class="button button-light" type="button" @click="resetExamForm"><X :size="15" />Cancel</button></div>
       <form class="form-grid" @submit.prevent="saveExam">
         <label class="field field-wide"><span>Exam name</span><input v-model.trim="examForm.name" maxlength="255" placeholder="Class test / First term" required></label>
-        <label class="field"><span>Start date</span><input v-model="examForm.start_date" type="date"></label>
-        <label class="field"><span>End date</span><input v-model="examForm.end_date" type="date" :min="examForm.start_date || undefined"></label>
+        <label class="field"><span>Start date</span><SmartDate v-model="examForm.start_date" /></label>
+        <label class="field"><span>End date</span><SmartDate v-model="examForm.end_date" :min="examForm.start_date || undefined" /></label>
         <div class="form-actions"><button class="button button-primary" type="submit" :disabled="savingExam"><Save :size="16" />{{ savingExam ? 'Saving...' : examEditId ? 'Update exam' : 'Save exam' }}</button></div>
       </form>
       <div class="table-wrap"><table><thead><tr><th>Exam</th><th>Start</th><th>End</th><th>Status</th><th>Actions</th></tr></thead><tbody>

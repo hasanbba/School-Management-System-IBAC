@@ -12,7 +12,7 @@
     <section v-if="!inTrash" class="ta-filter-card" aria-label="Attendance date">
       <label class="ta-filter">
         <span>Attendance date</span>
-        <span class="ta-date-input"><input v-model="date" type="date" aria-label="Attendance date"></span>
+        <span class="ta-date-input"><SmartDate v-model="date" aria-label="Attendance date" /></span>
       </label>
       <button class="ta-load-button" type="button" :disabled="loading" @click="openRegister">
         <Search :size="16" />{{ loading ? 'Loading...' : 'Load teachers' }}
@@ -402,4 +402,5 @@ onMounted(loadRegister)
 @keyframes ta-spin { to { transform: rotate(360deg); } }
 @media (max-width: 900px) { .ta-register-heading { align-items: flex-start; flex-direction: column; } .ta-tools { width: 100%; justify-content: flex-start; flex-wrap: wrap; } .ta-search { flex: 1 1 190px; } }
 @media (max-width: 640px) { .ta-heading { align-items: flex-start; flex-direction: column; } .ta-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .ta-stat { min-height: 66px; padding: 10px; } .ta-stat-icon { width: 34px; height: 34px; flex-basis: 34px; } .ta-filter-card { grid-template-columns: minmax(0, 1fr); } .ta-load-button { justify-self: start; } .ta-tools { align-items: stretch; } .ta-search { min-width: 100%; } .ta-bulk-menu { flex: 1; } .ta-bulk-menu summary { justify-content: center; } .ta-save-button { flex: 1; } .ta-register-heading { padding: 15px; } .ta-footer { align-items: flex-start; flex-direction: column; } .ta-tabs { width: 100%; } .ta-tabs button { flex: 1; justify-content: center; } }
+.ta-date-input { display: block !important; width: 100%; height: auto !important; min-height: 0 !important; max-height: none !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
 </style>

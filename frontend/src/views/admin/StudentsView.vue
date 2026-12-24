@@ -5,10 +5,10 @@
 <div class="form-grid">
 <label>Name *<input v-model="form.name" required></label>
 <label>Gender<SmartSelect v-model="form.gender" :options="['Male', 'Female', 'Other']" /></label>
-<label>Date of Birth<input type="date" v-model="form.date_of_birth"></label>
+<label>Date of Birth<SmartDate v-model="form.date_of_birth" /></label>
 <label>Blood Group<input v-model="form.blood_group" placeholder="B+"></label>
 <label>Religion<input v-model="form.religion"></label>
-<label>Admission Date<input type="date" v-model="form.admission_date"></label>
+<label>Admission Date<SmartDate v-model="form.admission_date" /></label>
 <label>Class *<SmartSelect v-model="form.class_id" :options="classes" value-key="id" label-key="name" empty-label="Select" required /></label>
 <label v-if="sectionEnabled">Section<SmartSelect v-model="form.section_id" :options="sections" value-key="id" label-key="name" empty-label="Select" /></label>
 <label>Session<SmartSelect v-model="form.academic_year_id" :options="years" value-key="id" label-key="name" empty-label="Select" /></label>

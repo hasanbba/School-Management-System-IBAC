@@ -10,7 +10,7 @@
     </header>
 
     <section v-if="!inTrash" class="attendance-filter-card" aria-label="Attendance date and class">
-      <label class="attendance-filter"><span>Attendance date</span><span class="attendance-input-wrap"><input v-model="date" type="date" aria-label="Attendance date"></span></label>
+      <label class="attendance-filter"><span>Attendance date</span><span class="attendance-input-wrap"><SmartDate v-model="date" aria-label="Attendance date" /></span></label>
       <label class="attendance-filter"><span>Class</span><SmartSelect v-model="cls" :options="classes" value-key="id" label-key="name" empty-label="All classes" aria-label="Select class" compact /></label>
       <button class="attendance-load-button" type="button" :disabled="loading || classesLoading" @click="openRegister"><Search :size="16" />{{ loading ? 'Loading...' : 'Load students' }}</button>
     </section>
@@ -376,4 +376,5 @@ onMounted(() => { loadClasses(); loadSchoolSettings().catch(() => false) })
 @keyframes attendance-spin { to { transform: rotate(360deg); } }
 @media (max-width: 900px) { .attendance-record-heading { align-items: flex-start; flex-direction: column; } .attendance-heading-tools { width: 100%; justify-content: flex-start; flex-wrap: wrap; } .attendance-search { flex: 1 1 190px; } }
 @media (max-width: 640px) { .attendance-heading { align-items: flex-start; flex-direction: column; } .attendance-summary { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; } .attendance-stat { min-height: 66px; padding: 10px; } .attendance-stat-icon { width: 34px; height: 34px; flex-basis: 34px; } .attendance-filter-card { grid-template-columns: minmax(0,1fr); } .attendance-load-button { align-self: start; margin-top: 0; } .attendance-heading-tools { align-items: stretch; } .attendance-search { min-width: 100%; } .attendance-bulk-menu { flex: 1; } .attendance-bulk-menu summary { justify-content: center; } .attendance-save-button { flex: 1; } .attendance-record-heading { padding: 15px; } .attendance-table-footer { align-items: flex-start; flex-direction: column; } .attendance-tabs { width: 100%; } .attendance-tabs button { flex: 1; justify-content: center; } }
+.attendance-input-wrap { display: block !important; width: 100%; height: auto !important; min-height: 0 !important; max-height: none !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
 </style>
