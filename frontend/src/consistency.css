@@ -38,14 +38,14 @@ html body .admin-content :is([class*="status-pill"], [class*="state-pill"], [cla
 /* ===== Sidebar icons: one accent color for every icon, distinct from the menu text ===== */
 .admin-nav [data-tone] { --tone: var(--sb-accent, var(--gold)); }
 
-html body .admin-nav :is(a.nav, button.nav-group)[data-tone] svg:not(.nav-chevron) { box-sizing: content-box; width: 17px; height: 17px; padding: 6px; border-radius: calc(var(--ctl-radius) + 1px); background: color-mix(in srgb, var(--tone) 20%, transparent); color: var(--tone); opacity: 1; stroke-width: 2.1; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), background .2s, color .2s, box-shadow .2s; }
-html body .admin-nav :is(a.nav, button.nav-group)[data-tone]:hover svg:not(.nav-chevron) { transform: translateY(-1px) scale(1.1) rotate(-5deg) !important; background: color-mix(in srgb, var(--tone) 32%, transparent); }
-html body .admin-nav :is(a.nav, button.nav-group)[data-tone].active svg:not(.nav-chevron) { background: var(--tone); color: var(--sb-mark-ink, #fff) !important; box-shadow: 0 6px 14px -6px var(--tone); animation: nav-pop .4s ease; }
+html body .admin-nav :is(a.nav, button.nav-group)[data-tone] svg:not(.nav-chevron) { box-sizing: content-box; width: 17px; height: 17px; padding: 3px; border-radius: 0; background: transparent !important; color: var(--tone); opacity: 1; stroke-width: 2.1; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), background .2s, color .2s, box-shadow .2s; }
+html body .admin-nav :is(a.nav, button.nav-group)[data-tone]:hover svg:not(.nav-chevron) { transform: translateY(-1px) scale(1.1) rotate(-5deg) !important; }
+html body .admin-nav :is(a.nav, button.nav-group)[data-tone].active svg:not(.nav-chevron) { background: transparent !important; color: var(--tone) !important; box-shadow: none; animation: nav-pop .4s ease; }
 html body .admin-nav :is(a.nav, button.nav-group)[data-tone].active::before { background: var(--tone); }
 html body .admin-nav :is(a.nav, button.nav-group)[data-tone].active { background: color-mix(in srgb, var(--tone) 14%, transparent) !important; }
-html[data-design="professional"] .admin-nav :is(a.nav, button.nav-group)[data-tone] svg:not(.nav-chevron), html[data-design="executive"] .admin-nav :is(a.nav, button.nav-group)[data-tone] svg:not(.nav-chevron) { box-sizing: content-box; padding: 6px; }
+html[data-design="professional"] .admin-nav :is(a.nav, button.nav-group)[data-tone] svg:not(.nav-chevron), html[data-design="executive"] .admin-nav :is(a.nav, button.nav-group)[data-tone] svg:not(.nav-chevron) { box-sizing: content-box; padding: 3px; }
 html[data-design="executive"] .admin-nav :is(a.nav, button.nav-group)[data-tone] svg:not(.nav-chevron) { color: color-mix(in srgb, var(--tone) 80%, #000); }
-html[data-design="executive"] .admin-nav :is(a.nav, button.nav-group)[data-tone].active svg:not(.nav-chevron) { color: #fff !important; }
+html[data-design="executive"] .admin-nav :is(a.nav, button.nav-group)[data-tone].active svg:not(.nav-chevron) { color: var(--tone) !important; }
 @media (prefers-reduced-motion: reduce) { html body .admin-nav [data-tone] svg { animation: none !important; transition: none !important; } }
 html body .admin-nav :is(a.nav, button.nav-group) { height: auto !important; min-height: 42px !important; }
 html body .admin-nav .admin-subnav a.nav { min-height: 36px !important; }
