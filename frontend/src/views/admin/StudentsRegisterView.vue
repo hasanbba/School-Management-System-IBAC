@@ -15,7 +15,7 @@
     <form class="student-register-form" novalidate @submit.prevent="onSubmit">
       <nav class="wizard-steps" aria-label="Registration steps">
         <ol>
-          <li v-for="(item, i) in steps" :key="item.title" :class="{ current: i === step, done: i < step }">
+          <li v-for="(item, i) in steps" :key="item.title" :class="{ current: i === step, done: i < step }" :style="{ '--t-bg': item.bg, '--t-fg': item.fg }">
             <button type="button" :aria-current="i === step ? 'step' : undefined" :disabled="i > step" @click="step = i"><span class="wizard-dot"><Check v-if="i < step" :size="15" /><template v-else>{{ i + 1 }}</template></span><span class="wizard-label"><b>{{ item.title }}</b><small>{{ item.note }}</small></span></button>
           </li>
         </ol>
@@ -174,10 +174,10 @@ const empty = () => ({
 const form = ref(empty())
 
 const steps = [
-  { title: 'Student', note: 'Personal and class' },
-  { title: 'Address', note: 'Permanent and current' },
-  { title: 'Family', note: 'Parents and guardian' },
-  { title: 'Finish', note: 'Previous school, review' },
+  { title: 'Student', note: 'Personal and class', bg: '#e3edff', fg: '#2f6fe4' },
+  { title: 'Address', note: 'Permanent and current', bg: '#dcf6f3', fg: '#0f9d94' },
+  { title: 'Family', note: 'Parents and guardian', bg: '#eee8ff', fg: '#7c4dff' },
+  { title: 'Finish', note: 'Previous school, review', bg: '#fff2d6', fg: '#d98a00' },
 ]
 const step = ref(0)
 const stepError = ref('')
@@ -280,19 +280,20 @@ onMounted(load)
 <style scoped>
 .register-subhead { margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); color: var(--ink-strong); font-size: 1rem; font-weight: 700; }
 
-.wizard-steps { margin: 0 0 18px; padding: 16px 18px 0; border: 1px solid var(--line); border-radius: var(--card-radius, 12px); background: #fff; }
-.wizard-steps ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
-.wizard-steps li button { display: flex; width: 100%; align-items: center; gap: 12px; height: auto !important; min-height: 0 !important; padding: 6px 4px 14px !important; border: 0 !important; background: none !important; box-shadow: none !important; color: var(--muted) !important; text-align: left; transform: none !important; cursor: pointer; }
+.wizard-steps { margin: 0 0 18px; padding: 10px 12px 0; border: 1px solid var(--line); border-radius: var(--card-radius, 12px); background: #fff; }
+.wizard-steps ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding-bottom: 10px !important; margin: 0; padding: 0; list-style: none; }
+.wizard-steps li button { display: flex; width: 100%; align-items: center; gap: 12px; height: auto !important; min-height: 0 !important; padding: 8px 10px !important; border: 0 !important; background: none !important; box-shadow: none !important; color: var(--muted) !important; text-align: left; transform: none !important; cursor: pointer; }
 .wizard-steps li button:disabled { cursor: default; opacity: 1; }
-.wizard-dot { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border-radius: 50%; background: #eef1f6; color: #6b7798; font-size: .875rem; font-weight: 800; transition: background .25s, color .25s, transform .25s; }
-.wizard-label b { display: block; color: var(--muted); font-size: .875rem; }
-.wizard-label small { display: block; color: var(--muted); font-size: .875rem; font-weight: 400; }
-.wizard-steps li.current .wizard-dot { background: var(--green); color: #fff; box-shadow: 0 6px 14px -6px var(--green); transform: scale(1.08); }
-.wizard-steps li.current .wizard-label b { color: var(--ink-strong); }
-.wizard-steps li.done .wizard-dot { background: #e3f7ec; color: #1e9e5a; }
-.wizard-steps li.done .wizard-label b { color: #1e9e5a; }
-.wizard-bar { height: 4px; margin: 0 -18px; overflow: hidden; border-radius: 0 0 var(--card-radius, 12px) var(--card-radius, 12px); background: #eef1f6; }
-.wizard-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--green), var(--gold)); transition: width .35s ease; }
+.wizard-dot { display: grid; width: 36px; height: 36px; flex: 0 0 36px; place-items: center; border-radius: 50%; background: var(--t-bg); color: var(--t-fg); font-size: .875rem; font-weight: 800; transition: background .25s, color .25s, transform .25s, box-shadow .25s; }
+.wizard-label b { display: block; color: var(--t-fg); font-size: .875rem; }
+.wizard-label small { display: block; color: var(--t-fg); opacity: .75; font-size: .875rem; font-weight: 400; }
+.wizard-steps li.current .wizard-dot { background: var(--t-fg); color: #fff; box-shadow: 0 8px 16px -8px var(--t-fg); transform: scale(1.1); }
+.wizard-steps li.current .wizard-label b { color: var(--t-fg); font-weight: 800; }
+.wizard-steps li button { border-radius: 10px !important; }
+.wizard-steps li.current button { background: var(--t-bg) !important; }
+.wizard-steps li.done .wizard-dot { background: var(--t-fg); color: #fff; opacity: .85; }
+.wizard-bar { height: 4px; margin: 0 -12px; overflow: hidden; border-radius: 0 0 var(--card-radius, 12px) var(--card-radius, 12px); background: #eef1f6; }
+.wizard-bar span { display: block; height: 100%; background: linear-gradient(90deg, #2f6fe4, #0f9d94, #7c4dff, #d98a00); transition: width .35s ease; }
 .wizard-spacer { flex: 1; }
 .register-form-actions { display: flex; align-items: center; gap: 10px; }
 .wizard-back, .wizard-next { gap: 6px; }
