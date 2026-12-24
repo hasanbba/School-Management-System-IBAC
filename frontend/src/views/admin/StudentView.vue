@@ -52,7 +52,7 @@
           <div><dt>Class</dt><dd>{{ value(data.school_class?.name) }}</dd></div>
           <div v-if="sectionEnabled"><dt>Section</dt><dd>{{ value(data.section?.name) }}</dd></div>
           <div><dt>Roll number</dt><dd>{{ value(data.roll_no) }}</dd></div>
-          <div><dt>Enrollment status</dt><dd>{{ value(data.status) }}</dd></div>
+          <div><dt>Student status</dt><dd>{{ value(data.status) }}</dd></div>
         </dl>
       </section>
 

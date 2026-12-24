@@ -32,7 +32,7 @@
           <label v-if="sectionEnabled">Section<SmartSelect v-model="form.section_id" :options="sections" value-key="id" label-key="name" empty-label="Select section" /></label>
           <label>Academic session<SmartSelect v-model="form.academic_year_id" :options="years" value-key="id" label-key="name" empty-label="Select session" /></label>
           <label>Roll number<input v-model="form.roll_no" placeholder="Roll number"></label>
-          <label>Enrollment status<SmartSelect v-model="form.status" :options="['active', 'inactive']" /></label>
+          <label>Student status<SmartSelect v-model="form.status" :options="[{ value: 'active', label: 'Active (studying)' }, { value: 'inactive', label: 'Inactive (left school)' }]" /></label>
           <label class="edit-field-wide">Student photo<span class="photo-pick"><span class="photo-preview"><img v-if="photoShown" :src="photoShown" alt="Student photo"><span v-else>No photo</span></span><input type="file" accept="image/*" @change="onPhoto"></span><span class="field-hint">Choose a new photo to replace the current one.</span></label>
         </div>
       </section>

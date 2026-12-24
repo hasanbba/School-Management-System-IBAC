@@ -38,7 +38,7 @@
           <label v-if="sectionEnabled">Section<SmartSelect v-model="form.section_id" :options="sections" value-key="id" label-key="name" :empty-label="loading ? 'Loading sections…' : 'Select section'" :disabled="loading || !!loadError" /></label>
           <label>Academic session<SmartSelect v-model="form.academic_year_id" :options="years" value-key="id" label-key="name" :empty-label="loading ? 'Loading sessions…' : 'Select session'" :disabled="loading || !!loadError" /></label>
           <label>Roll number<input v-model="form.roll_no" placeholder="Roll number"></label>
-          <label>Enrollment status<SmartSelect v-model="form.status" :options="['active', 'inactive']" /></label>
+          <label>Student status<SmartSelect v-model="form.status" :options="[{ value: 'active', label: 'Active (studying)' }, { value: 'inactive', label: 'Inactive (left school)' }]" /></label>
         </div>
         <aside class="photo-card">
           <h3>Student photo</h3>

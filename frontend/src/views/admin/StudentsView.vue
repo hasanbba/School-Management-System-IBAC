@@ -15,7 +15,7 @@
 <label>Session<SmartSelect v-model="form.academic_year_id" :options="years" value-key="id" label-key="name" empty-label="Select" /></label>
 <label>Roll<input v-model="form.roll_no"></label>
 <label>Photo<input type="file" @change="onPhoto"></label>
-<label>Status<SmartSelect v-model="form.status" :options="['active', 'inactive']" /></label>
+<label>Student status<SmartSelect v-model="form.status" :options="[{ value: 'active', label: 'Active (studying)' }, { value: 'inactive', label: 'Inactive (left school)' }]" /></label>
 </div>
 <h4 style="margin:16px 0 8px">Guardian Info</h4>
 <div class="form-grid">
