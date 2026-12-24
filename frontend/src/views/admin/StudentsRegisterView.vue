@@ -25,14 +25,14 @@
       <section v-show="step === 0" class="register-section">
         <div class="register-fields">
           <label>Student name (Bangla)<input v-model="form.name_bangla" placeholder="বাংলায় নাম লিখুন"></label>
-          <label>Student name (English)<input v-model="form.name" placeholder="Full name in English" required></label>
+          <label><span>Student name (English)<span class="required-mark" title="Required" aria-label="required">*</span></span><input v-model="form.name" placeholder="Full name in English" required></label>
           <label>Gender<SmartSelect v-model="form.gender" :options="['Male', 'Female', 'Other']" /></label>
           <label>Date of birth<input v-model="form.date_of_birth" type="date"></label>
           <label>Birth registration number<input v-model="form.birth_certificate_no" placeholder="Birth registration number"></label>
           <label>Blood group<input v-model="form.blood_group" placeholder="For example, B+"></label>
           <label>Religion<input v-model="form.religion" placeholder="Religion"></label>
           <label>Admission date<input v-model="form.admission_date" type="date"></label>
-          <label>Class <span class="required-mark">Required</span><SmartSelect v-model="form.class_id" :options="classes" value-key="id" label-key="name" :empty-label="loading ? 'Loading classes…' : 'Select class'" :disabled="loading || !!loadError" required /></label>
+          <label><span>Class<span class="required-mark" title="Required" aria-label="required">*</span></span><SmartSelect v-model="form.class_id" :options="classes" value-key="id" label-key="name" :empty-label="loading ? 'Loading classes…' : 'Select class'" :disabled="loading || !!loadError" required /></label>
           <label v-if="sectionEnabled">Section<SmartSelect v-model="form.section_id" :options="sections" value-key="id" label-key="name" :empty-label="loading ? 'Loading sections…' : 'Select section'" :disabled="loading || !!loadError" /></label>
           <label>Academic session<SmartSelect v-model="form.academic_year_id" :options="years" value-key="id" label-key="name" :empty-label="loading ? 'Loading sessions…' : 'Select session'" :disabled="loading || !!loadError" /></label>
           <label>Roll number<input v-model="form.roll_no" placeholder="Roll number"></label>
@@ -323,7 +323,7 @@ onMounted(load)
 .register-fields input[type="file"] { min-height: 43px; padding: 7px; background: #f8faf9; }
 .register-loading-note { margin: -7px 0 12px; color: var(--muted); font-size:.875rem; }
 .field-hint { color: var(--muted); font-size:.875rem; font-weight: 450; }
-.required-mark { position: absolute; top: 0; right: 0; width: max-content; margin: 0; padding: 2px 7px; border-radius: 999px; background: var(--green-pale); color: var(--green-deep); font-size:.875rem; font-weight: 750; text-transform: uppercase; }
+.required-mark { margin-left: 3px; color: var(--danger, #d64550); font-size: 1rem; font-weight: 700; line-height: 1; }
 .register-state { padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: #fff; color: var(--muted); }
 .register-state-error, .register-message-error { color: #a33b35; }
 .register-form-footer { display: flex; min-height: 62px; align-items: center; justify-content: space-between; gap: 16px; padding: 7px 3px 0; }
