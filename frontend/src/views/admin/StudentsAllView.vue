@@ -391,6 +391,7 @@ watch(visibleColumns, value => { try { localStorage.setItem('schoolerp.students.
 .student-reset-columns { min-height: 32px; margin-top: 5px; padding: 6px 8px; border: 0 !important; border-top: 1px solid #edf1ef !important; border-radius: 0; background: #fff !important; box-shadow: none !important; color: var(--green-deep) !important; font-size:.875rem; text-align: left; }
 .student-table-frame { overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: var(--shadow-sm); }
 .student-table-scroll { overflow-x: auto; }
+.student-page-size :deep(.smart-select-menu) { top: auto; bottom: calc(100% + 5px); min-width: 84px; }
 .student-table { width: 100%; min-width: 970px; margin: 0; border: 0 !important; border-radius: 0; box-shadow: none; border-collapse: separate; border-spacing: 0; }
 .student-table th { padding: 12px 13px !important; border-bottom: 1px solid var(--line); background: #edf4f1 !important; color: #546b65 !important; font-size:.875rem !important; letter-spacing: .07em; }
 .student-table td { padding: 11px 13px !important; border-bottom: 1px solid #edf1ef; color: #435755; font-size:.875rem; vertical-align: middle; }
