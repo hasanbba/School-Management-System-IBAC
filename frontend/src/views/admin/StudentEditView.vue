@@ -32,7 +32,7 @@
           <label>Academic session<SmartSelect v-model="form.academic_year_id" :options="years" value-key="id" label-key="name" empty-label="Select session" /></label>
           <label>Roll number<input v-model="form.roll_no" placeholder="Roll number"></label>
           <label>Enrollment status<SmartSelect v-model="form.status" :options="['active', 'inactive']" /></label>
-          <label class="edit-field-wide">Student photo<input type="file" accept="image/*" @change="onPhoto"><span class="field-hint">Choose a new photo to replace the current one.</span></label>
+          <label class="edit-field-wide">Student photo<span class="photo-pick"><span class="photo-preview"><img v-if="photoShown" :src="photoShown" alt="Student photo"><span v-else>No photo</span></span><input type="file" accept="image/*" @change="onPhoto"></span><span class="field-hint">Choose a new photo to replace the current one.</span></label>
         </div>
       </section>
 
@@ -118,7 +118,8 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { mediaUrl } from '../../services/media'
 import { useRoute, useRouter } from 'vue-router'
 import api from '../../services/api'
 import { useSchoolSettings } from '../../services/schoolSettings'
@@ -136,9 +137,18 @@ const years = ref([])
 const photoFile = ref(null)
 const form = ref({ guardian: {} })
 
+const photoPreview = ref('')
+const photoShown = computed(() => photoPreview.value || (form.value.photo ? mediaUrl(form.value.photo) : ''))
+
 function onPhoto(event) {
   photoFile.value = event.target.files?.[0] || null
+  if (photoPreview.value) URL.revokeObjectURL(photoPreview.value)
+  photoPreview.value = photoFile.value ? URL.createObjectURL(photoFile.value) : ''
 }
+
+onBeforeUnmount(() => {
+  if (photoPreview.value) URL.revokeObjectURL(photoPreview.value)
+})
 
 onMounted(async () => {
   try {
@@ -217,4 +227,9 @@ async function save() {
   .edit-form-actions { width: 100%; }
   .edit-form-actions > * { flex: 1; }
 }
+
+.photo-pick { display: flex; align-items: center; gap: 16px; }
+.photo-preview { display: grid; width: 96px; height: 96px; flex: 0 0 96px; place-items: center; overflow: hidden; border: 1px dashed var(--line); border-radius: 12px; background: #f4f7fb; color: var(--muted); font-size: .875rem; font-weight: 500; }
+.photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+.photo-pick input[type="file"] { flex: 1; min-width: 0; }
 </style>

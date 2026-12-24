@@ -37,7 +37,7 @@
           <label>Academic session<SmartSelect v-model="form.academic_year_id" :options="years" value-key="id" label-key="name" :empty-label="loading ? 'Loading sessions…' : 'Select session'" :disabled="loading || !!loadError" /></label>
           <label>Roll number<input v-model="form.roll_no" placeholder="Roll number"></label>
           <label>Enrollment status<SmartSelect v-model="form.status" :options="['active', 'inactive']" /></label>
-          <label class="register-field-wide">Student photo<input ref="photoInput" type="file" accept="image/*" @change="onPhoto"><span class="field-hint">Upload a recent photo. Supported formats depend on your school setup.</span></label>
+          <label class="register-field-wide">Student photo<span class="photo-pick"><span class="photo-preview"><img v-if="photoPreview" :src="photoPreview" alt="Selected photo preview"><span v-else>No photo</span></span><input ref="photoInput" type="file" accept="image/*" @change="onPhoto"></span><span class="field-hint">Upload a recent photo. Supported formats depend on your school setup.</span></label>
         </div>
       </section>
 
@@ -120,7 +120,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Check, ChevronLeft, ChevronRight } from '@lucide/vue'
 import api from '../../services/api'
 import { useSchoolSettings } from '../../services/schoolSettings'
@@ -136,6 +136,7 @@ const sections = ref([])
 const years = ref([])
 const photoFile = ref(null)
 const photoInput = ref(null)
+const photoPreview = ref('')
 
 const empty = () => ({
   id: null,
@@ -218,8 +219,16 @@ function onSubmit() {
   save()
 }
 
+function setPreview(file) {
+  if (photoPreview.value) URL.revokeObjectURL(photoPreview.value)
+  photoPreview.value = file ? URL.createObjectURL(file) : ''
+}
+
+onBeforeUnmount(() => setPreview(null))
+
 function onPhoto(event) {
   photoFile.value = event.target.files?.[0] || null
+  setPreview(photoFile.value)
   errorMessage.value = ''
   successMessage.value = ''
 }
@@ -229,6 +238,7 @@ function resetForm() {
   step.value = 0
   stepError.value = ''
   photoFile.value = null
+  setPreview(null)
   if (photoInput.value) photoInput.value.value = ''
   errorMessage.value = ''
   successMessage.value = ''
@@ -343,4 +353,9 @@ onMounted(load)
   .register-form-actions { width: 100%; }
   .register-form-actions > * { flex: 1; }
 }
+
+.photo-pick { display: flex; align-items: center; gap: 16px; }
+.photo-preview { display: grid; width: 96px; height: 96px; flex: 0 0 96px; place-items: center; overflow: hidden; border: 1px dashed var(--line); border-radius: 12px; background: #f4f7fb; color: var(--muted); font-size: .875rem; font-weight: 500; }
+.photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+.photo-pick input[type="file"] { flex: 1; min-width: 0; }
 </style>
