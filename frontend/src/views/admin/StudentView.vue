@@ -19,7 +19,8 @@
       <RouterLink to="/admin/students/all" class="sheet-btn">Back to all students</RouterLink>
     </div>
 
-    <article v-else-if="data" class="admission-sheet">
+    <article v-else-if="data" ref="sheet" class="admission-sheet">
+      <div ref="fit" class="sheet-fit">
       <div class="sheet-letterhead">
         <SchoolLogo class="sheet-logo" :size="83" />
         <div class="sheet-school">
@@ -121,12 +122,13 @@
         <span>{{ school.footer_text || school.school_name }}</span>
         <span>Printed on {{ printedOn }}</span>
       </footer>
+      </div>
     </article>
   </main>
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { Printer } from '@lucide/vue'
 import api from '../../services/api'
@@ -161,9 +163,28 @@ function pair(english, bangla) {
   return [english, bangla].filter(Boolean).join(' / ') || '—'
 }
 
-function printForm() {
+const sheet = ref(null)
+const fit = ref(null)
+
+/** Scales the form so the whole sheet always lands on one A4 page, keeping the on-screen design. */
+function fitToPage() {
+  if (!sheet.value || !fit.value) return
+  sheet.value.style.removeProperty('--fit')
+  const pageHeight = 297 * 96 / 25.4
+  const pad = (14 + 10) * 96 / 25.4 + 6
+  const content = fit.value.offsetHeight
+  const narrow = sheet.value.clientWidth < 740
+  const ratio = narrow ? 0.8 : (pageHeight - pad - 4) / content
+  sheet.value.style.setProperty('--fit', String(Math.min(1, Math.max(0.55, ratio))))
+}
+
+async function printForm() {
+  await nextTick()
+  fitToPage()
   window.print()
 }
+
+onBeforeUnmount(() => window.removeEventListener('beforeprint', fitToPage))
 
 onMounted(async () => {
   try {
@@ -175,6 +196,7 @@ onMounted(async () => {
     data.value = response.data
     years.value = options.data.years || []
     photoVisible.value = Boolean(response.data.photo)
+    window.addEventListener('beforeprint', fitToPage)
   } catch (error) {
     loadError.value = error.response?.data?.message || 'Student information could not be loaded. Please try again.'
   } finally {
@@ -242,21 +264,13 @@ onMounted(async () => {
 }
 
 @media print {
-  @page { size: A4 portrait; margin: 8mm; }
+  @page { size: A4 portrait; margin: 0; }
   :global(html), :global(body) { background: #fff !important; }
   :global(body *) { visibility: hidden !important; }
   .admission-sheet, .admission-sheet * { visibility: visible !important; }
-  .admission-sheet { position: absolute; top: 0; left: 0; width: 100%; min-height: 0; margin: 0; padding: 0; border: 0; border-top: 0; box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .admission-sheet { position: absolute; top: 0; left: 0; width: 210mm; height: 297mm; min-height: 0; margin: 0; overflow: hidden; border: 0; border-top: 6px solid var(--green); box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sheet-fit { zoom: var(--fit, 1); }
   .sheet-toolbar { display: none !important; }
-  .sheet-letterhead { padding-bottom: 3mm; }
-  .sheet-title { margin: 3mm 0 2mm; }
-  .sheet-meta { margin-bottom: 2mm; }
-  .sheet-school h2 { font-size: 22px !important; }
-  .sheet-grid dt { font-size: 11px; }
-  .sheet-grid dd { font-size: 12px; }
-  .sheet-grid > div { padding: .8mm 2.2mm; }
-  .sheet-block h3 { font-size: 12px !important; }
-  .sheet-signatures { margin-top: 10mm; }
 }
 </style>
 
