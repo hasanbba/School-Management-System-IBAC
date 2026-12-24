@@ -58,7 +58,7 @@
             <tr v-for="(student, index) in items" :key="student.id">
               <td class="student-checkbox-col"><input type="checkbox" :checked="isSelected(student.id)" :aria-label="`Select ${student.name}`" @change="toggleStudent(student.id, $event.target.checked)"></td>
               <td>{{ (pagination.from || 1) + index }}</td>
-              <td v-if="columnVisible('name')"><div class="stu-cell"><span class="stu-avatar" :style="toneVars(student.id)">{{ initialsOf(student.name) }}</span><div><b class="student-name">{{ student.name }}</b><small class="student-subline">{{ student.student_id || 'No student ID' }}<template v-if="student.roll_no"> · Roll {{ student.roll_no }}</template></small></div></div></td>
+              <td v-if="columnVisible('name')"><div class="stu-cell"><span class="stu-avatar" :style="toneVars(student.id)"><img v-if="student.photo && !failedPhotos[student.id]" :src="mediaUrl(student.photo)" :alt="student.name" loading="lazy" @error="failedPhotos[student.id] = true"><template v-else>{{ initialsOf(student.name) }}</template></span><div><b class="student-name">{{ student.name }}</b><small class="student-subline">{{ student.student_id || 'No student ID' }}<template v-if="student.roll_no"> · Roll {{ student.roll_no }}</template></small></div></div></td>
               <td v-if="columnVisible('class_id')"><span v-if="student.school_class?.name" class="stu-class" :style="toneVars(student.class_id)">{{ student.school_class.name }}</span><template v-else>—</template><small v-if="sectionEnabled && student.section?.name" class="student-subline">Section {{ student.section.name }}</small></td>
               <td v-if="columnVisible('academic_year_id')">{{ student.academic_year?.name || yearName(student.academic_year_id) }}</td>
               <td v-if="columnVisible('guardian')">{{ student.guardian?.father_name || student.guardian?.guardian_name || '—' }}<small v-if="student.guardian?.father_phone || student.guardian?.guardian_phone" class="student-subline">{{ student.guardian?.father_phone || student.guardian?.guardian_phone }}</small></td>
@@ -94,9 +94,10 @@
 </template>
 
 <script setup>
+import { mediaUrl } from '../../services/media'
 import { promptDialog } from '../../services/dialog'
 import CountUp from '../../components/CountUp.vue'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import api from '../../services/api'
 import { useSchoolSettings } from '../../services/schoolSettings'
@@ -310,6 +311,7 @@ async function restoreSelected() {
     showMessage(error.response?.data?.message || 'Selected students could not be restored.', true)
   }
 }
+const failedPhotos = reactive({})
 const PORTAL_PASSWORD_MIN_LENGTH = 12
 async function linkPortal(student) {
   const email = await promptDialog({ title: 'Link existing guardian login', message: `Link ${student.name} to a guardian who already has a portal login (for example, a sibling's parent).`, label: 'Guardian login email', type: 'email', placeholder: 'guardian@example.com', confirmText: 'Link login' })
@@ -454,6 +456,8 @@ html body .students-page .student-table-frame .student-table thead th button, ht
 html body .students-page .student-table tbody tr:hover td { background: #f6f8ff !important; }
 html body .students-page .student-table tbody tr:nth-child(even) td { background: #fff; }
 .stu-cell { display: flex; align-items: center; gap: 12px; }
+.stu-avatar { overflow: hidden; }
+.stu-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .stu-avatar { display: grid; width: 38px; height: 38px; flex: 0 0 38px; place-items: center; border-radius: 50%; background: var(--t-bg); color: var(--t-fg); font-size: .875rem; font-weight: 800; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--t-fg) 22%, transparent); }
 .stu-class { display: inline-block; padding: 3px 12px; border-radius: 999px; background: var(--t-bg); color: var(--t-fg); font-size: .875rem; font-weight: 700; }
 html body .students-page .student-status { border-radius: 999px; font-weight: 700; }
