@@ -18,6 +18,7 @@ class SettingsController extends Controller
         'radius' => 'rounded',
         'design' => 'professional',
         'font' => 'jakarta',
+        'icon_color' => null,
     ];
 
     public function show(): JsonResponse
@@ -51,6 +52,7 @@ class SettingsController extends Controller
             'theme.sidebar' => 'nullable|in:dark,light,brand',
             'theme.radius' => 'nullable|in:sharp,rounded,pill',
             'theme.design' => 'nullable|in:professional,executive,modern',
+            'theme.icon_color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'theme.font' => 'nullable|in:jakarta,inter,poppins,dmsans,nunito',
         ]);
 

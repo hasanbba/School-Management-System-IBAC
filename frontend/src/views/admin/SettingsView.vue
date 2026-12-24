@@ -88,6 +88,12 @@
           <div class="st-choice">
             <button v-for="s in sidebars" :key="s.key" type="button" :class="{ on: form.theme.sidebar === s.key }" @click="form.theme.sidebar = s.key"><b>{{ s.label }}</b><small>{{ s.hint }}</small></button>
           </div>
+          <h2 class="gap">Sidebar icon color</h2>
+          <div class="st-icons">
+            <span class="st-color"><input type="color" :value="iconColor" aria-label="Sidebar icon color" @input="form.theme.icon_color = $event.target.value"><input :value="iconColor" maxlength="7" aria-label="Sidebar icon color hex" @input="form.theme.icon_color = $event.target.value"></span>
+            <button v-for="c in iconSwatches" :key="c" type="button" class="st-swatch" :style="{ '--sw': c }" :aria-label="'Use ' + c" :class="{ on: iconColor.toLowerCase() === c }" @click="form.theme.icon_color = c"></button>
+            <button type="button" class="st-ghost" :disabled="!form.theme.icon_color" @click="form.theme.icon_color = ''">Use accent color</button>
+          </div>
           <h2 class="gap">Corners</h2>
           <div class="st-choice">
             <button v-for="r in radii" :key="r.key" type="button" :class="{ on: form.theme.radius === r.key }" @click="form.theme.radius = r.key"><b>{{ r.label }}</b><small>{{ r.hint }}</small></button>
@@ -138,6 +144,8 @@ let savedTheme = { ...DEFAULT_THEME }
 let committed = false
 
 const snapshot = () => JSON.stringify([fields.map(k => form.value[k] ?? ''), form.value.theme, !!logoFile.value])
+const iconSwatches = ['#f5b942', '#4c8dff', '#2cc4b0', '#ff7a59', '#e56bd0', '#ffffff']
+const iconColor = computed(() => form.value.theme.icon_color || form.value.theme.accent)
 const dirty = computed(() => !loading.value && snapshot() !== saved.value)
 
 function hydrate(data) {
@@ -210,7 +218,16 @@ watch(() => form.value.theme, t => { if (!loading.value) applyTheme(t) }, { deep
 
 onBeforeRouteLeave(() => { if (!committed) applyTheme(liveTheme.value) })
 onBeforeUnmount(() => { clearPicked(); if (dirty.value) applyTheme(savedTheme) })
-onMounted(load)
+function loadFontPreviews() {
+  for (const f of FONTS) {
+    if (document.querySelector(`link[data-font-preview="${f.key}"]`) || document.querySelector(`link[href="${f.href}"]`)) continue
+    const link = document.createElement('link')
+    link.rel = 'stylesheet'; link.href = f.href; link.dataset.fontPreview = f.key
+    document.head.appendChild(link)
+  }
+}
+
+onMounted(() => { loadFontPreviews(); load() })
 </script>
 
 <style scoped>
@@ -269,6 +286,10 @@ onMounted(load)
 .st-page .st-fonts button.on { border-color: var(--green) !important; background: var(--green-pale) !important; }
 .st-fonts b { color: var(--ink-strong); font-size: 1rem; }
 .st-fonts small { color: var(--muted); font-size: .875rem; }
+.st-icons { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.st-icons .st-color input:not([type=color]) { width: 110px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
+.st-page .st-icons .st-swatch { background: var(--sw) !important; width: 28px; min-width: 28px; height: 28px !important; min-height: 28px !important; padding: 0 !important; border: 2px solid #fff !important; border-radius: 50%; box-shadow: 0 0 0 1px var(--line) !important; cursor: pointer; transform: none; }
+.st-page .st-icons .st-swatch.on { box-shadow: 0 0 0 2px var(--green) !important; }
 .st-designs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .st-page .st-designs button { display: grid; gap: 4px; padding: 10px; border: 2px solid var(--line) !important; border-radius: 10px; background: #fff !important; color: var(--ink) !important; box-shadow: none !important; text-align: left; transform: none; height: auto !important; cursor: pointer; }
 .st-page .st-designs button.on { border-color: var(--green) !important; background: var(--green-pale) !important; }

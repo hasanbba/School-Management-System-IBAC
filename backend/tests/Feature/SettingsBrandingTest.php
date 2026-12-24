@@ -71,6 +71,14 @@ class SettingsBrandingTest extends TestCase
         $this->getJson('/api/settings')->assertJsonPath('theme.design', 'executive');
     }
 
+    public function test_sidebar_icon_color_can_be_set_and_cleared(): void
+    {
+        $this->admin();
+
+        $this->postJson('/api/settings', ['theme' => ['icon_color' => '#ff7a59']])->assertOk()->assertJsonPath('theme.icon_color', '#ff7a59');
+        $this->postJson('/api/settings', ['theme' => ['icon_color' => '']])->assertOk()->assertJsonPath('theme.icon_color', null);
+    }
+
     public function test_invalid_colors_and_urls_are_rejected(): void
     {
         $this->admin();
@@ -79,6 +87,7 @@ class SettingsBrandingTest extends TestCase
         $this->postJson('/api/settings', ['theme' => ['sidebar' => 'neon']])->assertUnprocessable();
         $this->postJson('/api/settings', ['theme' => ['design' => 'flashy']])->assertUnprocessable();
         $this->postJson('/api/settings', ['theme' => ['font' => 'comic']])->assertUnprocessable();
+        $this->postJson('/api/settings', ['theme' => ['icon_color' => 'gold']])->assertUnprocessable();
         $this->postJson('/api/settings', ['website_url' => 'javascript:alert(1)'])->assertUnprocessable();
         $this->postJson('/api/settings', ['established_year' => '98'])->assertUnprocessable();
     }
