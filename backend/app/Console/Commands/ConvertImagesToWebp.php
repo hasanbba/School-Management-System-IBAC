@@ -12,7 +12,7 @@ class ConvertImagesToWebp extends Command
 {
     protected $signature = 'images:convert-to-webp {--dry-run : List what would change without touching files or the database}';
 
-    protected $description = 'Convert already uploaded photos, logos, slides and gallery images to WebP';
+    protected $description = 'Convert already uploaded photos, logos, slides and gallery images to WebP (photos are capped at 1600px)';
 
     /** @var array<string, string> table => column */
     private const TARGETS = [
@@ -22,6 +22,15 @@ class ConvertImagesToWebp extends Command
         'sliders' => 'image',
         'galleries' => 'image',
     ];
+
+    private const PHOTO_MAX_SIDE = 1600;
+
+    private function exceeds(string $bytes, ?int $maxSide): bool
+    {
+        $size = $maxSide ? @getimagesizefromstring($bytes) : false;
+
+        return $size !== false && max($size[0], $size[1]) > $maxSide;
+    }
 
     public function handle(): int
     {
@@ -36,7 +45,13 @@ class ConvertImagesToWebp extends Command
             foreach ($rows as $row) {
                 $path = $row->{$column};
 
-                if (str_ends_with(strtolower($path), '.webp') || ! $disk->exists($path)) {
+                if (! $disk->exists($path)) {
+                    continue;
+                }
+
+                $maxSide = $column === 'photo' ? self::PHOTO_MAX_SIDE : null;
+
+                if (str_ends_with(strtolower($path), '.webp') && ! $this->exceeds($disk->get($path), $maxSide)) {
                     continue;
                 }
 
@@ -52,7 +67,7 @@ class ConvertImagesToWebp extends Command
                 $tmp = tempnam(sys_get_temp_dir(), 'img');
                 file_put_contents($tmp, $disk->get($path));
                 $upload = new UploadedFile($tmp, basename($path), null, null, true);
-                $new = ImageStorage::storeAsWebp($upload, trim(dirname($path), './') ?: 'photos');
+                $new = ImageStorage::storeAsWebp($upload, trim(dirname($path), './') ?: 'photos', 'public', $maxSide);
                 @unlink($tmp);
 
                 if (! str_ends_with($new, '.webp')) {

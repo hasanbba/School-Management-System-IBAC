@@ -54,7 +54,7 @@ class GenericController extends Controller
     private function handleUpload(Request $request, $data)
     {
         if ($request->hasFile('photo')) {
-            $data['photo'] = ImageStorage::storeAsWebp($request->file('photo'), 'photos');
+            $data['photo'] = ImageStorage::storeAsWebp($request->file('photo'), 'photos', 'public', 1600);
         } else {
             unset($data['photo']);
         }

@@ -24,6 +24,26 @@ class ImageStorageTest extends TestCase
         $this->assertSame([800, 600, IMAGETYPE_WEBP], [$width, $height, $type]);
     }
 
+    public function test_max_side_caps_the_longest_edge_keeping_ratio(): void
+    {
+        Storage::fake('public');
+
+        $path = ImageStorage::storeAsWebp($this->noisyPng(2400, 1200), 'photos', 'public', 1600);
+
+        [$width, $height] = getimagesizefromstring(Storage::disk('public')->get($path));
+        $this->assertSame([1600, 800], [$width, $height]);
+    }
+
+    public function test_images_below_the_cap_keep_their_dimensions(): void
+    {
+        Storage::fake('public');
+
+        $path = ImageStorage::storeAsWebp($this->noisyPng(900, 1200), 'photos', 'public', 1600);
+
+        [$width, $height] = getimagesizefromstring(Storage::disk('public')->get($path));
+        $this->assertSame([900, 1200], [$width, $height]);
+    }
+
     public function test_transparency_survives_conversion(): void
     {
         Storage::fake('public');

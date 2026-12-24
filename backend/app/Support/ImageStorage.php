@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
- * Stores uploaded images as WebP at their original pixel dimensions, lowering the
+ * Stores uploaded images as WebP (optionally capped to a longest side), lowering the
  * encoder quality until the file is at most half the size of the upload.
  */
 class ImageStorage
@@ -17,9 +17,9 @@ class ImageStorage
     /** @var list<int> */
     private const QUALITIES = [82, 74, 66, 58, 50, 42, 34];
 
-    public static function storeAsWebp(UploadedFile $file, string $directory, string $disk = 'public'): string
+    public static function storeAsWebp(UploadedFile $file, string $directory, string $disk = 'public', ?int $maxSide = null): string
     {
-        $webp = self::encode($file);
+        $webp = self::encode($file, $maxSide);
 
         if ($webp === null) {
             return $file->store($directory, $disk);
@@ -31,7 +31,7 @@ class ImageStorage
         return $path;
     }
 
-    private static function encode(UploadedFile $file): ?string
+    private static function encode(UploadedFile $file, ?int $maxSide): ?string
     {
         if (! function_exists('imagewebp') || ! function_exists('imagecreatefromstring')) {
             return null;
@@ -49,6 +49,7 @@ class ImageStorage
 
         $image = self::orient($image, $file->getRealPath());
         imagepalettetotruecolor($image);
+        $image = self::limit($image, $maxSide);
         imagealphablending($image, true);
         imagesavealpha($image, true);
 
@@ -69,6 +70,26 @@ class ImageStorage
         }
 
         return $best;
+    }
+
+    private static function limit(\GdImage $image, ?int $maxSide): \GdImage
+    {
+        if ($maxSide === null) {
+            return $image;
+        }
+
+        $width = imagesx($image);
+        $height = imagesy($image);
+        $longest = max($width, $height);
+
+        if ($longest <= $maxSide) {
+            return $image;
+        }
+
+        $scale = $maxSide / $longest;
+        $resized = imagescale($image, max(1, (int) round($width * $scale)), max(1, (int) round($height * $scale)), IMG_BICUBIC);
+
+        return $resized ?: $image;
     }
 
     private static function isAnimated(string $bytes): bool

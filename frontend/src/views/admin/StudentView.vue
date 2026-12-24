@@ -20,7 +20,7 @@
     </div>
 
     <article v-else-if="data" class="admission-sheet">
-      <header class="sheet-letterhead">
+      <div class="sheet-letterhead">
         <SchoolLogo class="sheet-logo" :size="83" />
         <div class="sheet-school">
           <h2>{{ school.school_name || 'School name' }}</h2>
@@ -32,7 +32,7 @@
           <img v-if="photoVisible" :src="mediaUrl(data.photo)" :alt="`${data.name} photo`" @error="photoVisible = false">
           <span v-else>Passport size<br>photo</span>
         </div>
-      </header>
+      </div>
 
       <div class="sheet-title">
         <span>Admission form</span>
@@ -258,4 +258,8 @@ onMounted(async () => {
   .sheet-block h3 { font-size: 12px !important; }
   .sheet-signatures { margin-top: 10mm; }
 }
+</style>
+
+<style>
+@media print { .admission-sheet .school-logo, .admission-sheet .school-logo * { visibility: visible !important; } }
 </style>
