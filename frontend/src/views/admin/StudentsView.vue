@@ -6,7 +6,7 @@
 <label>Name *<input v-model="form.name" required></label>
 <label>Gender<SmartSelect v-model="form.gender" :options="['Male', 'Female', 'Other']" /></label>
 <label>Date of Birth<SmartDate v-model="form.date_of_birth" /></label>
-<label>Blood Group<input v-model="form.blood_group" placeholder="B+"></label>
+<label>Blood Group<SmartSelect v-model="form.blood_group" :options="bloodGroups" empty-label="Select blood group" /></label>
 <label>Religion<input v-model="form.religion"></label>
 <label>Admission Date<SmartDate v-model="form.admission_date" /></label>
 <label>Class *<SmartSelect v-model="form.class_id" :options="classes" value-key="id" label-key="name" empty-label="Select" required /></label>
@@ -54,6 +54,7 @@ const items=ref([]),search=ref(''),showForm=ref(false),msg=ref('')
 const classes=ref([]),sections=ref([]),years=ref([])
 const {sectionEnabled}=useSchoolSettings()
 const photoFile=ref(null)
+const bloodGroups=['A+','A-','B+','B-','AB+','AB-','O+','O-']
 const empty=()=>({id:null,name:'',gender:'Male',date_of_birth:'',blood_group:'',religion:'',admission_date:'',class_id:'',section_id:'',academic_year_id:'',roll_no:'',status:'active',photo:'',guardian:{father_name:'',father_phone:'',mother_name:'',mother_phone:'',guardian_name:'',relation:'',guardian_phone:'',address:''}})
 const form=ref(empty())
 function photoUrl(p){ return mediaUrl(p) }
