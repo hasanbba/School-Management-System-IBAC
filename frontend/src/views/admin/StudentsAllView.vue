@@ -94,6 +94,7 @@
 </template>
 
 <script setup>
+import { promptDialog } from '../../services/dialog'
 import CountUp from '../../components/CountUp.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
@@ -311,7 +312,7 @@ async function restoreSelected() {
 }
 const PORTAL_PASSWORD_MIN_LENGTH = 12
 async function linkPortal(student) {
-  const email = window.prompt(`Email of the existing guardian login to link to ${student.name}:`)
+  const email = await promptDialog({ title: 'Link existing guardian login', message: `Link ${student.name} to a guardian who already has a portal login (for example, a sibling's parent).`, label: 'Guardian login email', type: 'email', placeholder: 'guardian@example.com', confirmText: 'Link login' })
   if (!email) return
   try {
     const response = await api.post(`/portal/students/${student.id}/link-user`, { email })
@@ -322,9 +323,9 @@ async function linkPortal(student) {
   }
 }
 async function createPortal(student) {
-  const email = window.prompt(`Guardian email for ${student.name}:`)
+  const email = await promptDialog({ title: 'Create guardian portal', message: `Create a portal login for ${student.name}'s guardian.`, label: 'Guardian email', type: 'email', placeholder: 'guardian@example.com' })
   if (!email) return
-  const password = window.prompt(`Choose a private password (at least ${PORTAL_PASSWORD_MIN_LENGTH} characters):`)
+  const password = await promptDialog({ title: 'Choose a password', label: 'Private password', type: 'password', hint: `At least ${PORTAL_PASSWORD_MIN_LENGTH} characters.`, confirmText: 'Create portal' })
   if (!password) return
   if (password.length < PORTAL_PASSWORD_MIN_LENGTH) {
     showMessage(`The portal password must be at least ${PORTAL_PASSWORD_MIN_LENGTH} characters long.`, true)

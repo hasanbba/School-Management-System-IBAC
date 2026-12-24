@@ -64,6 +64,7 @@
 </template>
 
 <script setup>
+import { confirmDialog } from '../../services/dialog'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { ArrowDown, ArrowLeft, ArrowUp, ArrowUpDown, BookOpenCheck, ChevronLeft, ChevronRight, CircleAlert, ClipboardList, Download, FileDown, FileUp, LoaderCircle, Pencil, Save, Search, Trash2, X } from '@lucide/vue'
 import api from '../../services/api'
@@ -159,8 +160,8 @@ function openAllExamMarks() { savedExamFilter.value = ''; savedClassFilter.value
 function resetExamForm() { examForm.value = { name: '', start_date: '', end_date: '', status: 'upcoming' }; examEditId.value = null }
 function editExam(item) { examEditId.value = item.id; examForm.value = { name: item.name || '', start_date: item.start_date?.slice(0, 10) || '', end_date: item.end_date?.slice(0, 10) || '', status: item.status || 'upcoming' } }
 async function saveExam() { savingExam.value = true; try { const payload = { ...examForm.value, start_date: examForm.value.start_date || null, end_date: examForm.value.end_date || null }; if (examEditId.value) await api.put(`/exams/${examEditId.value}`, payload); else await api.post('/exams', payload); resetExamForm(); await loadReferences(); setNotice('Exam saved.') } catch (error) { setNotice(getErrorMessage(error, 'Exam could not be saved.'), true) } finally { savingExam.value = false } }
-async function deleteExam(item) { if (!window.confirm(`Delete "${item.name}" and its saved marks? This cannot be undone.`)) return; try { await api.delete(`/exams/${item.id}`); await loadReferences(); await loadMarks(); setNotice('Exam and its marks deleted.') } catch (error) { setNotice(getErrorMessage(error, 'Exam could not be deleted.'), true) } }
-async function deleteMark(item) { if (!window.confirm(`Delete ${item.student?.name || 'this student'}'s ${item.subject?.name || item.subject_name || 'subject'} mark?`)) return; deletingMarkId.value = item.id; try { await api.delete(`/marks/${item.id}`); await Promise.all([loadMarks(), loadClassRegister()]); setNotice('Mark deleted.') } catch (error) { setNotice(getErrorMessage(error, 'Mark could not be deleted.'), true) } finally { deletingMarkId.value = null } }
+async function deleteExam(item) { if (!await confirmDialog({ title: 'Delete?', message: `Delete "${item.name}" and its saved marks? This cannot be undone.`, confirmText: 'Delete', danger: true })) return; try { await api.delete(`/exams/${item.id}`); await loadReferences(); await loadMarks(); setNotice('Exam and its marks deleted.') } catch (error) { setNotice(getErrorMessage(error, 'Exam could not be deleted.'), true) } }
+async function deleteMark(item) { if (!await confirmDialog({ title: 'Delete?', message: `Delete ${item.student?.name || 'this student'}'s ${item.subject?.name || item.subject_name || 'subject'} mark?`, confirmText: 'Delete', danger: true })) return; deletingMarkId.value = item.id; try { await api.delete(`/marks/${item.id}`); await Promise.all([loadMarks(), loadClassRegister()]); setNotice('Mark deleted.') } catch (error) { setNotice(getErrorMessage(error, 'Mark could not be deleted.'), true) } finally { deletingMarkId.value = null } }
 onMounted(async () => { try { const saved = JSON.parse(localStorage.getItem('schoolerp.marks.visibleColumns') || 'null'); if (Array.isArray(saved)) visibleColumns.value = markColumns.map(column => column.key).filter(key => saved.includes(key)) } catch {}; await loadReferences(); await loadMarks() })
 </script>
 

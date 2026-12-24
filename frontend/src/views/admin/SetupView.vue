@@ -43,6 +43,7 @@
 </div>
 </template>
 <script setup>
+import { confirmDialog, notify } from '../../services/dialog'
 import {ref,onMounted} from 'vue'
 import api from '../../services/api'
 import {useSchoolSettings, setSectionEnabled} from '../../services/schoolSettings'
@@ -54,10 +55,10 @@ const roll=ref({from_year_id:'',name:'',start_date:'',end_date:'',copy_fees:true
 const year=ref({id:null,name:'',start_date:'',end_date:'',is_current:false}),cls=ref({id:null,name:'',sort_order:0}),subj=ref({id:null,name:'',code:'',class_ids:[]}),sec=ref({id:null,class_id:'',name:''})
 async function load(){ const [a,b,c,d,e,f,g]=await Promise.all([api.get('/academic-years'),api.get('/classes'),api.get('/subjects'),api.get('/sections'),api.get('/cms/setting'),api.get('/exam-subject-settings/exams'),api.get('/grading-scale')]); years.value=a.data.data; classes.value=b.data.data; subjects.value=c.data.data; sections.value=d.data.data; setting.value=e.data||{}; examOptions.value=f.data.data; gradingScale.value=g.data.scale; setSectionEnabled(e.data?.section_enabled??true); if(!sectionEnabled.value&&tab.value==='sections')tab.value='years'; if(!examOptions.value.some(exam=>String(exam.id)===String(selectedExamId.value)))selectedExamId.value=examOptions.value.length?String(examOptions.value[0].id):''; await loadExamFullMarks() }
 async function loadExamFullMarks(){ if(!selectedExamId.value){examFullMarks.value={};return} const response=await api.get('/exam-subject-settings',{params:{exam_id:selectedExamId.value}}); const saved=Object.fromEntries(response.data.data.map(item=>[String(item.subject_id),Number(item.full_mark)])); examFullMarks.value=Object.fromEntries(subjects.value.map(subject=>[String(subject.id),saved[String(subject.id)]??''])) }
-async function saveExamFullMarks(){ savingExamFullMarks.value=true; try{ await api.post('/exam-subject-settings',{exam_id:Number(selectedExamId.value),subjects:subjects.value.map(subject=>({subject_id:Number(subject.id),full_mark:examFullMarks.value[String(subject.id)]===''?null:examFullMarks.value[String(subject.id)]}))}); await loadExamFullMarks(); alert('Exam subject full marks saved.') }catch(error){ alert(Object.values(error.response?.data?.errors||{}).flat().join(' ')||error.response?.data?.message||'Exam subject full marks could not be saved.') }finally{savingExamFullMarks.value=false} }
-async function saveGradingScale(){ savingGradingScale.value=true; try{ const response=await api.put('/grading-scale',{scale:gradingScale.value}); gradingScale.value=response.data.scale; alert('Grading scale saved.') }catch(error){ alert(Object.values(error.response?.data?.errors||{}).flat().join(' ')||error.response?.data?.message||'Grading scale could not be saved.') }finally{savingGradingScale.value=false} }
-async function saveSectionEnabled(){ try{ await api.put('/cms/setting',{section_enabled:sectionEnabled.value}); setSectionEnabled(sectionEnabled.value); if(!sectionEnabled.value&&tab.value==='sections')tab.value='years' }catch(error){ sectionEnabled.value=!sectionEnabled.value; alert(error.response?.data?.message||'Section setting could not be saved.') } }
-function showSaveError(error,fallback){ const errors=Object.values(error.response?.data?.errors||{}).flat(); alert(errors.length?errors.join('\n'):(error.response?.data?.message||fallback)) }
+async function saveExamFullMarks(){ savingExamFullMarks.value=true; try{ await api.post('/exam-subject-settings',{exam_id:Number(selectedExamId.value),subjects:subjects.value.map(subject=>({subject_id:Number(subject.id),full_mark:examFullMarks.value[String(subject.id)]===''?null:examFullMarks.value[String(subject.id)]}))}); await loadExamFullMarks(); notify('Exam subject full marks saved.') }catch(error){ notify(Object.values(error.response?.data?.errors||{}).flat().join(' ')||error.response?.data?.message||'Exam subject full marks could not be saved.') }finally{savingExamFullMarks.value=false} }
+async function saveGradingScale(){ savingGradingScale.value=true; try{ const response=await api.put('/grading-scale',{scale:gradingScale.value}); gradingScale.value=response.data.scale; notify('Grading scale saved.') }catch(error){ notify(Object.values(error.response?.data?.errors||{}).flat().join(' ')||error.response?.data?.message||'Grading scale could not be saved.') }finally{savingGradingScale.value=false} }
+async function saveSectionEnabled(){ try{ await api.put('/cms/setting',{section_enabled:sectionEnabled.value}); setSectionEnabled(sectionEnabled.value); if(!sectionEnabled.value&&tab.value==='sections')tab.value='years' }catch(error){ sectionEnabled.value=!sectionEnabled.value; notify(error.response?.data?.message||'Section setting could not be saved.') } }
+function showSaveError(error,fallback){ const errors=Object.values(error.response?.data?.errors||{}).flat(); notify(errors.length?errors.join('\n'):(error.response?.data?.message||fallback)) }
 async function rollOver(){
   rolling.value=true; rollMessage.value=''
   try{
@@ -81,8 +82,8 @@ function resetYear(){ year.value={id:null,name:'',start_date:'',end_date:'',is_c
 function resetClass(){ cls.value={id:null,name:'',sort_order:0} }
 function resetSubject(){ subj.value={id:null,name:'',code:'',class_ids:[]} }
 function resetSection(){ sec.value={id:null,class_id:'',name:''} }
-async function del(url,id){ if(confirm('Delete?')){ await api.delete('/'+url+'/'+id); load()} }
-async function bulkDel(url,arr){ if(confirm(arr.length+' delete?')){ for(const id of arr) await api.delete('/'+url+'/'+id); arr.value=[]; load()} }
+async function del(url,id){ if(await confirmDialog({title:'Delete?',message:'This cannot be undone.',confirmText:'Delete',danger:true})){ await api.delete('/'+url+'/'+id); load()} }
+async function bulkDel(url,arr){ if(await confirmDialog({title:'Delete '+arr.length+' items?',message:'This cannot be undone.',confirmText:'Delete',danger:true})){ for(const id of arr) await api.delete('/'+url+'/'+id); arr.value=[]; load()} }
 function toggleY(e){ selY.value=e.target.checked?years.value.map(y=>y.id):[] }
 function toggleC(e){ selC.value=e.target.checked?classes.value.map(c=>c.id):[] }
 function toggleS(e){ selS.value=e.target.checked?subjects.value.map(s=>s.id):[] }

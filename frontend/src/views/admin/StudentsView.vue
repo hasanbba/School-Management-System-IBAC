@@ -47,6 +47,7 @@
 </div>
 </template>
 <script setup>
+import { confirmDialog, promptDialog, notify } from '../../services/dialog'
 import {ref,onMounted} from 'vue'
 import { useReligion } from '../../composables/useReligion'
 import api from '../../services/api'
@@ -65,7 +66,7 @@ function onPhoto(e){ photoFile.value=e.target.files[0] }
 async function load(){ await loadSchoolSettings().catch(()=>false); const [a,b,c,d]=await Promise.all([api.get('/classes'),sectionEnabled.value?api.get('/sections'):Promise.resolve({data:{data:[]}}),api.get('/academic-years'),api.get('/students?search='+search.value)]); classes.value=a.data.data; sections.value=b.data.data; years.value=c.data.data; items.value=d.data.data }
 function edit(s){ form.value={...empty(),...s,guardian:s.guardian||empty().guardian}; showForm.value=true }
 async function save(){ const fd=new FormData(); for(const k in form.value){ if(k==='guardian') fd.append('guardian',JSON.stringify(form.value.guardian)); else if(form.value[k]!==null&&form.value[k]!=='') fd.append(k,form.value[k]) } if(photoFile.value) fd.append('photo',photoFile.value); try{ if(form.value.id) await api.post('/students/'+form.value.id+'/update',fd,{headers:{'Content-Type':'multipart/form-data'}}); else await api.post('/students',fd,{headers:{'Content-Type':'multipart/form-data'}}); msg.value='Saved!'; showForm.value=false; load() }catch(e){ msg.value='Error: '+(e.response?.data?.message||JSON.stringify(e.response?.data)) } }
-async function del(id){ if(confirm('Delete?')){ await api.delete('/students/'+id); load()} }
-async function portal(sid){ const email=prompt('Guardian Email:'); const pass=email&&prompt('Choose a private password (at least 12 characters):'); if(!email||!pass) return; if(pass.length<12){ alert('The portal password must be at least 12 characters long.'); return } try{ const r=await api.post('/portal/students/'+sid+'/user',{email,password:pass}); alert('Portal created: '+r.data.user.email) }catch(error){ const errors=Object.values(error.response?.data?.errors||{}).flat(); alert(errors.length?errors.join(' '):(error.response?.data?.message||'Student portal could not be created.')) } }
+async function del(id){ if(await confirmDialog({title:'Delete?',message:'This cannot be undone.',confirmText:'Delete',danger:true})){ await api.delete('/students/'+id); load()} }
+async function portal(sid){ const email=await promptDialog({title:'Create guardian portal',label:'Guardian email',type:'email',placeholder:'guardian@example.com'}); if(!email) return; const pass=await promptDialog({title:'Choose a password',label:'Private password',type:'password',hint:'At least 12 characters.',confirmText:'Create portal'}); if(!pass) return; if(pass.length<12){ notify('The portal password must be at least 12 characters long.'); return } try{ const r=await api.post('/portal/students/'+sid+'/user',{email,password:pass}); notify('Portal created: '+r.data.user.email) }catch(error){ const errors=Object.values(error.response?.data?.errors||{}).flat(); notify(errors.length?errors.join(' '):(error.response?.data?.message||'Student portal could not be created.')) } }
 onMounted(load)
 </script>

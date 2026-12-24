@@ -93,6 +93,7 @@
 </template>
 
 <script setup>
+import { confirmDialog } from '../../services/dialog'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import api from '../../services/api'
 import { mediaUrl } from '../../services/media'
@@ -168,7 +169,7 @@ async function addSlider() {
   finally { savingSlider.value = false }
 }
 async function deleteSlider(item) {
-  if (!window.confirm(`Delete “${item.title || 'this slide'}” from the homepage?`)) return
+  if (!await confirmDialog({ title: 'Delete?', message: `Delete “${item.title || 'this slide'}” from the homepage?`, confirmText: 'Delete', danger: true })) return
   try { await api.delete(`/cms/sliders/${item.id}`); sliders.value = sliders.value.filter(slide => slide.id !== item.id); showNotice('Homepage slide deleted.') }
   catch (error) { showNotice(error.response?.data?.message || 'Slide could not be deleted.', true) }
 }
@@ -182,7 +183,7 @@ async function addGallery() {
   finally { savingGallery.value = false }
 }
 async function deleteGallery(item) {
-  if (!window.confirm(`Delete “${item.title || 'this photo'}” from the gallery?`)) return
+  if (!await confirmDialog({ title: 'Delete?', message: `Delete “${item.title || 'this photo'}” from the gallery?`, confirmText: 'Delete', danger: true })) return
   try { await api.delete(`/cms/galleries/${item.id}`); galleries.value = galleries.value.filter(photo => photo.id !== item.id); showNotice('Gallery photo deleted.') }
   catch (error) { showNotice(error.response?.data?.message || 'Gallery photo could not be deleted.', true) }
 }

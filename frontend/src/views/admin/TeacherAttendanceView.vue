@@ -99,6 +99,7 @@
 </template>
 
 <script setup>
+import { confirmDialog } from '../../services/dialog'
 import { computed, onMounted, ref, watch } from 'vue'
 import api from '../../services/api'
 import { CalendarDays, CalendarOff, Check, ClipboardCheck, ListChecks, Mail, Phone, RotateCcw, Save, Search, SearchX, Trash2, UsersRound, X } from '@lucide/vue'
@@ -241,7 +242,7 @@ async function openTrash() {
 async function deleteAttendance(teacher) {
   const recordId = attendanceRecordIds.value[teacher.id]
   if (!softDeleteReady.value || !recordId || deletingId.value) return
-  if (!window.confirm(`Move ${teacher.name}'s attendance for ${displayDate.value} to Trash?`)) return
+  if (!await confirmDialog({ title: 'Move to trash?', message: `Move ${teacher.name}'s attendance for ${displayDate.value} to Trash?`, confirmText: 'Move to trash', danger: true })) return
   deletingId.value = recordId
   try {
     await api.delete(`/teacher-attendances/${recordId}`)

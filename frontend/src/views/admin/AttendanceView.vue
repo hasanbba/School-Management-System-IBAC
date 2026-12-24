@@ -82,6 +82,7 @@
 </template>
 
 <script setup>
+import { confirmDialog } from '../../services/dialog'
 import { computed, onMounted, ref, watch } from 'vue'
 import api from '../../services/api'
 import { useSchoolSettings, loadSchoolSettings } from '../../services/schoolSettings'
@@ -218,7 +219,7 @@ async function openTrash() {
 async function deleteAttendance(student) {
   const recordId = attendanceRecordIds.value[student.id]
   if (!softDeleteReady.value || !recordId || deletingId.value) return
-  if (!window.confirm(`Move ${student.name}'s attendance for ${displayDate.value} to Trash?`)) return
+  if (!await confirmDialog({ title: 'Move to trash?', message: `Move ${student.name}'s attendance for ${displayDate.value} to Trash?`, confirmText: 'Move to trash', danger: true })) return
   deletingId.value = recordId
   try {
     await api.delete(`/attendances/${recordId}`)
